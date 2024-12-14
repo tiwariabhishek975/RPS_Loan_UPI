@@ -4,6 +4,7 @@ import java.util.List;
 
 
 
+
 import java.util.Optional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -21,14 +22,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.PNB.APIs.PNBEntity.LeadReportingEntity;
+import com.example.PNB.APIs.PNBEntity.LeadGenerationEntity;
 import com.example.PNB.APIs.PNBEntity.PNBCustomerLeadEntity;
 import com.example.PNB.APIs.PNBEntity.PNBLoantableEntity;
 import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Response;
-import com.example.PNB.APIs.pnbModelFiles.LeadReportingRequest;
-import com.example.PNB.APIs.pnbModelFiles.LeadReportingResponse;
+import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequest;
+import com.example.PNB.APIs.pnbModelFiles.LeadGenerationResponse;
 import com.example.PNB.APIs.pnbModelFiles.OTPRequest;
 import com.example.PNB.APIs.pnbModelFiles.OtpValidationRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBAuthOTPRequest;
@@ -56,7 +57,7 @@ import com.example.PNB.APIs.pnbModelFiles.UserOccupationDetailsL3Response;
 import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Request;
 import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Response;
 import com.example.PNB.APIs.pnbServices.CoapplicantDetailsL4Service;
-import com.example.PNB.APIs.pnbServices.LeadReportingService;
+import com.example.PNB.APIs.pnbServices.LeadGenerationService;
 import com.example.PNB.APIs.pnbServices.PNBAuthOTPService;
 import com.example.PNB.APIs.pnbServices.PNBCustomerLeadService;
 import com.example.PNB.APIs.pnbServices.PNBDedupeMobileUserService;
@@ -90,10 +91,10 @@ public class PNB_DB_Controller {
     private final UserAssetDetailsL5Service userAssetDetailsL5Service;
     private final UserUpdateDetailsL6Service userUpdateDetailsL6Service;
     private final UserDetailsService userDetailsService;
-    private final LeadReportingService leadReportingService;
+    private final  LeadGenerationService leadGenerationService;
 
     @Autowired
-    public PNB_DB_Controller(PNBCustomerLeadService pnbCustomerLeadService, PNBProductService pnbProductService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadReportingService leadReportingService) {
+    public PNB_DB_Controller(PNBCustomerLeadService pnbCustomerLeadService, PNBProductService pnbProductService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService) {
         this.pnbCustomerLeadService = pnbCustomerLeadService;
         this.pnbProductService = pnbProductService;
         this.pnbLoantableService = pnbLoantableService;
@@ -107,7 +108,7 @@ public class PNB_DB_Controller {
         this.userAssetDetailsL5Service = userAssetDetailsL5Service;
         this.userUpdateDetailsL6Service = userUpdateDetailsL6Service;
         this.userDetailsService = userDetailsService;
-        this.leadReportingService = leadReportingService;
+        this. leadGenerationService =  leadGenerationService;
     }
 
     
@@ -436,19 +437,20 @@ public class PNB_DB_Controller {
     
     
     
-///////////////////////////////////////LeadReporting .APIs/////////////////////////////////////////////
+///////////////////////////////////////Lead Generation .APIs/////////////////////////////////////////////
     
     
  // 
  // POST: Create Lead
-    @PostMapping("/lead-reporting")
-    public LeadReportingResponse createLead(@RequestBody LeadReportingRequest request) {
-        return leadReportingService.createLead(request);
+    @PostMapping("/lead-generation")
+    public  LeadGenerationResponse createLead(@RequestBody  LeadGenerationRequest request) {
+        return  leadGenerationService.createLead(request);
     }
 
+    
     // GET: Fetch All Leads
-    @GetMapping("/lead-reporting")
-    public List<LeadReportingEntity> getAllLeads() {
-        return leadReportingService.getAllLeads();
+    @GetMapping("/getlead-generation")
+    public List< LeadGenerationEntity> getAllLeads() {
+        return  leadGenerationService.getAllLeads();
     }    
 }
