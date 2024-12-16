@@ -62,7 +62,7 @@ public class LeadGenerationService {
     }
 
     // Get all leads by KamId
-    public List<LeadGenerationEntity> getLeadsByKamId(String kamId) {
+    public List<LeadGenerationEntity> getLeadsByKamId(Integer kamId) {
         return leadGenerationRepository.findByKamId(kamId);
     }
 

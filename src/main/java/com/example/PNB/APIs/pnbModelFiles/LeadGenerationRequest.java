@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class LeadGenerationRequest {
-	private String kamId;
+	private Integer kamId;
 	    private String mobileNumber;
 	    private String name;
 	    private String fullName;
@@ -24,10 +24,11 @@ public class LeadGenerationRequest {
 		
 		
 		
-		public String getKamId() {
+		
+		public Integer getKamId() {
 			return kamId;
 		}
-		public void setKamId(String kamId) {
+		public void setKamId(Integer kamId) {
 			this.kamId = kamId;
 		}
 		public String getMobileNumber() {

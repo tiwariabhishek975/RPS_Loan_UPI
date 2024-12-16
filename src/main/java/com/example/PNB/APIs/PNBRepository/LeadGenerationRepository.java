@@ -12,7 +12,7 @@ public interface LeadGenerationRepository extends JpaRepository<LeadGenerationEn
     
     
     
-    List<LeadGenerationEntity> findByKamId(String kamId);
+    List<LeadGenerationEntity> findByKamId(Integer kamId);
 
     List<LeadGenerationEntity> findByCreateDateBetween(LocalDateTime startDate, LocalDateTime endDate);
 }

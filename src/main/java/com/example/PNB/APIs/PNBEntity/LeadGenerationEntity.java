@@ -14,14 +14,15 @@ import lombok.Data;
 
 @Entity
 @Data
-@Table(name = "leads_generation")
+@Table(name = "leads_generations")
 public class LeadGenerationEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "kam_id", nullable = false)
-    private String kamId;
+    private Integer kamId;
+
 
 
     @Column(name = "mobile_number", nullable = false, unique = true)
@@ -73,18 +74,13 @@ public class LeadGenerationEntity {
 	public void setId(Long id) {
 		this.id = id;
 	}
-
 	
 
-	
-
-	
-
-	public String getKamId() {
+	public Integer getKamId() {
 		return kamId;
 	}
 
-	public void setKamId(String kamId) {
+	public void setKamId(Integer kamId) {
 		this.kamId = kamId;
 	}
 
