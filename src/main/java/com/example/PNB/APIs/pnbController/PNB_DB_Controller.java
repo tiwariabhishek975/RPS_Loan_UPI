@@ -1,5 +1,6 @@
 package com.example.PNB.APIs.pnbController;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -29,6 +30,8 @@ import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Response;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequest;
+import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByDate;
+import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByKamId;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationResponse;
 import com.example.PNB.APIs.pnbModelFiles.OTPRequest;
 import com.example.PNB.APIs.pnbModelFiles.OtpValidationRequest;
@@ -442,15 +445,25 @@ public class PNB_DB_Controller {
     
  // 
  // POST: Create Lead
-    @PostMapping("/lead-generation")
+    @PostMapping("/create/lead-generation")
     public  LeadGenerationResponse createLead(@RequestBody  LeadGenerationRequest request) {
         return  leadGenerationService.createLead(request);
     }
 
     
-    // GET: Fetch All Leads
-    @GetMapping("/getlead-generation")
-    public List< LeadGenerationEntity> getAllLeads() {
-        return  leadGenerationService.getAllLeads();
-    }    
+    // Fetch Leads by KAM ID (RequestBody)
+    @PostMapping("/filter-by-kamid")
+    public List<LeadGenerationEntity> getLeadsByKamId(@RequestBody LeadGenerationRequestByKamId request) {
+        return leadGenerationService.getLeadsByKamId(request.getKamId());
+    }
+
+    // Fetch Leads by Date Range (RequestBody)
+    @PostMapping("/filter-by-date")
+    public List<LeadGenerationEntity> getLeadsByDateRange(@RequestBody LeadGenerationRequestByDate request) {
+        LocalDateTime start = LocalDateTime.parse(request.getStartDate());
+        LocalDateTime end = LocalDateTime.parse(request.getEndDate());
+        return leadGenerationService.getLeadsByDateRange(start, end);
+    }
+        
+    
 }

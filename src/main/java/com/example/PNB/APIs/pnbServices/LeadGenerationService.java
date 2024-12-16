@@ -8,6 +8,8 @@ import com.example.PNB.APIs.PNBEntity.LeadGenerationEntity;
 import com.example.PNB.APIs.PNBRepository.LeadGenerationRepository;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequest;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationResponse;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -23,45 +25,49 @@ public class LeadGenerationService {
 
  // Create Lead
     public LeadGenerationResponse createLead(LeadGenerationRequest request) {
-        logger.info("Received request to create lead for User ID: {}", request.getUserId());
+        logger.info("Creating a new lead for mobile number: {}", request.getMobileNumber());
 
-        // Check if mobile number already exists
         if (leadGenerationRepository.existsByMobileNumber(request.getMobileNumber())) {
-            logger.error("Mobile number {} already exists.", request.getMobileNumber());
-            throw new IllegalArgumentException("Mobile number must be unique.");
+            throw new IllegalArgumentException("Mobile number already exists.");
         }
-        
-     // Map request to entity
-        LeadGenerationEntity lead = new LeadGenerationEntity();
-        lead.setUserId(request.getUserId());
-        lead.setMobileNumber(request.getMobileNumber());
-        lead.setName(request.getName());
-        lead.setFullName(request.getFullName());
-        lead.setShopName(request.getShopName());
-        lead.setShopType(request.getShopType());
-        lead.setRevenue(request.getRevenue());
-        lead.setAreaRevenue(request.getAreaRevenue());
-        lead.setNearbyCompetitorsShops(request.getNearbyCompetitorsShops());
-        lead.setShopPhoto(request.getShopPhoto());
-        lead.setCustomerPhoto(request.getCustomerPhoto());
-
+        // Map request to entity
+        LeadGenerationEntity entity = new LeadGenerationEntity();
+        entity.setKamId(request.getKamId());
+        entity.setMobileNumber(request.getMobileNumber());
+        entity.setName(request.getName());
+        entity.setFullName(request.getFullName());
+        entity.setShopName(request.getShopName());
+        entity.setShopType(request.getShopType());
+        entity.setRevenue(request.getRevenue());
+        entity.setAreaRevenue(request.getAreaRevenue());
+        entity.setNearbyCompetitorsShops(request.getNearbyCompetitorsShops());
+        entity.setShopPhoto(request.getShopPhoto());
+        entity.setCustomerPhoto(request.getCustomerPhoto());
+        entity.setPinCode(request.getPinCode());
+        entity.setLatitude(request.getLatitude());
+        entity.setLongitude(request.getLongitude());
+        entity.setCreateDate(LocalDateTime.now());
+        entity.setUpdateDate(LocalDateTime.now());
 
      /// Save to database
-        LeadGenerationEntity savedLead = leadGenerationRepository.save(lead);
-        logger.info("Lead saved successfully with ID: {}", savedLead.getId());
+        LeadGenerationEntity savedEntity = leadGenerationRepository.save(entity);
 
-        // Prepare response
         LeadGenerationResponse response = new LeadGenerationResponse();
-        response.setId(savedLead.getId());
-        response.setMessage("Lead created successfully");
+        response.setMessage("User Created Successfully");
+        response.setId(savedEntity.getId());
 
-        logger.debug("Response prepared: {}", response);
+        logger.info("Lead created successfully with ID: {}", savedEntity.getId());
+
         return response;
     }
 
- // Get all leads
-    public List<LeadGenerationEntity> getAllLeads() {
-        logger.info("Fetching all leads.");
-        return leadGenerationRepository.findAll();
+    // Get all leads by KamId
+    public List<LeadGenerationEntity> getLeadsByKamId(String kamId) {
+        return leadGenerationRepository.findByKamId(kamId);
+    }
+
+    // Get leads by date range
+    public List<LeadGenerationEntity> getLeadsByDateRange(LocalDateTime startDate, LocalDateTime endDate) {
+        return leadGenerationRepository.findByCreateDateBetween(startDate, endDate);
     }
 }

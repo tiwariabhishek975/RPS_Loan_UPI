@@ -1,5 +1,7 @@
 package com.example.PNB.APIs.PNBEntity;
 
+import java.time.LocalDateTime;
+
 import javax.persistence.Column;
 
 import javax.persistence.Entity;
@@ -12,15 +14,15 @@ import lombok.Data;
 
 @Entity
 @Data
-@Table(name = "lead_generation")
+@Table(name = "leads_generation")
 public class LeadGenerationEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "kam_id", nullable = false)
+    private String kamId;
 
-    @Column(name = "user_id", nullable = false)
-    private String userId;
 
     @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
@@ -37,17 +39,32 @@ public class LeadGenerationEntity {
     private String shopType;
 
     private Double revenue;
+
     private Double areaRevenue;
 
     @Column(name = "nearby_competitors_shops")
     private String nearbyCompetitorsShops;
 
     @Column(name = "shop_photo", nullable = false, columnDefinition = "TEXT")
-    private String shopPhoto; // Base64-encoded shop photo
-
+    private String shopPhoto;
 
     @Column(name = "customer_photo", columnDefinition = "TEXT")
-    private String customerPhoto; // Base64-encoded customer photo (optional)
+    private String customerPhoto;
+
+    @Column(name = "pin_code", nullable = false)
+    private String pinCode;
+
+    @Column(name = "latitude", nullable = false)
+    private Double latitude;
+
+    @Column(name = "longitude", nullable = false)
+    private Double longitude;
+
+    @Column(name = "create_date", nullable = false)
+    private LocalDateTime createDate;
+
+    @Column(name = "update_date", nullable = false)
+    private LocalDateTime updateDate;
 
 	public Long getId() {
 		return id;
@@ -57,12 +74,18 @@ public class LeadGenerationEntity {
 		this.id = id;
 	}
 
-	public String getUserId() {
-		return userId;
+	
+
+	
+
+	
+
+	public String getKamId() {
+		return kamId;
 	}
 
-	public void setUserId(String userId) {
-		this.userId = userId;
+	public void setKamId(String kamId) {
+		this.kamId = kamId;
 	}
 
 	public String getMobileNumber() {
@@ -143,6 +166,46 @@ public class LeadGenerationEntity {
 
 	public void setCustomerPhoto(String customerPhoto) {
 		this.customerPhoto = customerPhoto;
+	}
+
+	public String getPinCode() {
+		return pinCode;
+	}
+
+	public void setPinCode(String pinCode) {
+		this.pinCode = pinCode;
+	}
+
+	public Double getLatitude() {
+		return latitude;
+	}
+
+	public void setLatitude(Double latitude) {
+		this.latitude = latitude;
+	}
+
+	public Double getLongitude() {
+		return longitude;
+	}
+
+	public void setLongitude(Double longitude) {
+		this.longitude = longitude;
+	}
+
+	public LocalDateTime getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(LocalDateTime createDate) {
+		this.createDate = createDate;
+	}
+
+	public LocalDateTime getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(LocalDateTime updateDate) {
+		this.updateDate = updateDate;
 	}
     
     
