@@ -202,8 +202,6 @@ public class LeadGenerationEntity {
 
 	public void setUpdateDate(LocalDateTime updateDate) {
 		this.updateDate = updateDate;
-	}
-    
-    
+	}   
     
 }
