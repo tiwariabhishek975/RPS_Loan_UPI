@@ -1,7 +1,5 @@
 package com.example.PNB.APIs.PNBEntity;
 
-import java.sql.Timestamp;
-
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -10,20 +8,19 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "Relationship")
-public class PNBRelationTypeEntity {
-	
-	@Id
+public class RelationTypeEntity {
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
-	private String father;
-	private String mother;
-	private String brother;
-	private String sister;
-	private String son;
-	private String husband;
-	private String wife;
-	private String daughter;
-	private Timestamp createdAt;
+    private Long id;
+    private String father;
+    private String mother;
+    private String brother;
+    private String sister;
+    private String son;
+    private String husband;
+    private String wife;
+    private String daughter;
 	public Long getId() {
 		return id;
 	}
@@ -78,14 +75,7 @@ public class PNBRelationTypeEntity {
 	public void setDaughter(String daughter) {
 		this.daughter = daughter;
 	}
-	public Timestamp getCreatedAt() {
-		return createdAt;
-	}
-	public void setCreatedAt(Timestamp createdAt) {
-		this.createdAt = createdAt;
-	}
-	
-	
-
-
+    
+    
+    
 }

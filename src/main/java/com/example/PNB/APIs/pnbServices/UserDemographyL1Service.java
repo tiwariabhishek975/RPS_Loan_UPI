@@ -59,4 +59,19 @@ public class UserDemographyL1Service {
 
         return response;
     }
+    
+    
+    public UserDemographyL1Response getUserByMobileNumber(String mobileNumber) {
+        Optional<UserDemographyL1Entity> user = repository.findByMobileNumber(mobileNumber);
+        UserDemographyL1Response response = new UserDemographyL1Response();
+
+        if (user.isPresent()) {
+            response.setMessage("User found.");
+            response.setUser(user.get());
+        } else {
+            response.setMessage("User not found.");
+        }
+
+        return response;
+    } 
 }

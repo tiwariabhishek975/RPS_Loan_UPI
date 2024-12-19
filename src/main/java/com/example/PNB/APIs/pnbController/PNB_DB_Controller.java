@@ -48,6 +48,8 @@ import com.example.PNB.APIs.pnbModelFiles.PNBLoantableRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBLoantableResponse;
 import com.example.PNB.APIs.pnbModelFiles.PNBProductRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBProductResponse;
+import com.example.PNB.APIs.pnbModelFiles.RelationTypeRequest;
+import com.example.PNB.APIs.pnbModelFiles.RelationTypeResponse;
 import com.example.PNB.APIs.pnbModelFiles.UserAssetDetailsL5Request;
 import com.example.PNB.APIs.pnbModelFiles.UserAssetDetailsL5Response;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyIDDetailsL2Request;
@@ -69,6 +71,7 @@ import com.example.PNB.APIs.pnbServices.PNBDedupeMobileUserService;
 import com.example.PNB.APIs.pnbServices.PNBLoanScreenService;
 import com.example.PNB.APIs.pnbServices.PNBLoantableService;
 import com.example.PNB.APIs.pnbServices.PNBProductService;
+import com.example.PNB.APIs.pnbServices.RelationTypeService;
 import com.example.PNB.APIs.pnbServices.UserAssetDetailsL5Service;
 import com.example.PNB.APIs.pnbServices.UserDemographyIDDetailsL2Service;
 import com.example.PNB.APIs.pnbServices.UserDemographyL1Service;
@@ -85,6 +88,7 @@ public class PNB_DB_Controller {
     private static final Logger logger = LogManager.getLogger(PNB_DB_Controller.class);
     private final CustomerLeadService customerLeadService;
     private final PNBProductService pnbProductService;
+    private final RelationTypeService relationTypeService;
     private final PNBLoantableService pnbLoantableService;
     private final PNBAuthOTPService pnbAuthOTPService;
     private final PNBLoanScreenService pnbLoanScreenService;
@@ -100,9 +104,10 @@ public class PNB_DB_Controller {
     private final  LeadGenerationService leadGenerationService;
 
     @Autowired
-    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService) {
+    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService) {
         this.customerLeadService = customerLeadService;
         this.pnbProductService = pnbProductService;
+        this.relationTypeService = relationTypeService;
         this.pnbLoantableService = pnbLoantableService;
         this.pnbAuthOTPService = pnbAuthOTPService;
         this.pnbLoanScreenService = pnbLoanScreenService;
@@ -131,11 +136,11 @@ public class PNB_DB_Controller {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/lead/{mobileNumber}")
+   /* @GetMapping("/lead/{mobileNumber}")
     public ResponseEntity<CustomerLeadResponse> getCustomerLead(@PathVariable String mobileNumber) {
         CustomerLeadResponse response = customerLeadService.getCustomerLeadByMobileNumber(mobileNumber);
         return ResponseEntity.ok(response);
-    }
+    } */
 
 
     
@@ -195,6 +200,25 @@ public class PNB_DB_Controller {
     
     
     
+    ////////////////////////////////Relation Type APIs///////////////////////////////
+    
+    
+    @PostMapping("/Create-Relationtype")
+    public ResponseEntity<RelationTypeResponse> createRelation(@RequestBody RelationTypeRequest request) {
+        RelationTypeResponse response = relationTypeService.createOrUpdateRelation(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/GetRelationtype/{id}")
+    public ResponseEntity<RelationTypeResponse> getRelationById(@PathVariable Long id) {
+        RelationTypeResponse response = relationTypeService.getRelationById(id);
+        return ResponseEntity.ok(response);
+    }
+    
+    
+    
+    
+    
     
     
     /////////////////////PNB Loan Table///////////////
@@ -203,13 +227,13 @@ public class PNB_DB_Controller {
     
     
 
-    @GetMapping("/Loan-Details")
+    @GetMapping("/Loan-Table")
     public List<PNBLoantableEntity> getAllLoan() {
         logger.info("GET request received for fetching all Loans leads");
         return pnbLoantableService.getAllData();
     }
 
-    @GetMapping("/Loan-Details/{id}")
+    @GetMapping("/Loan-Table/{id}")
     public ResponseEntity<PNBLoantableEntity> getLoanById(@PathVariable Long id) {
         logger.info("GET request received for fetching Loan Detail with ID: {}", id);
         Optional<PNBLoantableEntity> loan = pnbLoantableService.getLoanById(id);
@@ -220,7 +244,7 @@ public class PNB_DB_Controller {
                 });
     }
 
-    @PostMapping("/Loan-Details")
+    @PostMapping("/Loan-Table")
     public ResponseEntity<PNBLoantableResponse> createLoan(@RequestBody PNBLoantableRequest loanRequest) {
         logger.info("POST request received for creating new loan lead: {}", loanRequest);
 
@@ -239,7 +263,7 @@ public class PNB_DB_Controller {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
-    @DeleteMapping("/Loan-Details/{id}")
+    @DeleteMapping("/Loan-Table/{id}")
     public ResponseEntity<String> deleteLoan(@PathVariable Long id) {
         logger.info("DELETE request received for deleting loan lead with ID: {}", id);
         boolean isDeleted = pnbLoantableService.deleteLoanById(id);
@@ -339,7 +363,11 @@ public class PNB_DB_Controller {
     }
     
     
-
+    @GetMapping("/getByMobileNumber/{mobileNumber}")
+    public ResponseEntity<UserDemographyL1Response> getUserByMobileNumber(@PathVariable String mobileNumber) {
+        UserDemographyL1Response response = userDemographyL1Service.getUserByMobileNumber(mobileNumber);
+        return ResponseEntity.ok(response);
+    }
 
 ////////////////////////////////////UserDemographyIDDetailsL2 .API//////////////////////////////////////////
 
