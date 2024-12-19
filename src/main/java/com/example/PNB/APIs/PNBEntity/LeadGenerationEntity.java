@@ -22,9 +22,7 @@ public class LeadGenerationEntity {
     private Long id;
     @Column(name = "kam_id", nullable = false)
     private Integer kamId;
-
-
-
+    
     @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
 

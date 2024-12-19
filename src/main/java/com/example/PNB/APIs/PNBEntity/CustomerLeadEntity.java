@@ -1,7 +1,10 @@
 package com.example.PNB.APIs.PNBEntity;
 import java.util.Date;
+
+import javax.persistence.Basic;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -9,12 +12,10 @@ import javax.persistence.Lob;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "customer_lead")
-public class PNBCustomerLeadEntity {
-	
-	
-	
-	@Id
+@Table(name = "Leads_Customer")
+public class CustomerLeadEntity {
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long customerId;
 
@@ -50,17 +51,22 @@ public class PNBCustomerLeadEntity {
     private String addressProof;
     private String idProof;
     @Lob
+    @Basic(fetch = FetchType.EAGER)
     private byte[] addressProofImage;
     @Lob
+    @Basic(fetch = FetchType.EAGER)
     private byte[] idProofImage;
     private String aadhaarCardNo;
     @Lob
+    @Basic(fetch = FetchType.EAGER) 
     private byte[] aadhaarCardImage;
     private String panCardNo;
     @Lob
+    @Basic(fetch = FetchType.EAGER)
     private byte[] panImage;
     private String assetsDetails;
     @Lob
+    @Basic(fetch = FetchType.EAGER)
     private byte[] assetsImage;
     private String bankAccountNo;
     private String bankIfscCode;
@@ -345,11 +351,10 @@ public class PNBCustomerLeadEntity {
 	public void setVkycStatus(Boolean vkycStatus) {
 		this.vkycStatus = vkycStatus;
 	}
+
+    // Getters and setters
     
     
     
-    
-	
-    
-    
+    // (Add getters and setters for all fields)
 }

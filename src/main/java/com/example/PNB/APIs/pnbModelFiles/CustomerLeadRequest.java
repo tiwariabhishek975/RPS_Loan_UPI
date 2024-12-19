@@ -2,7 +2,9 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 import java.util.Date;
 
-public class PNBCustomerLeadRequest {
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public class CustomerLeadRequest {
 	
 	
 	private String customerFirstName;
@@ -35,32 +37,35 @@ public class PNBCustomerLeadRequest {
     private String productType;
     private String addressProof;
     private String idProof;
+
+    @JsonProperty("addressProofImage")
+    private String addressProofImageBase64;
+
+    @JsonProperty("idProofImage")
+    private String idProofImageBase64;
+
     private String aadhaarCardNo;
+
+    @JsonProperty("aadhaarCardImage")
+    private String aadhaarCardImageBase64;
+
     private String panCardNo;
+
+    @JsonProperty("panImage")
+    private String panImageBase64;
+
     private String assetsDetails;
+
+    @JsonProperty("assetsImage")
+    private String assetsImageBase64;
+
     private String bankAccountNo;
     private String bankIfscCode;
     private String bankBranchName;
     private String bankUserName;
-    private String peenyDropsStatus;
-    private String ekycStatus;
-    private String vkycStatus;
-
-    // Base64 encoded images
-    private String addressProofImage;
-    private String idProofImage;
-    private String aadhaarCardImage;
-    private String panImage;
-    private String assetsImage;
-    
-    
-    
-	public String getAadhaarCardImage() {
-		return aadhaarCardImage;
-	}
-	public void setAadhaarCardImage(String aadhaarCardImage) {
-		this.aadhaarCardImage = aadhaarCardImage;
-	}
+    private Boolean peenyDropsStatus;
+    private Boolean ekycStatus;
+    private Boolean vkycStatus;
 	public String getCustomerFirstName() {
 		return customerFirstName;
 	}
@@ -241,11 +246,29 @@ public class PNBCustomerLeadRequest {
 	public void setIdProof(String idProof) {
 		this.idProof = idProof;
 	}
+	public String getAddressProofImageBase64() {
+		return addressProofImageBase64;
+	}
+	public void setAddressProofImageBase64(String addressProofImageBase64) {
+		this.addressProofImageBase64 = addressProofImageBase64;
+	}
+	public String getIdProofImageBase64() {
+		return idProofImageBase64;
+	}
+	public void setIdProofImageBase64(String idProofImageBase64) {
+		this.idProofImageBase64 = idProofImageBase64;
+	}
 	public String getAadhaarCardNo() {
 		return aadhaarCardNo;
 	}
 	public void setAadhaarCardNo(String aadhaarCardNo) {
 		this.aadhaarCardNo = aadhaarCardNo;
+	}
+	public String getAadhaarCardImageBase64() {
+		return aadhaarCardImageBase64;
+	}
+	public void setAadhaarCardImageBase64(String aadhaarCardImageBase64) {
+		this.aadhaarCardImageBase64 = aadhaarCardImageBase64;
 	}
 	public String getPanCardNo() {
 		return panCardNo;
@@ -253,11 +276,23 @@ public class PNBCustomerLeadRequest {
 	public void setPanCardNo(String panCardNo) {
 		this.panCardNo = panCardNo;
 	}
+	public String getPanImageBase64() {
+		return panImageBase64;
+	}
+	public void setPanImageBase64(String panImageBase64) {
+		this.panImageBase64 = panImageBase64;
+	}
 	public String getAssetsDetails() {
 		return assetsDetails;
 	}
 	public void setAssetsDetails(String assetsDetails) {
 		this.assetsDetails = assetsDetails;
+	}
+	public String getAssetsImageBase64() {
+		return assetsImageBase64;
+	}
+	public void setAssetsImageBase64(String assetsImageBase64) {
+		this.assetsImageBase64 = assetsImageBase64;
 	}
 	public String getBankAccountNo() {
 		return bankAccountNo;
@@ -283,53 +318,27 @@ public class PNBCustomerLeadRequest {
 	public void setBankUserName(String bankUserName) {
 		this.bankUserName = bankUserName;
 	}
-	public String getPeenyDropsStatus() {
+	public Boolean getPeenyDropsStatus() {
 		return peenyDropsStatus;
 	}
-	public void setPeenyDropsStatus(String peenyDropsStatus) {
+	public void setPeenyDropsStatus(Boolean peenyDropsStatus) {
 		this.peenyDropsStatus = peenyDropsStatus;
 	}
-	public String getEkycStatus() {
+	public Boolean getEkycStatus() {
 		return ekycStatus;
 	}
-	public void setEkycStatus(String ekycStatus) {
+	public void setEkycStatus(Boolean ekycStatus) {
 		this.ekycStatus = ekycStatus;
 	}
-	public String getVkycStatus() {
+	public Boolean getVkycStatus() {
 		return vkycStatus;
 	}
-	public void setVkycStatus(String vkycStatus) {
+	public void setVkycStatus(Boolean vkycStatus) {
 		this.vkycStatus = vkycStatus;
 	}
-	public String getAddressProofImage() {
-		return addressProofImage;
-	}
-	public void setAddressProofImage(String addressProofImage) {
-		this.addressProofImage = addressProofImage;
-	}
-	public String getIdProofImage() {
-		return idProofImage;
-	}
-	public void setIdProofImage(String idProofImage) {
-		this.idProofImage = idProofImage;
-	}
-	
-	public String getPanImage() {
-		return panImage;
-	}
-	public void setPanImage(String panImage) {
-		this.panImage = panImage;
-	}
-	public String getAssetsImage() {
-		return assetsImage;
-	}
-	public void setAssetsImage(String assetsImage) {
-		this.assetsImage = assetsImage;
-	}
-    
-    
-    
-    
-    
 
+    
+    
+    
+    
 }

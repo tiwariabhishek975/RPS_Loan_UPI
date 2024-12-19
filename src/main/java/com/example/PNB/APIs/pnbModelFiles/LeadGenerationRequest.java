@@ -21,16 +21,14 @@ public class LeadGenerationRequest {
 	    private Double latitude;
 	    private Double longitude;
 		
-		
-		
-		
-		
 		public Integer getKamId() {
 			return kamId;
 		}
 		public void setKamId(Integer kamId) {
 			this.kamId = kamId;
 		}
+		
+		
 		public String getMobileNumber() {
 			return mobileNumber;
 		}

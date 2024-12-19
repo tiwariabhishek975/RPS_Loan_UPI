@@ -25,11 +25,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.PNB.APIs.PNBEntity.LeadGenerationEntity;
-import com.example.PNB.APIs.PNBEntity.PNBCustomerLeadEntity;
 import com.example.PNB.APIs.PNBEntity.PNBLoantableEntity;
 import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Response;
+import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequest;
+import com.example.PNB.APIs.pnbModelFiles.CustomerLeadResponse;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequest;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByDate;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByKamId;
@@ -38,8 +39,6 @@ import com.example.PNB.APIs.pnbModelFiles.OTPRequest;
 import com.example.PNB.APIs.pnbModelFiles.OtpValidationRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBAuthOTPRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBAuthOTPResponse;
-import com.example.PNB.APIs.pnbModelFiles.PNBCustomerLeadRequest;
-import com.example.PNB.APIs.pnbModelFiles.PNBCustomerLeadResponse;
 import com.example.PNB.APIs.pnbModelFiles.PNBDedupeMobileUserRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBDedupeMobileUserResponse;
 import com.example.PNB.APIs.pnbModelFiles.PNBLoanScreenRequest;
@@ -61,9 +60,9 @@ import com.example.PNB.APIs.pnbModelFiles.UserOccupationDetailsL3Response;
 import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Request;
 import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Response;
 import com.example.PNB.APIs.pnbServices.CoapplicantDetailsL4Service;
+import com.example.PNB.APIs.pnbServices.CustomerLeadService;
 import com.example.PNB.APIs.pnbServices.LeadGenerationService;
 import com.example.PNB.APIs.pnbServices.PNBAuthOTPService;
-import com.example.PNB.APIs.pnbServices.PNBCustomerLeadService;
 import com.example.PNB.APIs.pnbServices.PNBDedupeMobileUserService;
 import com.example.PNB.APIs.pnbServices.PNBLoanScreenService;
 import com.example.PNB.APIs.pnbServices.PNBLoantableService;
@@ -82,7 +81,7 @@ import jakarta.validation.Valid;
 public class PNB_DB_Controller {
 
     private static final Logger logger = LogManager.getLogger(PNB_DB_Controller.class);
-    private final PNBCustomerLeadService pnbCustomerLeadService;
+    private final CustomerLeadService customerLeadService;
     private final PNBProductService pnbProductService;
     private final PNBLoantableService pnbLoantableService;
     private final PNBAuthOTPService pnbAuthOTPService;
@@ -98,8 +97,8 @@ public class PNB_DB_Controller {
     private final  LeadGenerationService leadGenerationService;
 
     @Autowired
-    public PNB_DB_Controller(PNBCustomerLeadService pnbCustomerLeadService, PNBProductService pnbProductService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService) {
-        this.pnbCustomerLeadService = pnbCustomerLeadService;
+    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService) {
+        this.customerLeadService = customerLeadService;
         this.pnbProductService = pnbProductService;
         this.pnbLoantableService = pnbLoantableService;
         this.pnbAuthOTPService = pnbAuthOTPService;
@@ -118,54 +117,23 @@ public class PNB_DB_Controller {
     
     
     ////////Customer lead////////
-    @GetMapping("/Customer-lead")
-    public List<PNBCustomerLeadEntity> getAllCustomerLead() {
-        logger.info("GET request received for fetching all customer leads");
-        return pnbCustomerLeadService.getAllData();
-    }
-
-    @GetMapping("/Customer-lead/{id}")
-    public ResponseEntity<PNBCustomerLeadEntity> getCustomerLeadById(@PathVariable Long id) {
-        logger.info("GET request received for fetching customer lead with ID: {}", id);
-        Optional<PNBCustomerLeadEntity> customerLead = pnbCustomerLeadService.getCustomerLeadById(id);
-        return customerLead.map(ResponseEntity::ok)
-                .orElseGet(() -> {
-                    logger.warn("Customer lead with ID: {} not found", id);
-                    return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-                });
-    }
-
+    
+    
+    
+ // Create Customer Lead
     @PostMapping("/Customer-lead")
-    public ResponseEntity<PNBCustomerLeadResponse> createCustomerLead(@RequestBody PNBCustomerLeadRequest customerLeadRequest) {
-        logger.info("POST request received for creating new customer lead: {}", customerLeadRequest);
-
-        try {
-            PNBCustomerLeadEntity customerLeadEntity = new PNBCustomerLeadEntity();
-            BeanUtils.copyProperties(customerLeadRequest, customerLeadEntity);
-
-            PNBCustomerLeadEntity savedCustomerLead = pnbCustomerLeadService.saveCustomerLead(customerLeadEntity);
-
-            PNBCustomerLeadResponse customerLeadResponse = new PNBCustomerLeadResponse();
-            BeanUtils.copyProperties(savedCustomerLead, customerLeadResponse);
-
-            return new ResponseEntity<>(customerLeadResponse, HttpStatus.CREATED);
-        } catch (Exception e) {
-            logger.error("Error occurred while creating customer lead: ", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
+    public ResponseEntity<CustomerLeadResponse> createCustomerLead(@RequestBody CustomerLeadRequest request) {
+        CustomerLeadResponse response = customerLeadService.createCustomerLead(request);
+        return ResponseEntity.ok(response);
     }
-    @DeleteMapping("/Customer-lead/{id}")
-    public ResponseEntity<String> deleteCustomerLead(@PathVariable Long id) {
-        logger.info("DELETE request received for deleting customer lead with ID: {}", id);
-        boolean isDeleted = pnbCustomerLeadService.deleteCustomerLeadById(id);
-        if (isDeleted) {
-            logger.info("Customer lead with ID: {} deleted successfully", id);
-            return new ResponseEntity<>("Customer Lead deleted successfully.", HttpStatus.OK);
-        } else {
-            logger.warn("Customer lead with ID: {} not found", id);
-            return new ResponseEntity<>("Customer Lead not found.", HttpStatus.NOT_FOUND);
-        }
+
+    @GetMapping("/lead/{mobileNumber}")
+    public ResponseEntity<CustomerLeadResponse> getCustomerLead(@PathVariable String mobileNumber) {
+        CustomerLeadResponse response = customerLeadService.getCustomerLeadByMobileNumber(mobileNumber);
+        return ResponseEntity.ok(response);
     }
+
+
     
     
     

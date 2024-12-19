@@ -1,6 +1,7 @@
 package com.example.PNB.APIs.pnbServices;
 
 import com.example.PNB.APIs.PNBEntity.PNBAuthOTPEntity;
+
 import com.example.PNB.APIs.PNBRepository.PNBAuthOTPRepository;
 import com.example.PNB.APIs.pnbModelFiles.OtpValidationRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBAuthOTPRequest;
