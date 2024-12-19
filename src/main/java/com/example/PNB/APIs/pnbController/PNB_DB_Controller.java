@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.PNB.APIs.PNBEntity.EmploymenttypeEntity;
 import com.example.PNB.APIs.PNBEntity.LeadGenerationEntity;
 import com.example.PNB.APIs.PNBEntity.PNBLoantableEntity;
 import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
@@ -61,6 +62,7 @@ import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Request;
 import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Response;
 import com.example.PNB.APIs.pnbServices.CoapplicantDetailsL4Service;
 import com.example.PNB.APIs.pnbServices.CustomerLeadService;
+import com.example.PNB.APIs.pnbServices.EmploymenttypeService;
 import com.example.PNB.APIs.pnbServices.LeadGenerationService;
 import com.example.PNB.APIs.pnbServices.PNBAuthOTPService;
 import com.example.PNB.APIs.pnbServices.PNBDedupeMobileUserService;
@@ -87,6 +89,7 @@ public class PNB_DB_Controller {
     private final PNBAuthOTPService pnbAuthOTPService;
     private final PNBLoanScreenService pnbLoanScreenService;
     private final PNBDedupeMobileUserService pnbDedupeMobileUserService;
+    private final EmploymenttypeService employmenttypeService;
     private final UserDemographyL1Service userDemographyL1Service;
     private final UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service;
     private final UserOccupationDetailsL3Service userOccupationDetailsL3Service;
@@ -97,13 +100,14 @@ public class PNB_DB_Controller {
     private final  LeadGenerationService leadGenerationService;
 
     @Autowired
-    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService) {
+    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService) {
         this.customerLeadService = customerLeadService;
         this.pnbProductService = pnbProductService;
         this.pnbLoantableService = pnbLoantableService;
         this.pnbAuthOTPService = pnbAuthOTPService;
         this.pnbLoanScreenService = pnbLoanScreenService;
         this.pnbDedupeMobileUserService = pnbDedupeMobileUserService;
+        this.employmenttypeService = employmenttypeService;
         this.userDemographyL1Service = userDemographyL1Service;
         this.userDemographyIDDetailsL2Service = userDemographyIDDetailsL2Service;
         this.userOccupationDetailsL3Service = userOccupationDetailsL3Service;
@@ -248,6 +252,23 @@ public class PNB_DB_Controller {
         }
     }
     
+    ///////////////PNB Employment Type///////////////////////////
+    
+    @GetMapping("/Get-Emplyoment-type")
+    public List<EmploymenttypeEntity> getAllEmploymentTypes() {
+        return employmenttypeService.getAllEmploymentTypes();
+    }
+
+    @GetMapping("/Get-Emplyoment-type/{id}")
+    public Optional<EmploymenttypeEntity> getEmploymentTypeById(@PathVariable Long id) {
+        return employmenttypeService.getEmploymentTypeById(id);
+    }
+
+    
+    @PostMapping("/Ceate-Employment-type")
+    public EmploymenttypeEntity saveEmploymentType(@RequestBody EmploymenttypeEntity request) {
+        return employmenttypeService.saveEmploymentType(request);
+    }
     
     
     
