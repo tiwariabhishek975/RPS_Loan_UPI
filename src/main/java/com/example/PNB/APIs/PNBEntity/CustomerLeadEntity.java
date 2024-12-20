@@ -12,7 +12,7 @@ import javax.persistence.Lob;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "Leads_Customer")
+@Table(name = "Leads_Customers")
 public class CustomerLeadEntity {
 
     @Id
@@ -75,6 +75,26 @@ public class CustomerLeadEntity {
     private Boolean peenyDropsStatus;
     private Boolean ekycStatus;
     private Boolean vkycStatus;
+    @Column(name = "latitude", nullable = false)
+    private Double latitude;
+
+    @Column(name = "longitude", nullable = false)
+    private Double longitude;
+    
+    
+    
+	public Double getLatitude() {
+		return latitude;
+	}
+	public void setLatitude(Double latitude) {
+		this.latitude = latitude;
+	}
+	public Double getLongitude() {
+		return longitude;
+	}
+	public void setLongitude(Double longitude) {
+		this.longitude = longitude;
+	}
 	public Long getCustomerId() {
 		return customerId;
 	}

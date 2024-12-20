@@ -130,17 +130,23 @@ public class PNB_DB_Controller {
     
     
  // Create Customer Lead
-    @PostMapping("/Customer-lead")
+    @PostMapping("/Retail-Customer-lead")
     public ResponseEntity<CustomerLeadResponse> createCustomerLead(@RequestBody CustomerLeadRequest request) {
         CustomerLeadResponse response = customerLeadService.createCustomerLead(request);
         return ResponseEntity.ok(response);
     }
 
-   /* @GetMapping("/lead/{mobileNumber}")
+    @GetMapping("/get-Customer-lead/{mobileNumber}")
     public ResponseEntity<CustomerLeadResponse> getCustomerLead(@PathVariable String mobileNumber) {
         CustomerLeadResponse response = customerLeadService.getCustomerLeadByMobileNumber(mobileNumber);
         return ResponseEntity.ok(response);
-    } */
+    } 
+    
+    @GetMapping("/get-all-customer-leads")
+    public ResponseEntity<List<CustomerLeadResponse>> getAllCustomerLeads() {
+        List<CustomerLeadResponse> responses = customerLeadService.getAllCustomerLeads();
+        return ResponseEntity.ok(responses);
+    }
 
 
     
@@ -301,18 +307,18 @@ public class PNB_DB_Controller {
     
     
  // Endpoint to generate OTP
-    @PostMapping("/generate")
+  /*  @PostMapping("/generate-otp")
     public ResponseEntity<PNBAuthOTPResponse> generateOtp(@Valid @RequestBody PNBAuthOTPRequest pnbAuthOTPRequest) {
         PNBAuthOTPResponse response = pnbAuthOTPService.generateOtp(pnbAuthOTPRequest);
         return ResponseEntity.ok(response);
     }
 
     // Endpoint to validate OTP
-    @PostMapping("/validate")
+    @PostMapping("/validate-otp")
     public ResponseEntity<PNBAuthOTPResponse> validateOtp(@Valid @RequestBody OtpValidationRequest otpValidationRequest) {
         PNBAuthOTPResponse response = pnbAuthOTPService.validateOtp(otpValidationRequest);
         return ResponseEntity.ok(response);
-    }
+    }*/
     
     
     

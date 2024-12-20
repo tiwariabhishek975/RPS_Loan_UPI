@@ -9,6 +9,8 @@ import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequest;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadResponse;
 
 import java.util.Base64;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -95,6 +97,8 @@ public class CustomerLeadService {
         entity.setPeenyDropsStatus(request.getPeenyDropsStatus());
         entity.setEkycStatus(request.getEkycStatus());
         entity.setVkycStatus(request.getVkycStatus());
+        entity.setLatitude(request.getLatitude());
+        entity.setLongitude(request.getLongitude());
 
         // Save the entity to the repository
         CustomerLeadEntity savedEntity = customerLeadRepository.save(entity);
@@ -158,9 +162,72 @@ public class CustomerLeadService {
         response.setPeenyDropsStatus(entity.getPeenyDropsStatus());
         response.setEkycStatus(entity.getEkycStatus());
         response.setVkycStatus(entity.getVkycStatus());
+        response.setLatitude(entity.getLatitude());
+        response.setLongitude(entity.getLongitude());
+        
 
         response.setMessage("Customer Lead Found");
         return response;
+    }
+    
+    
+    public List<CustomerLeadResponse> getAllCustomerLeads() {
+        List<CustomerLeadEntity> entities = customerLeadRepository.findAll();
+
+        return entities.stream().map(entity -> {
+            CustomerLeadResponse response = new CustomerLeadResponse();
+            response.setId(entity.getCustomerId());
+            response.setCustomerFirstName(entity.getCustomerFirstName());
+            response.setMiddleName(entity.getMiddleName());
+            response.setLastName(entity.getLastName());
+            response.setDob(entity.getDob());
+            response.setMobileNumber(entity.getMobileNumber());
+            response.setAadhaarNumber(entity.getAadhaarNumber());
+            response.setPan(entity.getPan());
+            response.setPermAddress(entity.getPermAddress());
+            response.setPermAddress1(entity.getPermAddress1());
+            response.setPermAddress2(entity.getPermAddress2());
+            response.setPermCity(entity.getPermCity());
+            response.setPermDistrict(entity.getPermDistrict());
+            response.setPermState(entity.getPermState());
+            response.setPermPincode(entity.getPermPincode());
+            response.setCurrAddress(entity.getCurrAddress());
+            response.setCurrAddress1(entity.getCurrAddress1());
+            response.setCurrAddress2(entity.getCurrAddress2());
+            response.setCurrCity(entity.getCurrCity());
+            response.setCurrDistrict(entity.getCurrDistrict());
+            response.setCurrState(entity.getCurrState());
+            response.setCurrPincode(entity.getCurrPincode());
+            response.setEmpType(entity.getEmpType());
+            response.setGender(entity.getGender());
+            response.setNatureLoan(entity.getNatureLoan());
+            response.setRelations(entity.getRelations());
+            response.setCustomerType(entity.getCustomerType());
+            response.setPrimaryCustomer(entity.getPrimaryCustomer());
+            response.setProductType(entity.getProductType());
+            response.setAddressProof(entity.getAddressProof());
+            response.setIdProof(entity.getIdProof());
+            response.setAddressProofImage(entity.getAddressProofImage());
+            response.setIdProofImage(entity.getIdProofImage());
+            response.setAadhaarCardNo(entity.getAadhaarCardNo());
+            response.setAadhaarCardImage(entity.getAadhaarCardImage());
+            response.setPanCardNo(entity.getPanCardNo());
+            response.setPanImage(entity.getPanImage());
+            response.setAssetsDetails(entity.getAssetsDetails());
+            response.setAssetsImage(entity.getAssetsImage());
+            response.setBankAccountNo(entity.getBankAccountNo());
+            response.setBankIfscCode(entity.getBankIfscCode());
+            response.setBankBranchName(entity.getBankBranchName());
+            response.setBankUserName(entity.getBankUserName());
+            response.setPeenyDropsStatus(entity.getPeenyDropsStatus());
+            response.setEkycStatus(entity.getEkycStatus());
+            response.setVkycStatus(entity.getVkycStatus());
+            response.setLatitude(entity.getLatitude());
+            response.setLongitude(entity.getLongitude());
+            response.setMessage("Customer Lead Retrieved");
+
+            return response;
+        }).collect(Collectors.toList());
     }
 
 
