@@ -82,7 +82,7 @@ import com.example.PNB.APIs.pnbServices.UserUpdateDetailsL6Service;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/loanleads")
 public class PNB_DB_Controller {
 
     private static final Logger logger = LogManager.getLogger(PNB_DB_Controller.class);
