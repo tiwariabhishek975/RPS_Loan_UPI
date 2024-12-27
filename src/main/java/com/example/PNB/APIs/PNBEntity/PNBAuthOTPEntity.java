@@ -19,7 +19,7 @@ public class PNBAuthOTPEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(unique = true, nullable = false)
     private String mobileNumber;
 
     @Column(nullable = false)
@@ -28,15 +28,6 @@ public class PNBAuthOTPEntity {
     @Column(nullable = false)
     private LocalDateTime expiryTime;
 
-    
-    
-    
-    public PNBAuthOTPEntity() {}
-    
-   
-    
-    
-    
 	public Long getId() {
 		return id;
 	}
@@ -68,6 +59,7 @@ public class PNBAuthOTPEntity {
 	public void setExpiryTime(LocalDateTime expiryTime) {
 		this.expiryTime = expiryTime;
 	}
+    
     
     
     

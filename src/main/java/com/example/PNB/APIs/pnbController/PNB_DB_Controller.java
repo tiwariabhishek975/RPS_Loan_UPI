@@ -136,11 +136,11 @@ public class PNB_DB_Controller {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/get-Customer-lead/{mobileNumber}")
+  /*  @GetMapping("/get-Customer-lead/{mobileNumber}")
     public ResponseEntity<CustomerLeadResponse> getCustomerLead(@PathVariable String mobileNumber) {
         CustomerLeadResponse response = customerLeadService.getCustomerLeadByMobileNumber(mobileNumber);
         return ResponseEntity.ok(response);
-    } 
+    } */
     
     @GetMapping("/get-all-customer-leads")
     public ResponseEntity<List<CustomerLeadResponse>> getAllCustomerLeads() {
@@ -307,18 +307,21 @@ public class PNB_DB_Controller {
     
     
  // Endpoint to generate OTP
-  /*  @PostMapping("/generate-otp")
-    public ResponseEntity<PNBAuthOTPResponse> generateOtp(@Valid @RequestBody PNBAuthOTPRequest pnbAuthOTPRequest) {
-        PNBAuthOTPResponse response = pnbAuthOTPService.generateOtp(pnbAuthOTPRequest);
+    @PostMapping("/generate-otp-by-string")
+    public ResponseEntity<PNBAuthOTPResponse> generateOtpByString(@RequestBody String mobileNumber) {
+        // Convert mobileNumber to PNBAuthOTPRequest if needed
+        PNBAuthOTPRequest request = new PNBAuthOTPRequest();
+        request.setMobileNumber(mobileNumber);
+        PNBAuthOTPResponse response = pnbAuthOTPService.generateOtp(request);
         return ResponseEntity.ok(response);
     }
 
-    // Endpoint to validate OTP
-    @PostMapping("/validate-otp")
+    
+    @PostMapping("/PNBvalidate-otp")
     public ResponseEntity<PNBAuthOTPResponse> validateOtp(@Valid @RequestBody OtpValidationRequest otpValidationRequest) {
         PNBAuthOTPResponse response = pnbAuthOTPService.validateOtp(otpValidationRequest);
         return ResponseEntity.ok(response);
-    }*/
+    }
     
     
     
@@ -368,12 +371,20 @@ public class PNB_DB_Controller {
         return ResponseEntity.ok(response);
     }
     
-    
-    @GetMapping("/getByMobileNumber/{mobileNumber}")
-    public ResponseEntity<UserDemographyL1Response> getUserByMobileNumber(@PathVariable String mobileNumber) {
-        UserDemographyL1Response response = userDemographyL1Service.getUserByMobileNumber(mobileNumber);
-        return ResponseEntity.ok(response);
+  /*  
+ // Get all user data
+    @GetMapping("/all")
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        List<UserResponse> users = userDemographyService.getAllUsers();
+        return ResponseEntity.ok(users);
     }
+
+    // Get user by mobile number
+    @GetMapping("/find/{mobileNumber}")
+    public ResponseEntity<UserDemographyL1Response> getUserByMobileNumber(@PathVariable String mobileNumber) {
+        UserDemographyL1Response response = userDemographyService.getUserByMobileNumber(mobileNumber);
+        return ResponseEntity.ok(response);
+    }*/
 
 ////////////////////////////////////UserDemographyIDDetailsL2 .API//////////////////////////////////////////
 

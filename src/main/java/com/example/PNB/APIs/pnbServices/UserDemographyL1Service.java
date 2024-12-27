@@ -1,5 +1,6 @@
 package com.example.PNB.APIs.pnbServices;
 
+import java.util.List;
 import java.util.Optional;
 
 
@@ -61,17 +62,56 @@ public class UserDemographyL1Service {
     }
     
     
+  /*  // Fetch all users
+    public List<UserResponse> getAllUsers() {
+        List<UserDemographyL1Entity> entities = repository.findAll();
+        return entities.stream()
+                .map(this::mapEntityToResponse)
+                .collect(Collectors.toList());
+    }
+
+ // Fetch user by mobile number
     public UserDemographyL1Response getUserByMobileNumber(String mobileNumber) {
         Optional<UserDemographyL1Entity> user = repository.findByMobileNumber(mobileNumber);
         UserDemographyL1Response response = new UserDemographyL1Response();
 
         if (user.isPresent()) {
             response.setMessage("User found.");
-            response.setUser(user.get());
+            response.setUser(mapEntityToResponse(user.get()));
         } else {
             response.setMessage("User not found.");
         }
 
         return response;
-    } 
+    }
+    
+    
+ // Map entity to response
+    private UserResponse mapEntityToResponse(UserDemographyL1Entity entity) {
+        UserResponse response = new UserResponse();
+        response.setId(entity.getId());
+        response.setFirstname(entity.getFirstname());
+        response.setLastname(entity.getLastname());
+        response.setMobileNumber(entity.getMobileNumber());
+        response.setDob(entity.getDob());
+        response.setGender(entity.getGender());
+        response.setFathername(entity.getFathername());
+        response.setMothername(entity.getMothername());
+        response.setCurrAdd(entity.getCurrAdd());
+        response.setCurrcity(entity.getCurrcity());
+        response.setCurrstate(entity.getCurrstate());
+        response.setCurrpincode(entity.getCurrpincode());
+        response.setPerAdd(entity.getPerAdd());
+        response.setPercity(entity.getPercity());
+        response.setPerstate(entity.getPerstate());
+        response.setPerpincode(entity.getPerpincode());
+        response.setAadharnum(entity.getAadharnum());
+        response.setPannumber(entity.getPannumber());
+        response.setDlnumber(entity.getDlnumber());
+        response.setVoteridnum(entity.getVoteridnum());
+        return response;
+    }
+    */
+    
+    
 }

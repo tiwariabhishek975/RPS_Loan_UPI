@@ -111,7 +111,7 @@ public class CustomerLeadService {
         return response;
     }
 
-    public CustomerLeadResponse getCustomerLeadByMobileNumber(String mobileNumber) {
+  /*  public CustomerLeadResponse getCustomerLeadByMobileNumber(String mobileNumber) {
         CustomerLeadEntity entity = customerLeadRepository.findByMobileNumber(mobileNumber)
                 .orElseThrow(() -> new IllegalArgumentException("Customer lead not found for mobile number: " + mobileNumber));
 
@@ -168,7 +168,7 @@ public class CustomerLeadService {
 
         response.setMessage("Customer Lead Found");
         return response;
-    }
+    }*/
     
     
     public List<CustomerLeadResponse> getAllCustomerLeads() {

@@ -37,9 +37,9 @@ public class LeadGenerationEntity {
     @Column(name = "shop_type", nullable = false)
     private String shopType;
 
-    private Double revenue;
+    private String revenue;
 
-    private Double areaRevenue;
+    private String areaRevenue;
 
     @Column(name = "nearby_competitors_shops")
     private String nearbyCompetitorsShops;
@@ -122,19 +122,23 @@ public class LeadGenerationEntity {
 		this.shopType = shopType;
 	}
 
-	public Double getRevenue() {
+	
+	
+	
+
+	public String getRevenue() {
 		return revenue;
 	}
 
-	public void setRevenue(Double revenue) {
+	public void setRevenue(String revenue) {
 		this.revenue = revenue;
 	}
 
-	public Double getAreaRevenue() {
+	public String getAreaRevenue() {
 		return areaRevenue;
 	}
 
-	public void setAreaRevenue(Double areaRevenue) {
+	public void setAreaRevenue(String areaRevenue) {
 		this.areaRevenue = areaRevenue;
 	}
 

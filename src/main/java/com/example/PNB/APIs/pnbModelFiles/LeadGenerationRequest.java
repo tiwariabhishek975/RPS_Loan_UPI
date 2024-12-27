@@ -12,8 +12,8 @@ public class LeadGenerationRequest {
 	    private String fullName;
 	    private String shopName;
 	    private String shopType;
-	    private Double revenue;
-	    private Double areaRevenue;
+	    private String revenue;
+	    private String areaRevenue;
 	    private String nearbyCompetitorsShops;
 	    private String shopPhoto;
 	    private String customerPhoto;
@@ -59,16 +59,20 @@ public class LeadGenerationRequest {
 		public void setShopType(String shopType) {
 			this.shopType = shopType;
 		}
-		public Double getRevenue() {
+		
+		
+		
+		
+		public String getRevenue() {
 			return revenue;
 		}
-		public void setRevenue(Double revenue) {
+		public void setRevenue(String revenue) {
 			this.revenue = revenue;
 		}
-		public Double getAreaRevenue() {
+		public String getAreaRevenue() {
 			return areaRevenue;
 		}
-		public void setAreaRevenue(Double areaRevenue) {
+		public void setAreaRevenue(String areaRevenue) {
 			this.areaRevenue = areaRevenue;
 		}
 		public String getNearbyCompetitorsShops() {
