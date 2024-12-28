@@ -1,7 +1,7 @@
 package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserOccupationDetailsL3Request {
-	
+	private Integer kamId;
 	private String mobileNumber;
     private String officeName;
     private String officeAddress;
@@ -176,6 +176,12 @@ public class UserOccupationDetailsL3Request {
 	}
 	public void setLast2YrsAvgAnnualGrossProfessionalIncome(Double last2YrsAvgAnnualGrossProfessionalIncome) {
 		this.last2YrsAvgAnnualGrossProfessionalIncome = last2YrsAvgAnnualGrossProfessionalIncome;
+	}
+	public Integer getKamId() {
+		return kamId;
+	}
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
 	}
     
     

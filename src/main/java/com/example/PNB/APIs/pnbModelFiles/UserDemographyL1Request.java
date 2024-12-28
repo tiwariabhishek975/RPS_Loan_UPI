@@ -2,6 +2,7 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserDemographyL1Request {
 	
+	private Integer kamId;
 	
 	private String mobileNumber;
     private String level;
@@ -23,6 +24,15 @@ public class UserDemographyL1Request {
     private String pannumber;
     private String dlnumber;
     private String voteridnum;
+    
+    
+    
+	public Integer getKamId() {
+		return kamId;
+	}
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
+	}
 	public String getMobileNumber() {
 		return mobileNumber;
 	}

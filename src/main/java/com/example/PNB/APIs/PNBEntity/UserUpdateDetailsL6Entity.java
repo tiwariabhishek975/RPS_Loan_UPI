@@ -7,9 +7,12 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "user_update_details_l6")
+@Table(name = "user_update_details_l6", uniqueConstraints = {
+        @UniqueConstraint(columnNames = "mobile_number")
+})
 public class UserUpdateDetailsL6Entity {
 
     @Id

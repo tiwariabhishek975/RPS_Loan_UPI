@@ -2,7 +2,7 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserDemographyIDDetailsL2Request {
 
-	
+	private Integer kamId;
 	private String mobileNumber;
     private String level;
     private String aadhaarCardPhoto;
@@ -44,6 +44,12 @@ public class UserDemographyIDDetailsL2Request {
 	}
 	public void setRationCardPhoto(String rationCardPhoto) {
 		this.rationCardPhoto = rationCardPhoto;
+	}
+	public Integer getKamId() {
+		return kamId;
+	}
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
 	}
     
     

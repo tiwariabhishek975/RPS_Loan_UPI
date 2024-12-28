@@ -2,13 +2,22 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 public class CoapplicantDetailsL4Request {
 	
-	
+	private Integer kamId;
 	private String mobileNumber;
     private String name;
     private String relationWithApplicant;
     private String occupation;
     private Double income;
     private String address;
+    
+    
+    
+	public Integer getKamId() {
+		return kamId;
+	}
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
+	}
 	public String getMobileNumber() {
 		return mobileNumber;
 	}

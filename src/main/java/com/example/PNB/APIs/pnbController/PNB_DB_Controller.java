@@ -28,6 +28,7 @@ import com.example.PNB.APIs.PNBEntity.EmploymenttypeEntity;
 import com.example.PNB.APIs.PNBEntity.LeadGenerationEntity;
 import com.example.PNB.APIs.PNBEntity.PNBLoantableEntity;
 import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
+import com.example.PNB.APIs.PNBEntity.UserUpdateDetailsL6Entity;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Response;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequest;
@@ -455,7 +456,7 @@ public class PNB_DB_Controller {
         return response;
     }	   
     
-    
+
 //////////////////////////////////////////////GetUserDetails .API/////////////////////////////////////////////////////////////////////    
     
     

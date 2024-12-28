@@ -2,7 +2,7 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserAssetDetailsL5Request {
 	
-	
+	private Integer kamId;
 	private String mobileNumber;
     private String firstName;
     private String lastName;
@@ -20,6 +20,15 @@ public class UserAssetDetailsL5Request {
     private String estimatedMarketValueOfPropertyC;
     private String loanTopUpAmountRequestedC;
     private String whichBankIsTheLoanCurrentlyWithC;
+    
+    
+    
+	public Integer getKamId() {
+		return kamId;
+	}
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
+	}
 	public String getMobileNumber() {
 		return mobileNumber;
 	}

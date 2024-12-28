@@ -33,6 +33,7 @@ public class UserOccupationDetailsL3Service {
 
         UserOccupationDetailsL3Entity entity = new UserOccupationDetailsL3Entity();
         entity.setMobileNumber(request.getMobileNumber());
+        entity.setKamId(request.getKamId());
         entity.setOfficeName(request.getOfficeName());
         entity.setOfficeAddress(request.getOfficeAddress());
         entity.setOfficeEmail(request.getOfficeEmail());

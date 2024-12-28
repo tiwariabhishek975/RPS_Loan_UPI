@@ -1,9 +1,8 @@
 package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
+
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
@@ -15,9 +14,11 @@ public class CoapplicantDetailsL4Entity {
 	
 	
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+   // private Long id;
+	@Column(name = "kam_id", nullable = false)
+    private Integer kamId;
+	
     @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
 
@@ -36,12 +37,15 @@ public class CoapplicantDetailsL4Entity {
     @Column(name = "address")
     private String address;
 
-	public Long getId() {
-		return id;
+    
+    
+
+	public Integer getKamId() {
+		return kamId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
 	}
 
 	public String getMobileNumber() {

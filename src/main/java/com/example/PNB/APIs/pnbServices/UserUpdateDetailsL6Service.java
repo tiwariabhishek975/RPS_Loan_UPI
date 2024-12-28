@@ -104,4 +104,3 @@ public class UserUpdateDetailsL6Service {
         return response;
     }
 }
-

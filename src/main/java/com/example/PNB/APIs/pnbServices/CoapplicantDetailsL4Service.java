@@ -38,7 +38,7 @@ public class CoapplicantDetailsL4Service {
         } else {
             logger.info("Creating new co-applicant details for mobile number: {}", request.getMobileNumber());
             CoapplicantDetailsL4Entity newCoapplicant = new CoapplicantDetailsL4Entity();
-
+            newCoapplicant.setKamId(request.getKamId());
             newCoapplicant.setMobileNumber(request.getMobileNumber());
             newCoapplicant.setName(request.getName());
             newCoapplicant.setRelationWithApplicant(request.getRelationWithApplicant());

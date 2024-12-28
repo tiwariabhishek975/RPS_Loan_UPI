@@ -1,9 +1,8 @@
 package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
+
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Lob;
 import javax.persistence.Table;
@@ -15,9 +14,11 @@ public class UserDemographyIDDetailsL2Entity {
 	
 	
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    //private Long id;
+	@Column(name = "kam_id", nullable = false)
+    private Integer kamId;
+	
     @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
 
@@ -40,13 +41,7 @@ public class UserDemographyIDDetailsL2Entity {
     @Column(name = "ration_card_photo", nullable = true)
     private String rationCardPhoto;
 
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
+	
 
 	public String getMobileNumber() {
 		return mobileNumber;
@@ -94,6 +89,14 @@ public class UserDemographyIDDetailsL2Entity {
 
 	public void setRationCardPhoto(String rationCardPhoto) {
 		this.rationCardPhoto = rationCardPhoto;
+	}
+
+	public Integer getKamId() {
+		return kamId;
+	}
+
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
 	}
 
     

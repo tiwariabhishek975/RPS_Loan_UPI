@@ -1,9 +1,8 @@
 package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
+
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
@@ -13,8 +12,11 @@ import javax.persistence.UniqueConstraint;
 public class UserAssetDetailsL5Entity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    //private Long id;
+    
+    @Column(name = "kam_id", nullable = false)
+    private Integer kamId;
 
     @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
@@ -67,12 +69,16 @@ public class UserAssetDetailsL5Entity {
     @Column(name = "which_bank_is_the_loan_currently_with_c")
     private String whichBankIsTheLoanCurrentlyWithC;
 
-	public Long getId() {
-		return id;
+	
+    
+    
+
+	public Integer getKamId() {
+		return kamId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
 	}
 
 	public String getMobileNumber() {

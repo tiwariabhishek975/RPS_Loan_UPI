@@ -1,6 +1,7 @@
 package com.example.PNB.APIs.pnbServices;
 
 import java.util.List;
+
 import java.util.Optional;
 
 
@@ -32,6 +33,7 @@ public class UserDemographyL1Service {
         } else {
             // Map all request fields to the entity
             UserDemographyL1Entity newUser = new UserDemographyL1Entity();
+            newUser.setKamId(request.getKamId());
             newUser.setMobileNumber(request.getMobileNumber());
             newUser.setLevel(request.getLevel());
             newUser.setFirstname(request.getFirstname());

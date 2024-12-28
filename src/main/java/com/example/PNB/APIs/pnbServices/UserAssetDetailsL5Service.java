@@ -32,6 +32,7 @@ public class UserAssetDetailsL5Service {
         }
 
         UserAssetDetailsL5Entity entity = new UserAssetDetailsL5Entity();
+        entity.setKamId(request.getKamId());
         entity.setMobileNumber(request.getMobileNumber());
         entity.setFirstName(request.getFirstName());
         entity.setLastName(request.getLastName());

@@ -33,6 +33,7 @@ public class UserDemographyIDDetailsL2Service {
             response.setUser(existingUser.get());
         } else {
             UserDemographyIDDetailsL2Entity newUser = new UserDemographyIDDetailsL2Entity();
+            newUser.setKamId(request.getKamId());
             newUser.setMobileNumber(request.getMobileNumber());
             newUser.setLevel(request.getLevel());
             newUser.setAadhaarCardPhoto(request.getAadhaarCardPhoto());
