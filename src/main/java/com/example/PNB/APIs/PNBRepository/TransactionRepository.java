@@ -18,3 +18,4 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             "AND (:kamId IS NULL OR u.asmId = :kamId)")
     Page<Transaction> findFilteredTransactions(Date fromDate, Date toDate, String kamId, Pageable pageable); // Changed kamId to String
 }
+//chnage
