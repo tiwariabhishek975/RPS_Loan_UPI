@@ -1,4 +1,5 @@
 package com.example.PNB.APIs.PNBEntity;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import javax.persistence.Basic;
@@ -12,19 +13,25 @@ import javax.persistence.Lob;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "Leads_Customers")
+@Table(name = "AHL_Lead_Loan")
 public class CustomerLeadEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long customerId;
-
+    @Column(name = "kam_id", nullable = false)
+    private Integer kamId;
+    
+    
+    
     private String customerFirstName;
     private String middleName;
     private String lastName;
     private Date dob;
-    @Column(unique = true)
+    
+    @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
+
     private String aadhaarNumber;
     private String pan;
     private String permAddress;
@@ -75,6 +82,11 @@ public class CustomerLeadEntity {
     private Boolean peenyDropsStatus;
     private Boolean ekycStatus;
     private Boolean vkycStatus;
+    @Column(name = "create_date", nullable = false)
+    private LocalDateTime createDate;
+
+    @Column(name = "update_date", nullable = false)
+    private LocalDateTime updateDate;
     @Column(name = "latitude", nullable = false)
     private Double latitude;
 
@@ -83,6 +95,26 @@ public class CustomerLeadEntity {
     
     
     
+    
+    
+	public LocalDateTime getCreateDate() {
+		return createDate;
+	}
+	public void setCreateDate(LocalDateTime createDate) {
+		this.createDate = createDate;
+	}
+	public LocalDateTime getUpdateDate() {
+		return updateDate;
+	}
+	public void setUpdateDate(LocalDateTime updateDate) {
+		this.updateDate = updateDate;
+	}
+	public Integer getKamId() {
+		return kamId;
+	}
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
+	}
 	public Double getLatitude() {
 		return latitude;
 	}

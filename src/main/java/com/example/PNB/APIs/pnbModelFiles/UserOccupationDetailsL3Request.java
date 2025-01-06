@@ -2,9 +2,8 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserOccupationDetailsL3Request {
 	private Integer kamId;
-	private String mobileNumber;
+	private String userLevel;
     private String officeName;
-    private String officeAddress;
     private String officeEmail;
     private String jobType;
     private Double salary;
@@ -15,9 +14,11 @@ public class UserOccupationDetailsL3Request {
     private String dateOfJoiningCompany;
     private Double totalExperience;
     private String officeAddress1;
+    private String officeCity1;
+    private String officeState1;
     private String officeAddress2;
-    private String officeState;
-    private String officeCity;
+    private String officeCity2;
+    private String officeState2;
     private String typeOfEmployment;
     private Double variableIncomeMonthlyIncentive;
     private Double totalEMIsPayPerMonth;
@@ -27,23 +28,26 @@ public class UserOccupationDetailsL3Request {
     private String profession;
     private Double annualProfessionalIncome;
     private Double last2YrsAvgAnnualGrossProfessionalIncome;
-	public String getMobileNumber() {
-		return mobileNumber;
+    
+    
+    
+	public Integer getKamId() {
+		return kamId;
 	}
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
+	}
+	public String getUserLevel() {
+		return userLevel;
+	}
+	public void setUserLevel(String userLevel) {
+		this.userLevel = userLevel;
 	}
 	public String getOfficeName() {
 		return officeName;
 	}
 	public void setOfficeName(String officeName) {
 		this.officeName = officeName;
-	}
-	public String getOfficeAddress() {
-		return officeAddress;
-	}
-	public void setOfficeAddress(String officeAddress) {
-		this.officeAddress = officeAddress;
 	}
 	public String getOfficeEmail() {
 		return officeEmail;
@@ -105,23 +109,35 @@ public class UserOccupationDetailsL3Request {
 	public void setOfficeAddress1(String officeAddress1) {
 		this.officeAddress1 = officeAddress1;
 	}
+	public String getOfficeCity1() {
+		return officeCity1;
+	}
+	public void setOfficeCity1(String officeCity1) {
+		this.officeCity1 = officeCity1;
+	}
+	public String getOfficeState1() {
+		return officeState1;
+	}
+	public void setOfficeState1(String officeState1) {
+		this.officeState1 = officeState1;
+	}
 	public String getOfficeAddress2() {
 		return officeAddress2;
 	}
 	public void setOfficeAddress2(String officeAddress2) {
 		this.officeAddress2 = officeAddress2;
 	}
-	public String getOfficeState() {
-		return officeState;
+	public String getOfficeCity2() {
+		return officeCity2;
 	}
-	public void setOfficeState(String officeState) {
-		this.officeState = officeState;
+	public void setOfficeCity2(String officeCity2) {
+		this.officeCity2 = officeCity2;
 	}
-	public String getOfficeCity() {
-		return officeCity;
+	public String getOfficeState2() {
+		return officeState2;
 	}
-	public void setOfficeCity(String officeCity) {
-		this.officeCity = officeCity;
+	public void setOfficeState2(String officeState2) {
+		this.officeState2 = officeState2;
 	}
 	public String getTypeOfEmployment() {
 		return typeOfEmployment;
@@ -177,18 +193,9 @@ public class UserOccupationDetailsL3Request {
 	public void setLast2YrsAvgAnnualGrossProfessionalIncome(Double last2YrsAvgAnnualGrossProfessionalIncome) {
 		this.last2YrsAvgAnnualGrossProfessionalIncome = last2YrsAvgAnnualGrossProfessionalIncome;
 	}
-	public Integer getKamId() {
-		return kamId;
-	}
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
-	}
     
     
     
-	    
-	    
-    
-    
+
     
 }

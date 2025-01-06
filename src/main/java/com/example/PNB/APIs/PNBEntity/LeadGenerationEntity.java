@@ -14,7 +14,7 @@ import lombok.Data;
 
 @Entity
 @Data
-@Table(name = "leads_generations")
+@Table(name = "Merchant_Lead_Generation")
 public class LeadGenerationEntity {
 
     @Id

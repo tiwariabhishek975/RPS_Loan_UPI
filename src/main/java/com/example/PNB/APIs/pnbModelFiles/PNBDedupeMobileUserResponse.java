@@ -1,24 +1,23 @@
 package com.example.PNB.APIs.pnbModelFiles;
 
-import com.example.PNB.APIs.PNBEntity.PNBDedupeMobileUserEntity;
-
 public class PNBDedupeMobileUserResponse {
 	
 	
-	private String message;
-    private PNBDedupeMobileUserEntity user;
+	private boolean exists;
+    private String message;
+	public boolean isExists() {
+		return exists;
+	}
+	public void setExists(boolean exists) {
+		this.exists = exists;
+	}
 	public String getMessage() {
 		return message;
 	}
 	public void setMessage(String message) {
 		this.message = message;
 	}
-	public PNBDedupeMobileUserEntity getUser() {
-		return user;
-	}
-	public void setUser(PNBDedupeMobileUserEntity user) {
-		this.user = user;
-	}
+    
     
     
     

@@ -2,32 +2,24 @@ package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
 
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "user_occupationL3", uniqueConstraints = {
-        @UniqueConstraint(columnNames = "mobile_number")
-})
+@Table(name = "hl_leads")
 public class UserOccupationDetailsL3Entity {
 
 	@Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
-    //private Long id;
-	
-	@Column(name = "kam_id", nullable = false)
+    @Column(name = "kam_id", nullable = false)
     private Integer kamId;
+	
+    @Column(name = "occupation_level", nullable = false)
+    private String userLevel;
 
-    @Column(name = "mobile_number", nullable = false, unique = true)
-    private String mobileNumber;
-
-    @Column(name = "office_name")
+    @Column(name = "user_officename")
     private String officeName;
-
-    @Column(name = "office_address")
-    private String officeAddress;
 
     @Column(name = "office_email")
     private String officeEmail;
@@ -59,14 +51,20 @@ public class UserOccupationDetailsL3Entity {
     @Column(name = "office_address_1")
     private String officeAddress1;
 
+    @Column(name = "office_city1")
+    private String officeCity1;
+
+    @Column(name = "office_state1")
+    private String officeState1;
+
     @Column(name = "office_address_2")
     private String officeAddress2;
 
-    @Column(name = "office_state")
-    private String officeState;
+    @Column(name = "office_city2")
+    private String officeCity2;
 
-    @Column(name = "office_city")
-    private String officeCity;
+    @Column(name = "office_state2")
+    private String officeState2;
 
     @Column(name = "type_of_employment")
     private String typeOfEmployment;
@@ -94,8 +92,7 @@ public class UserOccupationDetailsL3Entity {
 
     @Column(name = "last_2_years_avg_annual_gross_professional_income")
     private Double last2YrsAvgAnnualGrossProfessionalIncome;
-
-	
+    
     
     
 
@@ -107,12 +104,12 @@ public class UserOccupationDetailsL3Entity {
 		this.kamId = kamId;
 	}
 
-	public String getMobileNumber() {
-		return mobileNumber;
+	public String getUserLevel() {
+		return userLevel;
 	}
 
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
+	public void setUserLevel(String userLevel) {
+		this.userLevel = userLevel;
 	}
 
 	public String getOfficeName() {
@@ -121,14 +118,6 @@ public class UserOccupationDetailsL3Entity {
 
 	public void setOfficeName(String officeName) {
 		this.officeName = officeName;
-	}
-
-	public String getOfficeAddress() {
-		return officeAddress;
-	}
-
-	public void setOfficeAddress(String officeAddress) {
-		this.officeAddress = officeAddress;
 	}
 
 	public String getOfficeEmail() {
@@ -211,6 +200,22 @@ public class UserOccupationDetailsL3Entity {
 		this.officeAddress1 = officeAddress1;
 	}
 
+	public String getOfficeCity1() {
+		return officeCity1;
+	}
+
+	public void setOfficeCity1(String officeCity1) {
+		this.officeCity1 = officeCity1;
+	}
+
+	public String getOfficeState1() {
+		return officeState1;
+	}
+
+	public void setOfficeState1(String officeState1) {
+		this.officeState1 = officeState1;
+	}
+
 	public String getOfficeAddress2() {
 		return officeAddress2;
 	}
@@ -219,20 +224,20 @@ public class UserOccupationDetailsL3Entity {
 		this.officeAddress2 = officeAddress2;
 	}
 
-	public String getOfficeState() {
-		return officeState;
+	public String getOfficeCity2() {
+		return officeCity2;
 	}
 
-	public void setOfficeState(String officeState) {
-		this.officeState = officeState;
+	public void setOfficeCity2(String officeCity2) {
+		this.officeCity2 = officeCity2;
 	}
 
-	public String getOfficeCity() {
-		return officeCity;
+	public String getOfficeState2() {
+		return officeState2;
 	}
 
-	public void setOfficeCity(String officeCity) {
-		this.officeCity = officeCity;
+	public void setOfficeState2(String officeState2) {
+		this.officeState2 = officeState2;
 	}
 
 	public String getTypeOfEmployment() {

@@ -4,8 +4,19 @@ import lombok.Data;
 
 @Data
 public class LeadGenerationRequestByDate {
+	 private Integer kamId;
 	 private String startDate;
 	    private String endDate;
+	    
+	    
+	    
+	    
+		public Integer getKamId() {
+			return kamId;
+		}
+		public void setKamId(Integer kamId) {
+			this.kamId = kamId;
+		}
 		public String getStartDate() {
 			return startDate;
 		}

@@ -3,13 +3,11 @@ package com.example.PNB.APIs.pnbModelFiles;
 public class UserAssetDetailsL5Request {
 	
 	private Integer kamId;
-	private String mobileNumber;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String gender;
-    private String dateOfBirth;
+	private String level;
     private String address;
+    private String village;
+	  private String city;
+	  private String state;
     private String builderNameProjectC;
     private String costOfHomeFlatC;
     private String costOfLandPlotC;
@@ -23,47 +21,39 @@ public class UserAssetDetailsL5Request {
     
     
     
+	public String getLevel() {
+		return level;
+	}
+	public void setLevel(String level) {
+		this.level = level;
+	}
+	
+	
+	
+	
+	public String getVillage() {
+		return village;
+	}
+	public void setVillage(String village) {
+		this.village = village;
+	}
+	public String getCity() {
+		return city;
+	}
+	public void setCity(String city) {
+		this.city = city;
+	}
+	public String getState() {
+		return state;
+	}
+	public void setState(String state) {
+		this.state = state;
+	}
 	public Integer getKamId() {
 		return kamId;
 	}
 	public void setKamId(Integer kamId) {
 		this.kamId = kamId;
-	}
-	public String getMobileNumber() {
-		return mobileNumber;
-	}
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
-	}
-	public String getFirstName() {
-		return firstName;
-	}
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
-	public String getLastName() {
-		return lastName;
-	}
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
-	public String getEmail() {
-		return email;
-	}
-	public void setEmail(String email) {
-		this.email = email;
-	}
-	public String getGender() {
-		return gender;
-	}
-	public void setGender(String gender) {
-		this.gender = gender;
-	}
-	public String getDateOfBirth() {
-		return dateOfBirth;
-	}
-	public void setDateOfBirth(String dateOfBirth) {
-		this.dateOfBirth = dateOfBirth;
 	}
 	public String getAddress() {
 		return address;
@@ -131,6 +121,8 @@ public class UserAssetDetailsL5Request {
 	public void setWhichBankIsTheLoanCurrentlyWithC(String whichBankIsTheLoanCurrentlyWithC) {
 		this.whichBankIsTheLoanCurrentlyWithC = whichBankIsTheLoanCurrentlyWithC;
 	}
+    
+    
     
     
     
