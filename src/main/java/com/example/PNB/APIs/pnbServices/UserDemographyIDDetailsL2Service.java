@@ -1,8 +1,6 @@
 package com.example.PNB.APIs.pnbServices;
 
-import java.util.Optional;
-
-
+import java.util.Base64;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.PNB.APIs.PNBEntity.UserDemographyIDDetailsL2Entity;
 import com.example.PNB.APIs.PNBRepository.UserDemographyIDDetailsL2Repository;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyIDDetailsL2Request;
-import com.example.PNB.APIs.pnbModelFiles.UserDemographyIDDetailsL2Response;
 
 @Service
 public class UserDemographyIDDetailsL2Service {
@@ -24,28 +21,32 @@ public class UserDemographyIDDetailsL2Service {
     }
 
     @Transactional // Ensures that the operation runs within a transaction
-    public UserDemographyIDDetailsL2Response createOrUpdateUser(UserDemographyIDDetailsL2Request request) {
-        Optional<UserDemographyIDDetailsL2Entity> existingUser = repository.findByMobileNumber(request.getMobileNumber());
-        UserDemographyIDDetailsL2Response response = new UserDemographyIDDetailsL2Response();
+    public UserDemographyIDDetailsL2Entity saveUserDetails(UserDemographyIDDetailsL2Request request) {
+        
+    	
+    	UserDemographyIDDetailsL2Entity entity = new UserDemographyIDDetailsL2Entity();
+        entity.setKamId(request.getKamId());
 
-        if (existingUser.isPresent()) {
-            response.setMessage("Mobile number already exists.");
-            response.setUser(existingUser.get());
-        } else {
-            UserDemographyIDDetailsL2Entity newUser = new UserDemographyIDDetailsL2Entity();
-            newUser.setKamId(request.getKamId());
-            newUser.setMobileNumber(request.getMobileNumber());
-            newUser.setLevel(request.getLevel());
-            newUser.setAadhaarCardPhoto(request.getAadhaarCardPhoto());
-            newUser.setPanCardPhoto(request.getPanCardPhoto());
-            newUser.setDlPhoto(request.getDlPhoto());
-            newUser.setRationCardPhoto(request.getRationCardPhoto());
+     // Decode and handle errors for each Base64 string
+        entity.setAadhaarCardPhoto(decodeBase64(request.getAadhaarCardPhoto()));
+        entity.setDlPhoto(decodeBase64(request.getDlPhoto()));
+        entity.setPanCardPhoto(decodeBase64(request.getPanCardPhoto()));
+        entity.setRationCardPhoto(decodeBase64(request.getRationCardPhoto()));
 
-            UserDemographyIDDetailsL2Entity savedUser = repository.save(newUser);
-            response.setMessage("New user created successfully.");
-            response.setUser(savedUser);
-        }
-
-        return response;
+        return repository.save(entity);
     }
+    
+    
+    private byte[] decodeBase64(String base64String) {
+        if (base64String == null || base64String.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Base64.getDecoder().decode(base64String);
+        } catch (IllegalArgumentException e) {
+            // Log the error and return null to avoid crashing the application
+            System.err.println("Invalid Base64 input: " + base64String);
+            return null;
+        }
+}
 }

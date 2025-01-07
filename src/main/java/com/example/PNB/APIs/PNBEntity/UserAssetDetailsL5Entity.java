@@ -5,39 +5,29 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "user_asset_details_l5", uniqueConstraints = {@UniqueConstraint(columnNames = {"mobile_number"})})
+@Table(name = "hl_leads")
 public class UserAssetDetailsL5Entity {
 
-    @Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
-    //private Long id;
-    
+	@Id
     @Column(name = "kam_id", nullable = false)
     private Integer kamId;
+     
+	@Column(name = "asset_level", nullable = false)
+    private String level;	
 
-    @Column(name = "mobile_number", nullable = false, unique = true)
-    private String mobileNumber;
-
-    @Column(name = "first_name", nullable = false)
-    private String firstName;
-
-    @Column(name = "last_name", nullable = false)
-    private String lastName;
-
-    @Column(name = "email", nullable = false)
-    private String email;
-
-    @Column(name = "gender")
-    private String gender;
-
-    @Column(name = "date_of_birth")
-    private String dateOfBirth;
-
-    @Column(name = "address")
+    @Column(name = "asset_address")
     private String address;
+
+    @Column(name = "asset_village")
+    private String village;
+
+    @Column(name = "asset_city")
+    private String city;
+
+    @Column(name = "asset_state")
+    private String state;
 
     @Column(name = "builder_name_project_c")
     private String builderNameProjectC;
@@ -68,10 +58,16 @@ public class UserAssetDetailsL5Entity {
 
     @Column(name = "which_bank_is_the_loan_currently_with_c")
     private String whichBankIsTheLoanCurrentlyWithC;
+    
+    
 
-	
-    
-    
+	public String getLevel() {
+		return level;
+	}
+
+	public void setLevel(String level) {
+		this.level = level;
+	}
 
 	public Integer getKamId() {
 		return kamId;
@@ -81,53 +77,7 @@ public class UserAssetDetailsL5Entity {
 		this.kamId = kamId;
 	}
 
-	public String getMobileNumber() {
-		return mobileNumber;
-	}
-
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
-	}
-
-	public String getFirstName() {
-		return firstName;
-	}
-
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
-
-	public String getLastName() {
-		return lastName;
-	}
-
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
-
-	public String getEmail() {
-		return email;
-	}
-
-	public void setEmail(String email) {
-		this.email = email;
-	}
-
-	public String getGender() {
-		return gender;
-	}
-
-	public void setGender(String gender) {
-		this.gender = gender;
-	}
-
-	public String getDateOfBirth() {
-		return dateOfBirth;
-	}
-
-	public void setDateOfBirth(String dateOfBirth) {
-		this.dateOfBirth = dateOfBirth;
-	}
+	
 
 	public String getAddress() {
 		return address;
@@ -135,6 +85,30 @@ public class UserAssetDetailsL5Entity {
 
 	public void setAddress(String address) {
 		this.address = address;
+	}
+
+	public String getVillage() {
+		return village;
+	}
+
+	public void setVillage(String village) {
+		this.village = village;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
 	}
 
 	public String getBuilderNameProjectC() {
@@ -219,5 +193,6 @@ public class UserAssetDetailsL5Entity {
     
     
     
-
+    
+    
 }

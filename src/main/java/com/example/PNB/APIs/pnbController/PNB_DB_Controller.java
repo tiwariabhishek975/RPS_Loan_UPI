@@ -2,6 +2,8 @@ package com.example.PNB.APIs.pnbController;
 
 import java.time.LocalDateTime;
 
+import java.time.format.DateTimeParseException;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -24,19 +26,28 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.PNB.APIs.PNBEntity.CoapplicantDetailsL4Entity;
+import com.example.PNB.APIs.PNBEntity.CustomerLeadEntity;
 import com.example.PNB.APIs.PNBEntity.EmploymenttypeEntity;
 import com.example.PNB.APIs.PNBEntity.LeadGenerationEntity;
 import com.example.PNB.APIs.PNBEntity.PNBLoantableEntity;
 import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
+import com.example.PNB.APIs.PNBEntity.UserAssetDetailsL5Entity;
+import com.example.PNB.APIs.PNBEntity.UserDemographyIDDetailsL2Entity;
+import com.example.PNB.APIs.PNBEntity.UserOccupationDetailsL3Entity;
 import com.example.PNB.APIs.PNBEntity.UserUpdateDetailsL6Entity;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Response;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequest;
+import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequestByDate;
+import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequestByKamId;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadResponse;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequest;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByDate;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByKamId;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationResponse;
+import com.example.PNB.APIs.pnbModelFiles.MLeadDedupeRequest;
+import com.example.PNB.APIs.pnbModelFiles.MLeadDedupeResponse;
 import com.example.PNB.APIs.pnbModelFiles.OTPRequest;
 import com.example.PNB.APIs.pnbModelFiles.OtpValidationRequest;
 import com.example.PNB.APIs.pnbModelFiles.PNBAuthOTPRequest;
@@ -67,6 +78,7 @@ import com.example.PNB.APIs.pnbServices.CoapplicantDetailsL4Service;
 import com.example.PNB.APIs.pnbServices.CustomerLeadService;
 import com.example.PNB.APIs.pnbServices.EmploymenttypeService;
 import com.example.PNB.APIs.pnbServices.LeadGenerationService;
+import com.example.PNB.APIs.pnbServices.MLeadDedupeService;
 import com.example.PNB.APIs.pnbServices.PNBAuthOTPService;
 import com.example.PNB.APIs.pnbServices.PNBDedupeMobileUserService;
 import com.example.PNB.APIs.pnbServices.PNBLoanScreenService;
@@ -103,9 +115,10 @@ public class PNB_DB_Controller {
     private final UserUpdateDetailsL6Service userUpdateDetailsL6Service;
     private final UserDetailsService userDetailsService;
     private final  LeadGenerationService leadGenerationService;
+    private final MLeadDedupeService mleadDedupeService;
 
     @Autowired
-    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService) {
+    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService, MLeadDedupeService mleadDedupeService) {
         this.customerLeadService = customerLeadService;
         this.pnbProductService = pnbProductService;
         this.relationTypeService = relationTypeService;
@@ -122,32 +135,36 @@ public class PNB_DB_Controller {
         this.userUpdateDetailsL6Service = userUpdateDetailsL6Service;
         this.userDetailsService = userDetailsService;
         this. leadGenerationService =  leadGenerationService;
+        this.mleadDedupeService = mleadDedupeService;
     }
 
     
     
-    ////////Customer lead////////
+//////////////Customer Lead Api for Loan///////////////////    
     
     
-    
- // Create Customer Lead
+ // Retail-Customer Lead
     @PostMapping("/Retail-Customer-lead")
-    public ResponseEntity<CustomerLeadResponse> createCustomerLead(@RequestBody CustomerLeadRequest request) {
-        CustomerLeadResponse response = customerLeadService.createCustomerLead(request);
-        return ResponseEntity.ok(response);
+    public  CustomerLeadResponse createLead(@RequestBody  CustomerLeadRequest request) {
+        return  customerLeadService.createLead(request);
     }
-
-  /*  @GetMapping("/get-Customer-lead/{mobileNumber}")
-    public ResponseEntity<CustomerLeadResponse> getCustomerLead(@PathVariable String mobileNumber) {
-        CustomerLeadResponse response = customerLeadService.getCustomerLeadByMobileNumber(mobileNumber);
-        return ResponseEntity.ok(response);
-    } */
     
-    @GetMapping("/get-all-customer-leads")
-    public ResponseEntity<List<CustomerLeadResponse>> getAllCustomerLeads() {
-        List<CustomerLeadResponse> responses = customerLeadService.getAllCustomerLeads();
-        return ResponseEntity.ok(responses);
+    
+ // Fetch Leads by KAM ID (RequestBody)
+    @PostMapping("/Get-Customer-lead-by-kamid")
+    public List<CustomerLeadEntity> getLeadsByKamId(@RequestBody CustomerLeadRequestByKamId request) {
+        return customerLeadService.getLeadsByKamId(request.getKamId());
     }
+    
+    
+ // Fetch Leads by Date Range (RequestBody)
+    @PostMapping("/Get-Customer-lead-by-Date")
+    public List<CustomerLeadEntity> getLeadsByDateRange(@RequestBody CustomerLeadRequestByDate request) {
+        LocalDateTime start = LocalDateTime.parse(request.getStartDate());
+        LocalDateTime end = LocalDateTime.parse(request.getEndDate());
+        return customerLeadService.getLeadsByDateRange(start, end);
+    }
+ 
 
 
     
@@ -358,44 +375,29 @@ public class PNB_DB_Controller {
 
     
     @PostMapping("/dedupe")
-    public ResponseEntity<PNBDedupeMobileUserResponse> dedupeMobileUser(@RequestBody PNBDedupeMobileUserRequest request) {
-    	PNBDedupeMobileUserResponse response = pnbDedupeMobileUserService.dedupeMobileUser(request);
-        return ResponseEntity.ok(response);
+    public PNBDedupeMobileUserResponse checkMobileNumber(@RequestBody PNBDedupeMobileUserRequest request) {
+        return pnbDedupeMobileUserService.checkMobileNumber(request);
     }
     
     
   /////////////////////////////////////User Demographic L1 .API//////////////////////////////
     
     @PostMapping("/user-demography-L1")
-    public ResponseEntity<UserDemographyL1Response> createUser(@RequestBody UserDemographyL1Request request) {
-    	UserDemographyL1Response response = userDemographyL1Service.createOrUpdateUser(request);
-        return ResponseEntity.ok(response);
-    }
+    public UserDemographyL1Response saveUserDetails(@RequestBody UserDemographyL1Request request) {
+        logger.info("Received request to save employment details for mobile number: {}", request.getMobileNumber());
+        return userDemographyL1Service.saveUser(request);
+    } 
     
-  /*  
- // Get all user data
-    @GetMapping("/all")
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        List<UserResponse> users = userDemographyService.getAllUsers();
-        return ResponseEntity.ok(users);
-    }
-
-    // Get user by mobile number
-    @GetMapping("/find/{mobileNumber}")
-    public ResponseEntity<UserDemographyL1Response> getUserByMobileNumber(@PathVariable String mobileNumber) {
-        UserDemographyL1Response response = userDemographyService.getUserByMobileNumber(mobileNumber);
-        return ResponseEntity.ok(response);
-    }*/
+  
 
 ////////////////////////////////////UserDemographyIDDetailsL2 .API//////////////////////////////////////////
 
     
     @PostMapping("/user-demographyID-L2")
-    public ResponseEntity<UserDemographyIDDetailsL2Response> createUser(@RequestBody UserDemographyIDDetailsL2Request request) {
-    	UserDemographyIDDetailsL2Response response = userDemographyIDDetailsL2Service.createOrUpdateUser(request);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<UserDemographyIDDetailsL2Entity> saveUserDetails(@RequestBody UserDemographyIDDetailsL2Request request) {
+        UserDemographyIDDetailsL2Entity savedEntity = userDemographyIDDetailsL2Service.saveUserDetails(request);
+        return ResponseEntity.ok(savedEntity);
     }
-    
     
     
     
@@ -404,35 +406,33 @@ public class PNB_DB_Controller {
     
     
     @PostMapping("/user-occupation-L3")
-    public UserOccupationDetailsL3Response saveEmploymentDetails(@RequestBody UserOccupationDetailsL3Request request) {
-        logger.info("Received request to save employment details for mobile number: {}", request.getMobileNumber());
-        return userOccupationDetailsL3Service.saveEmploymentDetails(request);
-    }    
+    public ResponseEntity<UserOccupationDetailsL3Entity> saveUserDetails(@RequestBody UserOccupationDetailsL3Request request) {
+    	UserOccupationDetailsL3Entity savedEntity = userOccupationDetailsL3Service.saveUserDetails(request);
+    	return ResponseEntity.ok(savedEntity);
+    }  
+    
+    
+    
     
 ///////////////////////////////////////////////CoapplicantDetailsL4Service .API/////////////////////////////////////////
     
     
     @PostMapping("/coapplicant-l4")
-    public CoapplicantDetailsL4Response createCoapplicant(@RequestBody CoapplicantDetailsL4Request request) {
-        logger.info("Received request to create or update co-applicant with mobile number: {}", request.getMobileNumber());
-        CoapplicantDetailsL4Response response = coapplicantDetailsL4Service.createOrUpdateCoapplicant(request);
-        if ("Mobile number already exists.".equals(response.getMessage())) {
-            logger.warn("Mobile number {} already exists. Returning existing co-applicant details.", request.getMobileNumber());
-        } else {
-            logger.info("Successfully created new co-applicant with mobile number: {}", request.getMobileNumber());
-        }
-        return response;
-    }
+    public ResponseEntity<CoapplicantDetailsL4Entity> saveUserDetails(@RequestBody CoapplicantDetailsL4Request request) {
+    	CoapplicantDetailsL4Entity savedEntity = coapplicantDetailsL4Service.saveUserDetails(request);
+    	return ResponseEntity.ok(savedEntity);
+    } 
     
     
     
 ////////////////////////////////////////////UserAssetsDetailsL5 .API//////////////////////////////////////////////////////
     
     @PostMapping("/User-Asset-DetailsL5")
-    public UserAssetDetailsL5Response saveAssetDetails(@RequestBody UserAssetDetailsL5Request request) {
-        logger.info("Received request to save asset details for mobile number: {}", request.getMobileNumber());
-        return userAssetDetailsL5Service.saveAssetDetails(request);
-    }
+    public ResponseEntity<UserAssetDetailsL5Entity> saveUserDetails(@RequestBody UserAssetDetailsL5Request request) {
+    	UserAssetDetailsL5Entity savedEntity = userAssetDetailsL5Service.saveUserDetails(request);
+    	return ResponseEntity.ok(savedEntity);
+    } 
+    
     
     
     
@@ -441,21 +441,21 @@ public class PNB_DB_Controller {
     
 
     @PutMapping("/user-update-details-l6")
-    public UserUpdateDetailsL6Response updateUserDetails(@RequestBody UserUpdateDetailsL6Request request) {
-        logger.info("Received request to update user details for mobile number: {}", request.getMobileNumber());
-        UserUpdateDetailsL6Response response = userUpdateDetailsL6Service.updateUserDetails(request);
-        logger.info("User details updated successfully for mobile number: {}", request.getMobileNumber());
-        return response;
+    public UserUpdateDetailsL6Entity updateUserDetails(
+            @RequestParam Integer kamId,
+            @RequestParam String mobileNumber,
+            @RequestBody UserUpdateDetailsL6Entity updatedDetails) {
+        return userUpdateDetailsL6Service.updateUserDetails(kamId, mobileNumber, updatedDetails);
     }
 
     @GetMapping("/user-details-l6/{mobileNumber}")
-    public UserUpdateDetailsL6Response getUserDetails(@PathVariable String mobileNumber) {
-        logger.info("Received request to fetch user details for mobile number: {}", mobileNumber);
-        UserUpdateDetailsL6Response response = userUpdateDetailsL6Service.getUserDetails(mobileNumber);
-        logger.info("User details fetched successfully for mobile number: {}", mobileNumber);
-        return response;
-    }	   
-    
+    public ResponseEntity<UserUpdateDetailsL6Entity> getUserDetailsByMobileNumber(@PathVariable String mobileNumber) {
+        Optional<UserUpdateDetailsL6Entity> user = userUpdateDetailsL6Service.getUserDetailsByMobileNumber(mobileNumber);
+        
+        // Check if user is present and return an appropriate response
+        return user.map(ResponseEntity::ok) // If user is found, return 200 OK with user data
+                   .orElseGet(() -> ResponseEntity.notFound().build()); // If not found, return 404 Not Found
+    }
 
 //////////////////////////////////////////////GetUserDetails .API/////////////////////////////////////////////////////////////////////    
     
@@ -495,11 +495,30 @@ public class PNB_DB_Controller {
 
     // Fetch Leads by Date Range (RequestBody)
     @PostMapping("/filter-by-date")
-    public List<LeadGenerationEntity> getLeadsByDateRange(@RequestBody LeadGenerationRequestByDate request) {
-        LocalDateTime start = LocalDateTime.parse(request.getStartDate());
-        LocalDateTime end = LocalDateTime.parse(request.getEndDate());
-        return leadGenerationService.getLeadsByDateRange(start, end);
+    public ResponseEntity<List<LeadGenerationEntity>> getLeadsByKamIdAndDateRange(@RequestBody LeadGenerationRequestByDate request) {
+        try {
+            LocalDateTime start = LocalDateTime.parse(request.getStartDate());
+            LocalDateTime end = LocalDateTime.parse(request.getEndDate());
+            List<LeadGenerationEntity> leads = leadGenerationService.getLeadsByKamIdAndDateRange(request.getKamId(), start, end);
+            return ResponseEntity.ok(leads);
+        } catch (DateTimeParseException e) {
+            return ResponseEntity.badRequest().body(Collections.emptyList());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.emptyList());
+        }
     }
-        
+    
+    
+    
+    
+    
+    ////////////////Merchant Lead Dedupe Mobile Number/////////////////////////
+    
+    
+    
+    @PostMapping("/dedupe-mobile")
+    public MLeadDedupeResponse checkMobileNumber(@RequestBody MLeadDedupeRequest request) {
+        return mleadDedupeService.checkMobileNumber(request);
+    }
     
 }

@@ -1,379 +1,261 @@
 package com.example.PNB.APIs.PNBEntity;
 
-import java.time.LocalDate;
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.Lob;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "user_update_details_l6", uniqueConstraints = {
-        @UniqueConstraint(columnNames = "mobile_number")
-})
+@Table(name = "hl_leads", uniqueConstraints = @UniqueConstraint(columnNames = "mobile_number"))
 public class UserUpdateDetailsL6Entity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "customer_id")
-    private Long customerId;
+    @Column(name = "kam_id", nullable = false)
+    private Integer kamId;
 
-    @Column(name = "aadhaar_card_image")
-    private String aadhaarCardImage;
-
-    @Column(name = "aadhaar_number")
-    private String aadhaarNumber;
-
-    @Column(name = "address_proof")
-    private String addressProof;
-
-    @Column(name = "address_proof_image")
-    private String addressProofImage;
-
-    @Column(name = "assets_details")
-    private String assetsDetails;
-
-    @Column(name = "assets_image")
-    private String assetsImage;
-
-    @Column(name = "bank_account_no")
-    private String bankAccountNo;
-
-    @Column(name = "bank_branch_name")
-    private String bankBranchName;
-
-    @Column(name = "bank_ifsc_code")
-    private String bankIfscCode;
-
-    @Column(name = "bank_user_name")
-    private String bankUserName;
-
-    @Column(name = "curr_address")
-    private String currAddress;
-
-    @Column(name = "curr_address1")
-    private String currAddress1;
-
-    @Column(name = "curr_address2")
-    private String currAddress2;
-
-    @Column(name = "curr_city")
-    private String currCity;
-
-    @Column(name = "curr_district")
-    private String currDistrict;
-
-    @Column(name = "curr_pincode")
-    private String currPincode;
-
-    @Column(name = "curr_state")
-    private String currState;
-
-    @Column(name = "customer_first_name")
-    private String customerFirstName;
-
-    @Column(name = "customer_type")
-    private String customerType;
-
-    @Column(name = "dob")
-    private LocalDate dob;
-
-    @Column(name = "ekyc_status")
-    private String ekycStatus;
-
-    @Column(name = "emp_type")
-    private String empType;
-
-    @Column(name = "gender")
-    private String gender;
-
-    @Column(name = "id_proof")
-    private String idProof;
-
-    @Column(name = "id_proof_image")
-    private String idProofImage;
-
-    @Column(name = "last_name")
-    private String lastName;
-
-    @Column(name = "middle_name")
-    private String middleName;
-
-    @Column(name = "mobile_number")
+    @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
 
-    @Column(name = "nature_loan")
-    private String natureLoan;
+    @Column(name = "user_level", nullable = false)
+    private String level;
 
-    @Column(name = "pan")
-    private String pan;
+    @Column(name = "user_firstname", nullable = false)
+    private String firstname;
 
-    @Column(name = "pan_card_no")
-    private String panCardNo;
+    @Column(name = "user_lastname", nullable = false)
+    private String lastname;
 
-    @Column(name = "pan_image")
-    private String panImage;
+    @Column(name = "user_dob")
+    private String dob;
 
-    @Column(name = "peeny_drops_status")
-    private String peenyDropsStatus;
+    @Column(name = "user_gender")
+    private String gender;
 
-    @Column(name = "perm_address")
-    private String permAddress;
+    @Column(name = "user_fathername")
+    private String fathername;
 
-    @Column(name = "perm_address1")
-    private String permAddress1;
+    @Column(name = "user_mothername")
+    private String mothername;
 
-    @Column(name = "perm_address2")
-    private String permAddress2;
+    @Column(name = "_curuserradd")
+    private String usercurrAdd;
 
-    @Column(name = "perm_city")
-    private String permCity;
+    @Column(name = "user_currvillage")
+    private String currvillage;
 
-    @Column(name = "perm_district")
-    private String permDistrict;
+    @Column(name = "user_currcity")
+    private String currcity;
 
-    @Column(name = "perm_pincode")
-    private String permPincode;
+    @Column(name = "user_currstate")
+    private String currstate;
 
-    @Column(name = "perm_state")
-    private String permState;
+    @Column(name = "user_currpincode")
+    private String usercurrpincode;
 
-    @Column(name = "primary_customer")
-    private String primaryCustomer;
+    @Column(name = "user_peradd")
+    private String perAdd;
 
-    @Column(name = "product_type")
-    private String productType;
+    @Column(name = "user_pervillage")
+    private String perrvillage;
 
-    @Column(name = "relations")
-    private String relations;
+    @Column(name = "user_percity")
+    private String percity;
 
-    @Column(name = "vkyc_status")
-    private String vkycStatus;
+    @Column(name = "user_perstate")
+    private String perstate;
 
-	public Long getCustomerId() {
-		return customerId;
+    @Column(name = "user_perpincode")
+    private String perpincode;
+
+    @Column(name = "user_aadharnum")
+    private String aadharnum;
+
+    @Column(name = "user_pannumber")
+    private String pannumber;
+
+    @Column(name = "user_dlnumber")
+    private String dlnumber;
+
+    @Column(name = "user_voterid_num")
+    private String voteridnum;
+
+    @Column(name = "user_officename")
+    private String officeName;
+
+    @Lob
+    @Column(name = "aadhaar_card_photo", nullable = true)
+    private byte[] aadhaarCardPhoto;
+
+    @Lob
+    @Column(name = "dl_photo", nullable = true)
+    private byte[] dlPhoto;
+
+    @Lob
+    @Column(name = "pan_card_photo", nullable = true)
+    private byte[] panCardPhoto;
+
+    @Lob
+    @Column(name = "ration_card_photo", nullable = true)
+    private byte[] rationCardPhoto;
+
+    @Column(name = "occupation_level", nullable = false)
+    private String userLevel;
+
+    @Column(name = "office_email")
+    private String officeEmail;
+
+    @Column(name = "job_type")
+    private String jobType;
+
+    @Column(name = "salary")
+    private Double salary;
+
+    @Column(name = "designation")
+    private String designation;
+
+    @Column(name = "employee_id")
+    private String employeeId;
+
+    @Column(name = "work_experience_years")
+    private Integer workExperienceYears;
+
+    @Column(name = "company_type")
+    private String companyType;
+
+    @Column(name = "date_of_joining_company")
+    private String dateOfJoiningCompany;
+
+    @Column(name = "total_experience")
+    private Double totalExperience;
+
+    @Column(name = "office_address_1")
+    private String officeAddress1;
+
+    @Column(name = "office_city1")
+    private String officeCity1;
+
+    @Column(name = "office_state1")
+    private String officeState1;
+
+    @Column(name = "office_address_2")
+    private String officeAddress2;
+
+    @Column(name = "office_city2")
+    private String officeCity2;
+
+    @Column(name = "office_state2")
+    private String officeState2;
+
+    @Column(name = "type_of_employment")
+    private String typeOfEmployment;
+
+    @Column(name = "variable_income_monthly_incentive")
+    private Double variableIncomeMonthlyIncentive;
+
+    @Column(name = "total_emis_pay_per_month")
+    private Double totalEMIsPayPerMonth;
+
+    @Column(name = "start_date_of_current_business_year")
+    private String startDateOfCurrentBusinessYear;
+
+    @Column(name = "annual_business_income")
+    private Double annualBusinessIncome;
+
+    @Column(name = "other_income")
+    private Double otherIncome;
+
+    @Column(name = "profession")
+    private String profession;
+
+    @Column(name = "annual_professional_income")
+    private Double annualProfessionalIncome;
+
+    @Column(name = "last_2_years_avg_annual_gross_professional_income")
+    private Double last2YrsAvgAnnualGrossProfessionalIncome;
+
+    @Column(name = "coapplicant_level", nullable = false)
+    private String coApplicantLevel;
+
+    @Column(name = "coapplicant_mobile_number", nullable = false)
+    private String coApplicantMobileNumber;
+
+    @Column(name = "coapplicant_fullname", nullable = false)
+    private String fullName;
+
+    @Column(name = "relation_with_applicant")
+    private String relationWithApplicant;
+
+    @Column(name = "coapplicant_occupation")
+    private String occupation;
+
+    @Column(name = "coapplicant_income")
+    private Double income;
+
+    @Column(name = "coapplicant_address")
+    private String address;
+
+    @Column(name = "coapplicant_village")
+    private String village;
+
+    @Column(name = "coapplicant_city")
+    private String city;
+
+    @Column(name = "coapplicant_state")
+    private String state;
+
+    @Column(name = "asset_level", nullable = false)
+    private String assetLevel;
+
+    @Column(name = "asset_address")
+    private String assetAddress;
+
+    @Column(name = "asset_village")
+    private String assetVillage;
+
+    @Column(name = "asset_city")
+    private String assetCity;
+
+    @Column(name = "asset_state")
+    private String assetState;
+
+    @Column(name = "builder_name_project_c")
+    private String builderNameProjectC;
+
+    @Column(name = "cost_of_home_flat_c")
+    private String costOfHomeFlatC;
+
+    @Column(name = "cost_of_land_plot_c")
+    private String costOfLandPlotC;
+
+    @Column(name = "cost_of_construction_c")
+    private String costOfConstructionC;
+
+    @Column(name = "cost_of_property_c")
+    private String costOfPropertyC;
+
+    @Column(name = "outstanding_loan_balance_c")
+    private String outstandingLoanBalanceC;
+
+    @Column(name = "start_month_of_current_loan_c")
+    private String startMonthOfCurrentLoanC;
+
+    @Column(name = "estimated_market_value_of_property_c")
+    private String estimatedMarketValueOfPropertyC;
+
+    @Column(name = "loan_top_up_amount_requested_c")
+    private String loanTopUpAmountRequestedC;
+
+    @Column(name = "which_bank_is_the_loan_currently_with_c")
+    private String whichBankIsTheLoanCurrentlyWithC;
+
+	public Integer getKamId() {
+		return kamId;
 	}
 
-	public void setCustomerId(Long customerId) {
-		this.customerId = customerId;
-	}
-
-	public String getAadhaarCardImage() {
-		return aadhaarCardImage;
-	}
-
-	public void setAadhaarCardImage(String aadhaarCardImage) {
-		this.aadhaarCardImage = aadhaarCardImage;
-	}
-
-	public String getAadhaarNumber() {
-		return aadhaarNumber;
-	}
-
-	public void setAadhaarNumber(String aadhaarNumber) {
-		this.aadhaarNumber = aadhaarNumber;
-	}
-
-	public String getAddressProof() {
-		return addressProof;
-	}
-
-	public void setAddressProof(String addressProof) {
-		this.addressProof = addressProof;
-	}
-
-	public String getAddressProofImage() {
-		return addressProofImage;
-	}
-
-	public void setAddressProofImage(String addressProofImage) {
-		this.addressProofImage = addressProofImage;
-	}
-
-	public String getAssetsDetails() {
-		return assetsDetails;
-	}
-
-	public void setAssetsDetails(String assetsDetails) {
-		this.assetsDetails = assetsDetails;
-	}
-
-	public String getAssetsImage() {
-		return assetsImage;
-	}
-
-	public void setAssetsImage(String assetsImage) {
-		this.assetsImage = assetsImage;
-	}
-
-	public String getBankAccountNo() {
-		return bankAccountNo;
-	}
-
-	public void setBankAccountNo(String bankAccountNo) {
-		this.bankAccountNo = bankAccountNo;
-	}
-
-	public String getBankBranchName() {
-		return bankBranchName;
-	}
-
-	public void setBankBranchName(String bankBranchName) {
-		this.bankBranchName = bankBranchName;
-	}
-
-	public String getBankIfscCode() {
-		return bankIfscCode;
-	}
-
-	public void setBankIfscCode(String bankIfscCode) {
-		this.bankIfscCode = bankIfscCode;
-	}
-
-	public String getBankUserName() {
-		return bankUserName;
-	}
-
-	public void setBankUserName(String bankUserName) {
-		this.bankUserName = bankUserName;
-	}
-
-	public String getCurrAddress() {
-		return currAddress;
-	}
-
-	public void setCurrAddress(String currAddress) {
-		this.currAddress = currAddress;
-	}
-
-	public String getCurrAddress1() {
-		return currAddress1;
-	}
-
-	public void setCurrAddress1(String currAddress1) {
-		this.currAddress1 = currAddress1;
-	}
-
-	public String getCurrAddress2() {
-		return currAddress2;
-	}
-
-	public void setCurrAddress2(String currAddress2) {
-		this.currAddress2 = currAddress2;
-	}
-
-	public String getCurrCity() {
-		return currCity;
-	}
-
-	public void setCurrCity(String currCity) {
-		this.currCity = currCity;
-	}
-
-	public String getCurrDistrict() {
-		return currDistrict;
-	}
-
-	public void setCurrDistrict(String currDistrict) {
-		this.currDistrict = currDistrict;
-	}
-
-	public String getCurrPincode() {
-		return currPincode;
-	}
-
-	public void setCurrPincode(String currPincode) {
-		this.currPincode = currPincode;
-	}
-
-	public String getCurrState() {
-		return currState;
-	}
-
-	public void setCurrState(String currState) {
-		this.currState = currState;
-	}
-
-	public String getCustomerFirstName() {
-		return customerFirstName;
-	}
-
-	public void setCustomerFirstName(String customerFirstName) {
-		this.customerFirstName = customerFirstName;
-	}
-
-	public String getCustomerType() {
-		return customerType;
-	}
-
-	public void setCustomerType(String customerType) {
-		this.customerType = customerType;
-	}
-
-	public LocalDate getDob() {
-		return dob;
-	}
-
-	public void setDob(LocalDate dob) {
-		this.dob = dob;
-	}
-
-	public String getEkycStatus() {
-		return ekycStatus;
-	}
-
-	public void setEkycStatus(String ekycStatus) {
-		this.ekycStatus = ekycStatus;
-	}
-
-	public String getEmpType() {
-		return empType;
-	}
-
-	public void setEmpType(String empType) {
-		this.empType = empType;
-	}
-
-	public String getGender() {
-		return gender;
-	}
-
-	public void setGender(String gender) {
-		this.gender = gender;
-	}
-
-	public String getIdProof() {
-		return idProof;
-	}
-
-	public void setIdProof(String idProof) {
-		this.idProof = idProof;
-	}
-
-	public String getIdProofImage() {
-		return idProofImage;
-	}
-
-	public void setIdProofImage(String idProofImage) {
-		this.idProofImage = idProofImage;
-	}
-
-	public String getLastName() {
-		return lastName;
-	}
-
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
-
-	public String getMiddleName() {
-		return middleName;
-	}
-
-	public void setMiddleName(String middleName) {
-		this.middleName = middleName;
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
 	}
 
 	public String getMobileNumber() {
@@ -384,137 +266,614 @@ public class UserUpdateDetailsL6Entity {
 		this.mobileNumber = mobileNumber;
 	}
 
-	public String getNatureLoan() {
-		return natureLoan;
+	public String getLevel() {
+		return level;
 	}
 
-	public void setNatureLoan(String natureLoan) {
-		this.natureLoan = natureLoan;
+	public void setLevel(String level) {
+		this.level = level;
 	}
 
-	public String getPan() {
-		return pan;
+	public String getFirstname() {
+		return firstname;
 	}
 
-	public void setPan(String pan) {
-		this.pan = pan;
+	public void setFirstname(String firstname) {
+		this.firstname = firstname;
 	}
 
-	public String getPanCardNo() {
-		return panCardNo;
+	public String getLastname() {
+		return lastname;
 	}
 
-	public void setPanCardNo(String panCardNo) {
-		this.panCardNo = panCardNo;
+	public void setLastname(String lastname) {
+		this.lastname = lastname;
 	}
 
-	public String getPanImage() {
-		return panImage;
+	public String getDob() {
+		return dob;
 	}
 
-	public void setPanImage(String panImage) {
-		this.panImage = panImage;
+	public void setDob(String dob) {
+		this.dob = dob;
 	}
 
-	public String getPeenyDropsStatus() {
-		return peenyDropsStatus;
+	public String getGender() {
+		return gender;
 	}
 
-	public void setPeenyDropsStatus(String peenyDropsStatus) {
-		this.peenyDropsStatus = peenyDropsStatus;
+	public void setGender(String gender) {
+		this.gender = gender;
 	}
 
-	public String getPermAddress() {
-		return permAddress;
+	public String getFathername() {
+		return fathername;
 	}
 
-	public void setPermAddress(String permAddress) {
-		this.permAddress = permAddress;
+	public void setFathername(String fathername) {
+		this.fathername = fathername;
 	}
 
-	public String getPermAddress1() {
-		return permAddress1;
+	public String getMothername() {
+		return mothername;
 	}
 
-	public void setPermAddress1(String permAddress1) {
-		this.permAddress1 = permAddress1;
+	public void setMothername(String mothername) {
+		this.mothername = mothername;
 	}
 
-	public String getPermAddress2() {
-		return permAddress2;
+	public String getUsercurrAdd() {
+		return usercurrAdd;
 	}
 
-	public void setPermAddress2(String permAddress2) {
-		this.permAddress2 = permAddress2;
+	public void setUsercurrAdd(String usercurrAdd) {
+		this.usercurrAdd = usercurrAdd;
 	}
 
-	public String getPermCity() {
-		return permCity;
+	public String getCurrvillage() {
+		return currvillage;
 	}
 
-	public void setPermCity(String permCity) {
-		this.permCity = permCity;
+	public void setCurrvillage(String currvillage) {
+		this.currvillage = currvillage;
 	}
 
-	public String getPermDistrict() {
-		return permDistrict;
+	public String getCurrcity() {
+		return currcity;
 	}
 
-	public void setPermDistrict(String permDistrict) {
-		this.permDistrict = permDistrict;
+	public void setCurrcity(String currcity) {
+		this.currcity = currcity;
 	}
 
-	public String getPermPincode() {
-		return permPincode;
+	public String getCurrstate() {
+		return currstate;
 	}
 
-	public void setPermPincode(String permPincode) {
-		this.permPincode = permPincode;
+	public void setCurrstate(String currstate) {
+		this.currstate = currstate;
 	}
 
-	public String getPermState() {
-		return permState;
+	public String getUsercurrpincode() {
+		return usercurrpincode;
 	}
 
-	public void setPermState(String permState) {
-		this.permState = permState;
+	public void setUsercurrpincode(String usercurrpincode) {
+		this.usercurrpincode = usercurrpincode;
 	}
 
-	public String getPrimaryCustomer() {
-		return primaryCustomer;
+	public String getPerAdd() {
+		return perAdd;
 	}
 
-	public void setPrimaryCustomer(String primaryCustomer) {
-		this.primaryCustomer = primaryCustomer;
+	public void setPerAdd(String perAdd) {
+		this.perAdd = perAdd;
 	}
 
-	public String getProductType() {
-		return productType;
+	public String getPerrvillage() {
+		return perrvillage;
 	}
 
-	public void setProductType(String productType) {
-		this.productType = productType;
+	public void setPerrvillage(String perrvillage) {
+		this.perrvillage = perrvillage;
 	}
 
-	public String getRelations() {
-		return relations;
+	public String getPercity() {
+		return percity;
 	}
 
-	public void setRelations(String relations) {
-		this.relations = relations;
+	public void setPercity(String percity) {
+		this.percity = percity;
 	}
 
-	public String getVkycStatus() {
-		return vkycStatus;
+	public String getPerstate() {
+		return perstate;
 	}
 
-	public void setVkycStatus(String vkycStatus) {
-		this.vkycStatus = vkycStatus;
+	public void setPerstate(String perstate) {
+		this.perstate = perstate;
 	}
 
+	public String getPerpincode() {
+		return perpincode;
+	}
 
-    // Getters and Setters
+	public void setPerpincode(String perpincode) {
+		this.perpincode = perpincode;
+	}
+
+	public String getAadharnum() {
+		return aadharnum;
+	}
+
+	public void setAadharnum(String aadharnum) {
+		this.aadharnum = aadharnum;
+	}
+
+	public String getPannumber() {
+		return pannumber;
+	}
+
+	public void setPannumber(String pannumber) {
+		this.pannumber = pannumber;
+	}
+
+	public String getDlnumber() {
+		return dlnumber;
+	}
+
+	public void setDlnumber(String dlnumber) {
+		this.dlnumber = dlnumber;
+	}
+
+	public String getVoteridnum() {
+		return voteridnum;
+	}
+
+	public void setVoteridnum(String voteridnum) {
+		this.voteridnum = voteridnum;
+	}
+
+	public String getOfficeName() {
+		return officeName;
+	}
+
+	public void setOfficeName(String officeName) {
+		this.officeName = officeName;
+	}
+
+	public byte[] getAadhaarCardPhoto() {
+		return aadhaarCardPhoto;
+	}
+
+	public void setAadhaarCardPhoto(byte[] aadhaarCardPhoto) {
+		this.aadhaarCardPhoto = aadhaarCardPhoto;
+	}
+
+	public byte[] getDlPhoto() {
+		return dlPhoto;
+	}
+
+	public void setDlPhoto(byte[] dlPhoto) {
+		this.dlPhoto = dlPhoto;
+	}
+
+	public byte[] getPanCardPhoto() {
+		return panCardPhoto;
+	}
+
+	public void setPanCardPhoto(byte[] panCardPhoto) {
+		this.panCardPhoto = panCardPhoto;
+	}
+
+	public byte[] getRationCardPhoto() {
+		return rationCardPhoto;
+	}
+
+	public void setRationCardPhoto(byte[] rationCardPhoto) {
+		this.rationCardPhoto = rationCardPhoto;
+	}
+
+	public String getUserLevel() {
+		return userLevel;
+	}
+
+	public void setUserLevel(String userLevel) {
+		this.userLevel = userLevel;
+	}
+
+	public String getOfficeEmail() {
+		return officeEmail;
+	}
+
+	public void setOfficeEmail(String officeEmail) {
+		this.officeEmail = officeEmail;
+	}
+
+	public String getJobType() {
+		return jobType;
+	}
+
+	public void setJobType(String jobType) {
+		this.jobType = jobType;
+	}
+
+	public Double getSalary() {
+		return salary;
+	}
+
+	public void setSalary(Double salary) {
+		this.salary = salary;
+	}
+
+	public String getDesignation() {
+		return designation;
+	}
+
+	public void setDesignation(String designation) {
+		this.designation = designation;
+	}
+
+	public String getEmployeeId() {
+		return employeeId;
+	}
+
+	public void setEmployeeId(String employeeId) {
+		this.employeeId = employeeId;
+	}
+
+	public Integer getWorkExperienceYears() {
+		return workExperienceYears;
+	}
+
+	public void setWorkExperienceYears(Integer workExperienceYears) {
+		this.workExperienceYears = workExperienceYears;
+	}
+
+	public String getCompanyType() {
+		return companyType;
+	}
+
+	public void setCompanyType(String companyType) {
+		this.companyType = companyType;
+	}
+
+	public String getDateOfJoiningCompany() {
+		return dateOfJoiningCompany;
+	}
+
+	public void setDateOfJoiningCompany(String dateOfJoiningCompany) {
+		this.dateOfJoiningCompany = dateOfJoiningCompany;
+	}
+
+	public Double getTotalExperience() {
+		return totalExperience;
+	}
+
+	public void setTotalExperience(Double totalExperience) {
+		this.totalExperience = totalExperience;
+	}
+
+	public String getOfficeAddress1() {
+		return officeAddress1;
+	}
+
+	public void setOfficeAddress1(String officeAddress1) {
+		this.officeAddress1 = officeAddress1;
+	}
+
+	public String getOfficeCity1() {
+		return officeCity1;
+	}
+
+	public void setOfficeCity1(String officeCity1) {
+		this.officeCity1 = officeCity1;
+	}
+
+	public String getOfficeState1() {
+		return officeState1;
+	}
+
+	public void setOfficeState1(String officeState1) {
+		this.officeState1 = officeState1;
+	}
+
+	public String getOfficeAddress2() {
+		return officeAddress2;
+	}
+
+	public void setOfficeAddress2(String officeAddress2) {
+		this.officeAddress2 = officeAddress2;
+	}
+
+	public String getOfficeCity2() {
+		return officeCity2;
+	}
+
+	public void setOfficeCity2(String officeCity2) {
+		this.officeCity2 = officeCity2;
+	}
+
+	public String getOfficeState2() {
+		return officeState2;
+	}
+
+	public void setOfficeState2(String officeState2) {
+		this.officeState2 = officeState2;
+	}
+
+	public String getTypeOfEmployment() {
+		return typeOfEmployment;
+	}
+
+	public void setTypeOfEmployment(String typeOfEmployment) {
+		this.typeOfEmployment = typeOfEmployment;
+	}
+
+	public Double getVariableIncomeMonthlyIncentive() {
+		return variableIncomeMonthlyIncentive;
+	}
+
+	public void setVariableIncomeMonthlyIncentive(Double variableIncomeMonthlyIncentive) {
+		this.variableIncomeMonthlyIncentive = variableIncomeMonthlyIncentive;
+	}
+
+	public Double getTotalEMIsPayPerMonth() {
+		return totalEMIsPayPerMonth;
+	}
+
+	public void setTotalEMIsPayPerMonth(Double totalEMIsPayPerMonth) {
+		this.totalEMIsPayPerMonth = totalEMIsPayPerMonth;
+	}
+
+	public String getStartDateOfCurrentBusinessYear() {
+		return startDateOfCurrentBusinessYear;
+	}
+
+	public void setStartDateOfCurrentBusinessYear(String startDateOfCurrentBusinessYear) {
+		this.startDateOfCurrentBusinessYear = startDateOfCurrentBusinessYear;
+	}
+
+	public Double getAnnualBusinessIncome() {
+		return annualBusinessIncome;
+	}
+
+	public void setAnnualBusinessIncome(Double annualBusinessIncome) {
+		this.annualBusinessIncome = annualBusinessIncome;
+	}
+
+	public Double getOtherIncome() {
+		return otherIncome;
+	}
+
+	public void setOtherIncome(Double otherIncome) {
+		this.otherIncome = otherIncome;
+	}
+
+	public String getProfession() {
+		return profession;
+	}
+
+	public void setProfession(String profession) {
+		this.profession = profession;
+	}
+
+	public Double getAnnualProfessionalIncome() {
+		return annualProfessionalIncome;
+	}
+
+	public void setAnnualProfessionalIncome(Double annualProfessionalIncome) {
+		this.annualProfessionalIncome = annualProfessionalIncome;
+	}
+
+	public Double getLast2YrsAvgAnnualGrossProfessionalIncome() {
+		return last2YrsAvgAnnualGrossProfessionalIncome;
+	}
+
+	public void setLast2YrsAvgAnnualGrossProfessionalIncome(Double last2YrsAvgAnnualGrossProfessionalIncome) {
+		this.last2YrsAvgAnnualGrossProfessionalIncome = last2YrsAvgAnnualGrossProfessionalIncome;
+	}
+
+	public String getCoApplicantLevel() {
+		return coApplicantLevel;
+	}
+
+	public void setCoApplicantLevel(String coApplicantLevel) {
+		this.coApplicantLevel = coApplicantLevel;
+	}
+
+	public String getCoApplicantMobileNumber() {
+		return coApplicantMobileNumber;
+	}
+
+	public void setCoApplicantMobileNumber(String coApplicantMobileNumber) {
+		this.coApplicantMobileNumber = coApplicantMobileNumber;
+	}
+
+	public String getFullName() {
+		return fullName;
+	}
+
+	public void setFullName(String fullName) {
+		this.fullName = fullName;
+	}
+
+	public String getRelationWithApplicant() {
+		return relationWithApplicant;
+	}
+
+	public void setRelationWithApplicant(String relationWithApplicant) {
+		this.relationWithApplicant = relationWithApplicant;
+	}
+
+	public String getOccupation() {
+		return occupation;
+	}
+
+	public void setOccupation(String occupation) {
+		this.occupation = occupation;
+	}
+
+	public Double getIncome() {
+		return income;
+	}
+
+	public void setIncome(Double income) {
+		this.income = income;
+	}
+
+	public String getAddress() {
+		return address;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
+	}
+
+	public String getVillage() {
+		return village;
+	}
+
+	public void setVillage(String village) {
+		this.village = village;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public String getAssetLevel() {
+		return assetLevel;
+	}
+
+	public void setAssetLevel(String assetLevel) {
+		this.assetLevel = assetLevel;
+	}
+
+	public String getAssetAddress() {
+		return assetAddress;
+	}
+
+	public void setAssetAddress(String assetAddress) {
+		this.assetAddress = assetAddress;
+	}
+
+	public String getAssetVillage() {
+		return assetVillage;
+	}
+
+	public void setAssetVillage(String assetVillage) {
+		this.assetVillage = assetVillage;
+	}
+
+	public String getAssetCity() {
+		return assetCity;
+	}
+
+	public void setAssetCity(String assetCity) {
+		this.assetCity = assetCity;
+	}
+
+	public String getAssetState() {
+		return assetState;
+	}
+
+	public void setAssetState(String assetState) {
+		this.assetState = assetState;
+	}
+
+	public String getBuilderNameProjectC() {
+		return builderNameProjectC;
+	}
+
+	public void setBuilderNameProjectC(String builderNameProjectC) {
+		this.builderNameProjectC = builderNameProjectC;
+	}
+
+	public String getCostOfHomeFlatC() {
+		return costOfHomeFlatC;
+	}
+
+	public void setCostOfHomeFlatC(String costOfHomeFlatC) {
+		this.costOfHomeFlatC = costOfHomeFlatC;
+	}
+
+	public String getCostOfLandPlotC() {
+		return costOfLandPlotC;
+	}
+
+	public void setCostOfLandPlotC(String costOfLandPlotC) {
+		this.costOfLandPlotC = costOfLandPlotC;
+	}
+
+	public String getCostOfConstructionC() {
+		return costOfConstructionC;
+	}
+
+	public void setCostOfConstructionC(String costOfConstructionC) {
+		this.costOfConstructionC = costOfConstructionC;
+	}
+
+	public String getCostOfPropertyC() {
+		return costOfPropertyC;
+	}
+
+	public void setCostOfPropertyC(String costOfPropertyC) {
+		this.costOfPropertyC = costOfPropertyC;
+	}
+
+	public String getOutstandingLoanBalanceC() {
+		return outstandingLoanBalanceC;
+	}
+
+	public void setOutstandingLoanBalanceC(String outstandingLoanBalanceC) {
+		this.outstandingLoanBalanceC = outstandingLoanBalanceC;
+	}
+
+	public String getStartMonthOfCurrentLoanC() {
+		return startMonthOfCurrentLoanC;
+	}
+
+	public void setStartMonthOfCurrentLoanC(String startMonthOfCurrentLoanC) {
+		this.startMonthOfCurrentLoanC = startMonthOfCurrentLoanC;
+	}
+
+	public String getEstimatedMarketValueOfPropertyC() {
+		return estimatedMarketValueOfPropertyC;
+	}
+
+	public void setEstimatedMarketValueOfPropertyC(String estimatedMarketValueOfPropertyC) {
+		this.estimatedMarketValueOfPropertyC = estimatedMarketValueOfPropertyC;
+	}
+
+	public String getLoanTopUpAmountRequestedC() {
+		return loanTopUpAmountRequestedC;
+	}
+
+	public void setLoanTopUpAmountRequestedC(String loanTopUpAmountRequestedC) {
+		this.loanTopUpAmountRequestedC = loanTopUpAmountRequestedC;
+	}
+
+	public String getWhichBankIsTheLoanCurrentlyWithC() {
+		return whichBankIsTheLoanCurrentlyWithC;
+	}
+
+	public void setWhichBankIsTheLoanCurrentlyWithC(String whichBankIsTheLoanCurrentlyWithC) {
+		this.whichBankIsTheLoanCurrentlyWithC = whichBankIsTheLoanCurrentlyWithC;
+	}
     
     
     
-	}
+}

@@ -1,7 +1,5 @@
 package com.example.PNB.APIs.pnbServices;
 
-import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,30 +19,25 @@ public class PNBDedupeMobileUserService {
         this.repository = repository;
     }
 
-    
-    
-    public PNBDedupeMobileUserResponse dedupeMobileUser(PNBDedupeMobileUserRequest request) {
-        Optional<PNBDedupeMobileUserEntity> existingUser = repository.findByMobileNumber(request.getMobileNumber());
-
-        PNBDedupeMobileUserResponse response = new PNBDedupeMobileUserResponse();
-        if (existingUser.isPresent()) {
-            response.setMessage("Mobile number already exists.");
-            response.setUser(existingUser.get());
+    public PNBDedupeMobileUserResponse checkMobileNumber(PNBDedupeMobileUserRequest request) {
+    	String mobileNumber = request.getMobileNumber();
+    	PNBDedupeMobileUserEntity existingEntity = repository.findByMobileNumber(mobileNumber);
+        
+        
+        
+        
+    	PNBDedupeMobileUserResponse response = new PNBDedupeMobileUserResponse();
+        if (existingEntity != null) {
+            response.setExists(true);
+            response.setMessage("Mobile number already exists in the database.");
         } else {
-        	PNBDedupeMobileUserEntity newUser = new PNBDedupeMobileUserEntity();
-            newUser.setMobileNumber(request.getMobileNumber());
-            newUser.setUserName(request.getUserName());
-
-            PNBDedupeMobileUserEntity savedUser = repository.save(newUser);
-
-            response.setMessage("New mobile user created successfully.");
-            response.setUser(savedUser);
+            response.setExists(false);
+            response.setMessage("Mobile number is not found in the database.");
         }
 
         return response;
     }
-	
-	
-	
+
+    
 
 }
