@@ -2,11 +2,15 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 import java.util.Date;
 
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class CustomerLeadRequest {
 	
 	
+	
+	
+	private Integer kamId;
 	private String customerFirstName;
     private String middleName;
     private String lastName;
@@ -70,6 +74,15 @@ public class CustomerLeadRequest {
     private Double longitude;
     
     
+    
+    
+    
+	public Integer getKamId() {
+		return kamId;
+	}
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
+	}
 	public Double getLatitude() {
 		return latitude;
 	}

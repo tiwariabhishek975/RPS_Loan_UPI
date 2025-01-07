@@ -2,43 +2,54 @@ package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
 
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "coapplicant_details_l4", uniqueConstraints = {@UniqueConstraint(columnNames = "mobile_number")})
+@Table(name = "hl_leads", uniqueConstraints = {@UniqueConstraint(columnNames = "mobile_number")})
 public class CoapplicantDetailsL4Entity {
 
 	
 	
 	@Id
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
-   // private Long id;
-	@Column(name = "kam_id", nullable = false)
+    @Column(name = "kam_id", nullable = false)
     private Integer kamId;
-	
-    @Column(name = "mobile_number", nullable = false, unique = true)
-    private String mobileNumber;
 
-    @Column(name = "name", nullable = false)
-    private String name;
+    
+    
+    @Column(name = "coapplicant_level", nullable = false)
+    private String level;
+
+    @Column(name = "coapplicant_mobile_number", nullable = false)
+    private String coApplicantMobileNumber;
+
+    @Column(name = "coapplicant_fullname", nullable = false)
+    private String fullName;
 
     @Column(name = "relation_with_applicant")
     private String relationWithApplicant;
 
-    @Column(name = "occupation")
+    @Column(name = "coapplicant_occupation")
     private String occupation;
 
-    @Column(name = "income")
+    @Column(name = "coapplicant_income")
     private Double income;
 
-    @Column(name = "address")
+    @Column(name = "coapplicant_address")
     private String address;
 
-    
-    
+    @Column(name = "coapplicant_village")
+    private String village;
+
+    @Column(name = "coapplicant_city")
+    private String city;
+
+    @Column(name = "coapplicant_state")
+    private String state;
+
 
 	public Integer getKamId() {
 		return kamId;
@@ -48,20 +59,30 @@ public class CoapplicantDetailsL4Entity {
 		this.kamId = kamId;
 	}
 
-	public String getMobileNumber() {
-		return mobileNumber;
+	
+
+	public String getLevel() {
+		return level;
 	}
 
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
+	public void setLevel(String level) {
+		this.level = level;
 	}
 
-	public String getName() {
-		return name;
+	public String getCoApplicantMobileNumber() {
+		return coApplicantMobileNumber;
 	}
 
-	public void setName(String name) {
-		this.name = name;
+	public void setCoApplicantMobileNumber(String coApplicantMobileNumber) {
+		this.coApplicantMobileNumber = coApplicantMobileNumber;
+	}
+
+	public String getFullName() {
+		return fullName;
+	}
+
+	public void setFullName(String fullName) {
+		this.fullName = fullName;
 	}
 
 	public String getRelationWithApplicant() {
@@ -96,6 +117,32 @@ public class CoapplicantDetailsL4Entity {
 		this.address = address;
 	}
 
+	public String getVillage() {
+		return village;
+	}
+
+	public void setVillage(String village) {
+		this.village = village;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+
+	
     
     
     

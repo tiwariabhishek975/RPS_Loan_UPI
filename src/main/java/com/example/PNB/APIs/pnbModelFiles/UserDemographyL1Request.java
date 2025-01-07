@@ -1,32 +1,30 @@
 package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserDemographyL1Request {
-	
 	private Integer kamId;
-	
-	private String mobileNumber;
-    private String level;
-    private String firstname;
-    private String lastname;
-    private String dob;
-    private String gender;
-    private String fathername;
-    private String mothername;
-    private String currAdd;
-    private String currcity;
-    private String currstate;
-    private String currpincode;
-    private String perAdd;
-    private String percity;
-    private String perstate;
-    private String perpincode;
-    private String aadharnum;
-    private String pannumber;
-    private String dlnumber;
-    private String voteridnum;
-    
-    
-    
+	 private String mobileNumber;
+	 private String level;
+	 private String firstname;
+	 private String lastname;
+	 private String dob;
+	 private String gender;
+	 private String fathername;
+	 private String mothername;
+	 private String usercurrAdd;
+	 private String currvillage;
+	 private String currcity;
+	 private String currstate;
+	 private String usercurrpincode;
+	 private String perAdd;
+	 private String perrvillage;
+	 private String percity;
+	 private String perstate;
+	 private String perpincode;
+	 private String aadharnum;
+	 private String pannumber;
+	 private String dlnumber;
+	 private String voteridnum;
+	 private String officeName;
 	public Integer getKamId() {
 		return kamId;
 	}
@@ -81,11 +79,17 @@ public class UserDemographyL1Request {
 	public void setMothername(String mothername) {
 		this.mothername = mothername;
 	}
-	public String getCurrAdd() {
-		return currAdd;
+	public String getUsercurrAdd() {
+		return usercurrAdd;
 	}
-	public void setCurrAdd(String currAdd) {
-		this.currAdd = currAdd;
+	public void setUsercurrAdd(String usercurrAdd) {
+		this.usercurrAdd = usercurrAdd;
+	}
+	public String getCurrvillage() {
+		return currvillage;
+	}
+	public void setCurrvillage(String currvillage) {
+		this.currvillage = currvillage;
 	}
 	public String getCurrcity() {
 		return currcity;
@@ -99,17 +103,23 @@ public class UserDemographyL1Request {
 	public void setCurrstate(String currstate) {
 		this.currstate = currstate;
 	}
-	public String getCurrpincode() {
-		return currpincode;
+	public String getUsercurrpincode() {
+		return usercurrpincode;
 	}
-	public void setCurrpincode(String currpincode) {
-		this.currpincode = currpincode;
+	public void setUsercurrpincode(String usercurrpincode) {
+		this.usercurrpincode = usercurrpincode;
 	}
 	public String getPerAdd() {
 		return perAdd;
 	}
 	public void setPerAdd(String perAdd) {
 		this.perAdd = perAdd;
+	}
+	public String getPerrvillage() {
+		return perrvillage;
+	}
+	public void setPerrvillage(String perrvillage) {
+		this.perrvillage = perrvillage;
 	}
 	public String getPercity() {
 		return percity;
@@ -153,10 +163,17 @@ public class UserDemographyL1Request {
 	public void setVoteridnum(String voteridnum) {
 		this.voteridnum = voteridnum;
 	}
-    
-    
-    
-    
-    
-    
+	public String getOfficeName() {
+		return officeName;
+	}
+	public void setOfficeName(String officeName) {
+		this.officeName = officeName;
+	}
+	 
+	 
+	 
+	 
+	 
+	 
+	 
 }

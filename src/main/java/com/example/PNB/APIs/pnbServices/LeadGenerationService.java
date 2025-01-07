@@ -68,7 +68,12 @@ public class LeadGenerationService {
     }
 
     // Get leads by date range
-    public List<LeadGenerationEntity> getLeadsByDateRange(LocalDateTime startDate, LocalDateTime endDate) {
-        return leadGenerationRepository.findByCreateDateBetween(startDate, endDate);
-    }
+    public List<LeadGenerationEntity> getLeadsByKamIdAndDateRange(Integer kamId, LocalDateTime startDate, LocalDateTime endDate) {
+        if (kamId == null || startDate == null || endDate == null) {
+            throw new IllegalArgumentException("KAM ID, startDate, and endDate must not be null.");
+        }
+
+        return leadGenerationRepository.findByKamIdAndCreateDateBetween(kamId, startDate, endDate);
+    }    
+
 }
