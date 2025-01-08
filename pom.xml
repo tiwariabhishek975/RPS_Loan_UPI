@@ -75,7 +75,19 @@
     
     
     
-    
+     <!-- iText 7 Core -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>kernel</artifactId>
+            <version>7.2.3</version>
+        </dependency>
+
+        <!-- iText 7 Forms -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>forms</artifactId>
+            <version>7.2.3</version>
+        </dependency>
     
    
     
@@ -173,7 +185,7 @@
 </dependency>
  
 
-    <!-- Optional: Bean Validation API -->
+    <!-- Optional: Bean Validation APIs -->
     <dependency>
         <groupId>javax.validation</groupId>
         <artifactId>validation-api</artifactId>
@@ -204,7 +216,7 @@
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
 
-    <!-- Log4j2 Core Dependency -->
+    <!-- Log4j2 Cores Dependency -->
     <dependency>
         <groupId>org.apache.logging.log4j</groupId>
         <artifactId>log4j-core</artifactId>
@@ -218,6 +230,20 @@
         <version>2.17.2</version>
     </dependency>
     
+      <!-- iText 7 Core -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>kernel</artifactId>
+            <version>7.2.3</version>
+        </dependency>
+
+        <!-- iText 7 Forms -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>forms</artifactId>
+            <version>7.2.3</version>
+        </dependency>
+
     
     <dependency>
     <groupId>org.springframework.boot</groupId>
@@ -229,9 +255,6 @@
         </exclusion>
     </exclusions>
 </dependency>
-    
-  
-  
   
   
   
