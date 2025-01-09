@@ -14,11 +14,15 @@
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.LMS</groupId>
-	<artifactId>PNBCustomerlead</artifactId>
+	<artifactId>LeadService</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>PNBCustomerlead</name>
-	<description>PNBCustomerlead API&apos;s</description>
+	<name>LeadService</name>
+	<description>LeadService</description>
+	<packaging>war</packaging>
 	<url />
+	
+	
+	
 	<licenses>
 		<license />
 	</licenses>
@@ -116,7 +120,7 @@
     
     
    
-
+<!-- Swagger Dependencies -->
 
      <dependency>
     <groupId>org.springdoc</groupId>
