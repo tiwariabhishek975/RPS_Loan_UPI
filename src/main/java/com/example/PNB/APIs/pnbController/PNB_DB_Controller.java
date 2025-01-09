@@ -36,6 +36,8 @@ import com.example.PNB.APIs.PNBEntity.UserAssetDetailsL5Entity;
 import com.example.PNB.APIs.PNBEntity.UserDemographyIDDetailsL2Entity;
 import com.example.PNB.APIs.PNBEntity.UserOccupationDetailsL3Entity;
 import com.example.PNB.APIs.PNBEntity.UserUpdateDetailsL6Entity;
+import com.example.PNB.APIs.pnbModelFiles.AEPSRewardRequest;
+import com.example.PNB.APIs.pnbModelFiles.AEPSRewardResponse;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Response;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequest;
@@ -74,6 +76,7 @@ import com.example.PNB.APIs.pnbModelFiles.UserOccupationDetailsL3Request;
 import com.example.PNB.APIs.pnbModelFiles.UserOccupationDetailsL3Response;
 import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Request;
 import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Response;
+import com.example.PNB.APIs.pnbServices.AEPSRewardService;
 import com.example.PNB.APIs.pnbServices.CoapplicantDetailsL4Service;
 import com.example.PNB.APIs.pnbServices.CustomerLeadService;
 import com.example.PNB.APIs.pnbServices.EmploymenttypeService;
@@ -116,9 +119,10 @@ public class PNB_DB_Controller {
     private final UserDetailsService userDetailsService;
     private final  LeadGenerationService leadGenerationService;
     private final MLeadDedupeService mleadDedupeService;
+    private final AEPSRewardService aepsrewardService;
 
     @Autowired
-    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService, MLeadDedupeService mleadDedupeService) {
+    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService, MLeadDedupeService mleadDedupeService, AEPSRewardService aepsrewardService) {
         this.customerLeadService = customerLeadService;
         this.pnbProductService = pnbProductService;
         this.relationTypeService = relationTypeService;
@@ -136,6 +140,7 @@ public class PNB_DB_Controller {
         this.userDetailsService = userDetailsService;
         this. leadGenerationService =  leadGenerationService;
         this.mleadDedupeService = mleadDedupeService;
+        this.aepsrewardService = aepsrewardService;
     }
 
     
@@ -520,5 +525,33 @@ public class PNB_DB_Controller {
     public MLeadDedupeResponse checkMobileNumber(@RequestBody MLeadDedupeRequest request) {
         return mleadDedupeService.checkMobileNumber(request);
     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    ////////////////////////////////////////Transaction Reward///////////////////////////////////
+    
+    
+    @PostMapping("/AEPS-Reward-calculate")
+    public ResponseEntity<AEPSRewardResponse> calculateReward(@RequestBody AEPSRewardRequest request) {
+        logger.info("Received reward calculation request for user: {} with transactions: {}", request.getUserId(), request.getNumberOfTransactions());
+        AEPSRewardResponse response = aepsrewardService.calculateReward(request);
+        logger.info("Reward calculation completed for user: {} with reward: {}", request.getUserId(), response.getRewardAmount());
+        return ResponseEntity.ok(response);
+    }    
+    
+    
+    
+    
     
 }
