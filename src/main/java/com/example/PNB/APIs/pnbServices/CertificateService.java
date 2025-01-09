@@ -1,15 +1,17 @@
 package com.example.PNB.APIs.pnbServices;
+
 import java.io.File;
 import java.io.InputStream;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.itextpdf.forms.PdfAcroForm;
+import com.itextpdf.forms.fields.PdfFormField;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.PdfWriter;
-import com.itextpdf.forms.fields.PdfFormField;
 import com.example.PNB.APIs.PNBEntity.UserMaster;
 import com.example.PNB.APIs.PNBRepository.UserMasterRepository;
 
@@ -18,6 +20,13 @@ public class CertificateService {
 
     @Autowired
     private UserMasterRepository repository;
+
+    // Inject configurable file paths from application.properties
+    @Value("${template.file.path}")
+    private String templateFilePath;
+
+    @Value("${output.file.directory}")
+    private String outputDirectory;
 
     public String generatePdfCertificate(Long userId) {
         UserMaster user = repository.findById(userId)
@@ -29,14 +38,14 @@ public class CertificateService {
         }
 
         // File paths
-        String outputPdf = "C:/certificates/Certificate_" + userId + ".pdf";
+        String outputPdf = outputDirectory + "/Certificate_" + userId + ".pdf";
 
         File outputFile = new File(outputPdf);
         outputFile.getParentFile().mkdirs(); // Ensure the output directory exists
 
-        try (InputStream templateStream = getClass().getClassLoader().getResourceAsStream("customerss_templatess.pdf")) {
+        try (InputStream templateStream = getClass().getClassLoader().getResourceAsStream(templateFilePath)) {
             if (templateStream == null) {
-                throw new RuntimeException("PDF template 'customerss_templatess.pdf' not found in resources.");
+                throw new RuntimeException("PDF template '" + templateFilePath + "' not found in resources.");
             }
 
             try (PdfReader reader = new PdfReader(templateStream);
