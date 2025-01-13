@@ -1,7 +1,7 @@
 package com.example.PNB.APIs.PNBRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.example.PNB.APIs.PNBEntity.UserMaster;
+import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 
-public interface UserMasterRepository extends JpaRepository<UserMaster, Long> {
+public interface UserMasterRepository extends JpaRepository<UserMasterEntity, Long> {
 }
 

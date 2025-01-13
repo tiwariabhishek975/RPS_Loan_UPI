@@ -5,7 +5,7 @@ import javax.persistence.*;
 
 @Entity
 @Table(name = "transaction")
-public class TransactionEntity {
+public class Transaction {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -14,7 +14,7 @@ public class TransactionEntity {
 
     @ManyToOne
     @JoinColumn(name = "userid", referencedColumnName = "userid", nullable = false)
-    private UserMastersEntity userMaster;
+    private UserMasterEntity userMasterEntity;
 
     @Column(name = "tran_amount")
     private Double tranAmount;
@@ -35,8 +35,8 @@ public class TransactionEntity {
         return transactionId;
     }
 
-    public UserMastersEntity getUserMaster() {
-        return userMaster;
+    public UserMasterEntity getUserMasterEntity() {
+        return userMasterEntity;
     }
 
     public Double getTranAmount() {

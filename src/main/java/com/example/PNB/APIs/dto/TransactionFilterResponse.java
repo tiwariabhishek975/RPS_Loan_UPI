@@ -63,5 +63,3 @@ public class TransactionFilterResponse {
         return bcAgentId;
     }
 }
-
-//chnage
