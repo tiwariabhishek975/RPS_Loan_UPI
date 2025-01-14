@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import com.example.PNB.APIs.dto.TransactionFilterRequest;
 import com.example.PNB.APIs.dto.TransactionFilterResponse;
 import com.example.PNB.APIs.pnbServices.TransactionService;
-//
+
 @RestController
 @RequestMapping("/api/transactions")
 public class TransactionController {
@@ -30,5 +30,3 @@ public class TransactionController {
         return ResponseEntity.ok(transactions);
     }
 }
-
-//chnage

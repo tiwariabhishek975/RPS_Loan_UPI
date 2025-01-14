@@ -6,13 +6,14 @@ import com.fasterxml.jackson.annotation.OptBoolean;
 import java.util.Date;
 
 public class TransactionFilterRequest {
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS", lenient = OptBoolean.TRUE)
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", lenient = OptBoolean.TRUE)
     private Date fromDate;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS", lenient = OptBoolean.TRUE)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", lenient = OptBoolean.TRUE)
     private Date toDate;
 
-    private String kamId; // Changed to String as per the database schema
+    private String kamId;
     private int page;
     private int size;
 
@@ -56,5 +57,3 @@ public class TransactionFilterRequest {
         this.size = size;
     }
 }
-
-//chnages

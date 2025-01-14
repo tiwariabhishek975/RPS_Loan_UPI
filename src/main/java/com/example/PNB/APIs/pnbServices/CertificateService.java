@@ -12,7 +12,7 @@ import com.itextpdf.forms.fields.PdfFormField;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.PdfWriter;
-import com.example.PNB.APIs.PNBEntity.UserMaster;
+import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 import com.example.PNB.APIs.PNBRepository.UserMasterRepository;
 
 @Service
@@ -29,7 +29,7 @@ public class CertificateService {
     private String outputDirectory;
 
     public String generatePdfCertificate(Long userId) {
-        UserMaster user = repository.findById(userId)
+        UserMasterEntity user = repository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         // Check if cert_link is empty for the user
@@ -56,21 +56,21 @@ public class CertificateService {
                 PdfAcroForm form = PdfAcroForm.getAcroForm(pdfDoc, true);
                 if (form != null) {
                     // Map the fields in the PDF template to the expected fields in the code
-                    PdfFormField nameField = form.getField("text_1jixh"); // PDF field for `rupenet_bc_name`
+                    PdfFormField nameField = form.getField("text_1jixh"); // PDF field for rupenet_bc_name
                     if (nameField != null) {
                         nameField.setValue(user.getUserName());
                     } else {
                         throw new RuntimeException("Field 'text_1jixh' (rupenet_bc_name) not found in the PDF template.");
                     }
 
-                    PdfFormField idField = form.getField("text_2dprj"); // PDF field for `rupenet_bc_id`
+                    PdfFormField idField = form.getField("text_2dprj"); // PDF field for rupenet_bc_id
                     if (idField != null) {
                         idField.setValue(user.getRupenetBcId());
                     } else {
                         throw new RuntimeException("Field 'text_2dprj' (rupenet_bc_id) not found in the PDF template.");
                     }
 
-                    PdfFormField stateField = form.getField("text_3ierp"); // PDF field for `rupenet_bc_state`
+                    PdfFormField stateField = form.getField("text_3ierp"); // PDF field for rupenet_bc_state
                     if (stateField != null) {
                         stateField.setValue(user.getRupenetBcState());
                     } else {
@@ -84,6 +84,7 @@ public class CertificateService {
         } catch (Exception e) {
             throw new RuntimeException("Error generating PDF", e);
         }
+   
 
         // Save the certificate link to the database
         user.setCertLink(outputPdf);
