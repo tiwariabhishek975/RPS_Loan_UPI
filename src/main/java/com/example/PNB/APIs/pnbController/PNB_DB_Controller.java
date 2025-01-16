@@ -2,6 +2,7 @@ package com.example.PNB.APIs.pnbController;
 
 import java.time.LocalDateTime;
 
+
 import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +31,7 @@ import com.example.PNB.APIs.PNBEntity.CoapplicantDetailsL4Entity;
 import com.example.PNB.APIs.PNBEntity.CustomerLeadEntity;
 import com.example.PNB.APIs.PNBEntity.EmploymenttypeEntity;
 import com.example.PNB.APIs.PNBEntity.LeadGenerationEntity;
+import com.example.PNB.APIs.PNBEntity.LoanLeadEntity;
 import com.example.PNB.APIs.PNBEntity.PNBLoantableEntity;
 import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
 import com.example.PNB.APIs.PNBEntity.UserAssetDetailsL5Entity;
@@ -37,7 +39,6 @@ import com.example.PNB.APIs.PNBEntity.UserDemographyIDDetailsL2Entity;
 import com.example.PNB.APIs.PNBEntity.UserOccupationDetailsL3Entity;
 import com.example.PNB.APIs.PNBEntity.UserUpdateDetailsL6Entity;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
-import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Response;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequest;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequestByDate;
 import com.example.PNB.APIs.pnbModelFiles.CustomerLeadRequestByKamId;
@@ -46,6 +47,8 @@ import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequest;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByDate;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationRequestByKamId;
 import com.example.PNB.APIs.pnbModelFiles.LeadGenerationResponse;
+import com.example.PNB.APIs.pnbModelFiles.LoanleadKamIdDateRequest;
+import com.example.PNB.APIs.pnbModelFiles.LoanleadKamIdRequest;
 import com.example.PNB.APIs.pnbModelFiles.MLeadDedupeRequest;
 import com.example.PNB.APIs.pnbModelFiles.MLeadDedupeResponse;
 import com.example.PNB.APIs.pnbModelFiles.OTPRequest;
@@ -63,21 +66,17 @@ import com.example.PNB.APIs.pnbModelFiles.PNBProductResponse;
 import com.example.PNB.APIs.pnbModelFiles.RelationTypeRequest;
 import com.example.PNB.APIs.pnbModelFiles.RelationTypeResponse;
 import com.example.PNB.APIs.pnbModelFiles.UserAssetDetailsL5Request;
-import com.example.PNB.APIs.pnbModelFiles.UserAssetDetailsL5Response;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyIDDetailsL2Request;
-import com.example.PNB.APIs.pnbModelFiles.UserDemographyIDDetailsL2Response;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyL1Request;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyL1Response;
 import com.example.PNB.APIs.pnbModelFiles.UserDetailsRequest;
 import com.example.PNB.APIs.pnbModelFiles.UserDetailsResponse;
 import com.example.PNB.APIs.pnbModelFiles.UserOccupationDetailsL3Request;
-import com.example.PNB.APIs.pnbModelFiles.UserOccupationDetailsL3Response;
-import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Request;
-import com.example.PNB.APIs.pnbModelFiles.UserUpdateDetailsL6Response;
 import com.example.PNB.APIs.pnbServices.CoapplicantDetailsL4Service;
 import com.example.PNB.APIs.pnbServices.CustomerLeadService;
 import com.example.PNB.APIs.pnbServices.EmploymenttypeService;
 import com.example.PNB.APIs.pnbServices.LeadGenerationService;
+import com.example.PNB.APIs.pnbServices.LoanLeadService;
 import com.example.PNB.APIs.pnbServices.MLeadDedupeService;
 import com.example.PNB.APIs.pnbServices.PNBAuthOTPService;
 import com.example.PNB.APIs.pnbServices.PNBDedupeMobileUserService;
@@ -116,9 +115,12 @@ public class PNB_DB_Controller {
     private final UserDetailsService userDetailsService;
     private final  LeadGenerationService leadGenerationService;
     private final MLeadDedupeService mleadDedupeService;
+    private final LoanLeadService loanLeadService;
+    
+    
 
     @Autowired
-    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService, MLeadDedupeService mleadDedupeService) {
+    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService, MLeadDedupeService mleadDedupeService, LoanLeadService loanLeadService) {
         this.customerLeadService = customerLeadService;
         this.pnbProductService = pnbProductService;
         this.relationTypeService = relationTypeService;
@@ -136,6 +138,8 @@ public class PNB_DB_Controller {
         this.userDetailsService = userDetailsService;
         this. leadGenerationService =  leadGenerationService;
         this.mleadDedupeService = mleadDedupeService;
+        this.loanLeadService = loanLeadService;
+        
     }
 
     
@@ -456,6 +460,49 @@ public class PNB_DB_Controller {
         return user.map(ResponseEntity::ok) // If user is found, return 200 OK with user data
                    .orElseGet(() -> ResponseEntity.notFound().build()); // If not found, return 404 Not Found
     }
+    
+    
+    
+    
+/////////////////////////////////////////////GET Loan leads by kamid and date/////////////////////////////
+
+    
+    //Get Loan Leads by KAM ID
+@PostMapping("/get-loanlead-by-kamId")
+public ResponseEntity<List<LoanLeadEntity>> getLoanLeadByKamId(@RequestBody LoanleadKamIdRequest request) {
+List<LoanLeadEntity> leads = loanLeadService.getLoanLeadByKamId(request.getKamId());
+return ResponseEntity.ok(leads);
+}
+
+
+
+
+//Get Loan Leads by KAM ID and Date Range
+@PostMapping("/get-loanlead-by-kam-date")
+public ResponseEntity<List<LoanLeadEntity>> getLeadsByKamIdAndDateRange(@RequestBody LoanleadKamIdDateRequest request) {
+try {
+LocalDateTime start = LocalDateTime.parse(request.getStartDate());
+LocalDateTime end = LocalDateTime.parse(request.getEndDate());
+List<LoanLeadEntity> leads = loanLeadService.getLeadsByKamIdAndDateRange(request.getKamId(), start, end);
+return ResponseEntity.ok(leads);
+} catch (Exception e) {
+return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+}
+}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
 //////////////////////////////////////////////GetUserDetails .API/////////////////////////////////////////////////////////////////////    
     
@@ -520,5 +567,27 @@ public class PNB_DB_Controller {
     public MLeadDedupeResponse checkMobileNumber(@RequestBody MLeadDedupeRequest request) {
         return mleadDedupeService.checkMobileNumber(request);
     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    ////////////////////////////////////////Transaction Reward///////////////////////////////////
+    
+    
+    
+    
+    
+    
+    
     
 }
