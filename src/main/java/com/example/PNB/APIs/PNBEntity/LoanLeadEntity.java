@@ -1,0 +1,132 @@
+package com.example.PNB.APIs.PNBEntity;
+
+import java.time.LocalDateTime;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "hl_leads")
+public class LoanLeadEntity {
+
+
+	@Id
+    //@GeneratedValue(strategy = GenerationType.IDENTITY)
+    //private Integer id;
+
+    @Column(name = "kam_id", nullable = false)
+    private Integer kamId;
+
+	 @Column(name = "mobile_number", nullable = false)
+	 private String mobileNumber;
+
+	 @Column(name = "user_firstname", nullable = false)
+	    private String firstname;
+
+	    @Column(name = "user_lastname", nullable = false)
+	    private String lastname;
+
+	    @Column(name = "user_dob")
+	    private String dob;
+
+
+    @Column(name = "user_aadharnum")
+    private String userAadharNumber;
+
+    @Column(name = "user_currcity")
+    private String userCurrentCity;
+
+    @Column(name = "user_currstate")
+    private String userCurrentState;
+
+    @Column(name = "created_date")
+    private LocalDateTime createDate;
+
+
+
+
+
+
+
+
+
+
+
+	public LocalDateTime getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(LocalDateTime createDate) {
+		this.createDate = createDate;
+	}
+
+	public Integer getKamId() {
+		return kamId;
+	}
+
+	public void setKamId(Integer kamId) {
+		this.kamId = kamId;
+	}
+
+	public String getUserAadharNumber() {
+		return userAadharNumber;
+	}
+
+	public void setUserAadharNumber(String userAadharNumber) {
+		this.userAadharNumber = userAadharNumber;
+	}
+
+	public String getUserCurrentCity() {
+		return userCurrentCity;
+	}
+
+	public void setUserCurrentCity(String userCurrentCity) {
+		this.userCurrentCity = userCurrentCity;
+	}
+
+	public String getUserCurrentState() {
+		return userCurrentState;
+	}
+
+	public void setUserCurrentState(String userCurrentState) {
+		this.userCurrentState = userCurrentState;
+	}
+
+	public String getMobileNumber() {
+		return mobileNumber;
+	}
+
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
+	}
+
+	public String getFirstname() {
+		return firstname;
+	}
+
+	public void setFirstname(String firstname) {
+		this.firstname = firstname;
+	}
+
+	public String getLastname() {
+		return lastname;
+	}
+
+	public void setLastname(String lastname) {
+		this.lastname = lastname;
+	}
+
+	public String getDob() {
+		return dob;
+	}
+
+	public void setDob(String dob) {
+		this.dob = dob;
+	}
+
+
+
+
+}
