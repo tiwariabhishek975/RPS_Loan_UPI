@@ -1,4 +1,4 @@
-package com.example.PNB.APIs.pnbModelFiles;
+package com.example.PNB.APIs.PNBEntity;
 
 import java.util.Date;
 import javax.persistence.*;
@@ -14,7 +14,7 @@ public class Transaction {
 
     @ManyToOne
     @JoinColumn(name = "userid", referencedColumnName = "userid", nullable = false)
-    private UserMaster userMaster;
+    private UserMasterEntity userMasterEntity;
 
     @Column(name = "tran_amount")
     private Double tranAmount;
@@ -35,8 +35,8 @@ public class Transaction {
         return transactionId;
     }
 
-    public UserMaster getUserMaster() {
-        return userMaster;
+    public UserMasterEntity getUserMasterEntity() {
+        return userMasterEntity;
     }
 
     public Double getTranAmount() {
@@ -59,4 +59,3 @@ public class Transaction {
         return bcAgentId;
     }
 }
-//chnage

@@ -4,7 +4,7 @@ import javax.persistence.*;
 
 @Entity
 @Table(name = "user_master")
-public class UserMaster {
+public class UserMasterEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,7 +25,12 @@ public class UserMaster {
     @Column(name = "rupenet_bc_state")
     private String rupenetBcState;
 
-    // Getters and Setters
+    @Column(name = "user_type")
+    private int userType;
+
+    @Column(name = "asm_id")
+    private String asmId;
+
     public Long getUserid() {
         return userid;
     }
@@ -72,5 +77,21 @@ public class UserMaster {
 
     public void setRupenetBcState(String rupenetBcState) {
         this.rupenetBcState = rupenetBcState;
+    }
+
+    public int getUserType() {
+        return userType;
+    }
+
+    public void setUserType(int userType) {
+        this.userType = userType;
+    }
+
+    public String getAsmId() {
+        return asmId;
+    }
+
+    public void setAsmId(String asmId) {
+        this.asmId = asmId;
     }
 }
