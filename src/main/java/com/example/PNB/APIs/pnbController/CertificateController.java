@@ -11,7 +11,7 @@ import java.util.Map;
 public class CertificateController {
 
     @Autowired
-    private CertificateService CertificateService;
+    private CertificateService certificateService;
 
     @PostMapping("/generate-certificate")
     public ResponseEntity<String> generateCertificate(
@@ -20,8 +20,8 @@ public class CertificateController {
             @RequestBody Map<String, String> request) {
 
         Long userId = Long.parseLong(request.get("UserId"));
-        String certLink = CertificateService.generatePdfCertificate(userId);
+        String response = certificateService.generatePdfCertificate(userId);
 
-        return ResponseEntity.ok(certLink);
+        return ResponseEntity.ok(response);
     }
 }

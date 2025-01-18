@@ -4,4 +4,3 @@ import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 
 public interface UserMasterRepository extends JpaRepository<UserMasterEntity, Long> {
 }
-
