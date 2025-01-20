@@ -36,6 +36,8 @@ import com.example.PNB.APIs.PNBEntity.PNBLoantableEntity;
 import com.example.PNB.APIs.PNBEntity.PNBProductEntity;
 import com.example.PNB.APIs.PNBEntity.UserAssetDetailsL5Entity;
 import com.example.PNB.APIs.PNBEntity.UserDemographyIDDetailsL2Entity;
+import com.example.PNB.APIs.PNBEntity.UserDemographyL1Entity;
+import com.example.PNB.APIs.PNBEntity.UserLoanLeadEntity;
 import com.example.PNB.APIs.PNBEntity.UserOccupationDetailsL3Entity;
 import com.example.PNB.APIs.PNBEntity.UserUpdateDetailsL6Entity;
 import com.example.PNB.APIs.pnbModelFiles.CoapplicantDetailsL4Request;
@@ -71,6 +73,10 @@ import com.example.PNB.APIs.pnbModelFiles.UserDemographyL1Request;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyL1Response;
 import com.example.PNB.APIs.pnbModelFiles.UserDetailsRequest;
 import com.example.PNB.APIs.pnbModelFiles.UserDetailsResponse;
+import com.example.PNB.APIs.pnbModelFiles.UserLoanLeadRequest;
+import com.example.PNB.APIs.pnbModelFiles.UserLoanLeadRequestByKamId;
+import com.example.PNB.APIs.pnbModelFiles.UserLoanLeadRequestByKamIdDate;
+import com.example.PNB.APIs.pnbModelFiles.UserLoanLeadResponse;
 import com.example.PNB.APIs.pnbModelFiles.UserOccupationDetailsL3Request;
 import com.example.PNB.APIs.pnbServices.CoapplicantDetailsL4Service;
 import com.example.PNB.APIs.pnbServices.CustomerLeadService;
@@ -88,6 +94,7 @@ import com.example.PNB.APIs.pnbServices.UserAssetDetailsL5Service;
 import com.example.PNB.APIs.pnbServices.UserDemographyIDDetailsL2Service;
 import com.example.PNB.APIs.pnbServices.UserDemographyL1Service;
 import com.example.PNB.APIs.pnbServices.UserDetailsService;
+import com.example.PNB.APIs.pnbServices.UserLoanLeadService;
 import com.example.PNB.APIs.pnbServices.UserOccupationDetailsL3Service;
 import com.example.PNB.APIs.pnbServices.UserUpdateDetailsL6Service;
 
@@ -116,11 +123,12 @@ public class PNB_DB_Controller {
     private final  LeadGenerationService leadGenerationService;
     private final MLeadDedupeService mleadDedupeService;
     private final LoanLeadService loanLeadService;
+    private final UserLoanLeadService userLoanLeadService;
     
     
 
     @Autowired
-    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService, MLeadDedupeService mleadDedupeService, LoanLeadService loanLeadService) {
+    public PNB_DB_Controller(CustomerLeadService customerLeadService, PNBProductService pnbProductService, RelationTypeService relationTypeService, PNBLoantableService pnbLoantableService, PNBAuthOTPService pnbAuthOTPService, PNBLoanScreenService pnbLoanScreenService, PNBDedupeMobileUserService pnbDedupeMobileUserService, UserDemographyL1Service userDemographyL1Service, UserDemographyIDDetailsL2Service userDemographyIDDetailsL2Service, UserOccupationDetailsL3Service userOccupationDetailsL3Service, CoapplicantDetailsL4Service coapplicantDetailsL4Service, UserAssetDetailsL5Service userAssetDetailsL5Service, UserUpdateDetailsL6Service userUpdateDetailsL6Service, UserDetailsService userDetailsService, LeadGenerationService leadGenerationService, EmploymenttypeService employmenttypeService, MLeadDedupeService mleadDedupeService, LoanLeadService loanLeadService, UserLoanLeadService userLoanLeadService) {
         this.customerLeadService = customerLeadService;
         this.pnbProductService = pnbProductService;
         this.relationTypeService = relationTypeService;
@@ -139,6 +147,7 @@ public class PNB_DB_Controller {
         this. leadGenerationService =  leadGenerationService;
         this.mleadDedupeService = mleadDedupeService;
         this.loanLeadService = loanLeadService;
+        this.userLoanLeadService = userLoanLeadService;
         
     }
 
@@ -391,7 +400,6 @@ public class PNB_DB_Controller {
         logger.info("Received request to save employment details for mobile number: {}", request.getMobileNumber());
         return userDemographyL1Service.saveUser(request);
     } 
-    
   
 
 ////////////////////////////////////UserDemographyIDDetailsL2 .API//////////////////////////////////////////
@@ -581,13 +589,42 @@ return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.
     
     
     
-    ////////////////////////////////////////Transaction Reward///////////////////////////////////
+    ////////////////////////////////////////Single API FOR LOAN LEAD///////////////////////////////////
     
     
     
+    @PostMapping("/User-loan-lead")
+    public ResponseEntity<UserLoanLeadResponse> saveUser(@RequestBody UserLoanLeadRequest request) {
+        logger.info("Received request to save user details for mobile number: {}", request.getMobileNumber());
+        UserLoanLeadResponse response = userLoanLeadService.saveUser(request);
+        return ResponseEntity.ok(response);
+    }
     
     
     
+ // Fetch loan Leads by KAM ID (RequestBody)
+    @PostMapping("/getoanlead-filter-by-kamid")
+    public ResponseEntity<?> getLeadsByKamId(@RequestBody UserLoanLeadRequestByKamId request) {
+        if (request.getKamId() == null) {
+            return ResponseEntity.badRequest().body("KAM ID is required.");
+        }
+        List<UserLoanLeadEntity> leads = userLoanLeadService.getLeadsByKamId(request.getKamId());
+        return ResponseEntity.ok(leads);
+    }  
     
+ // Fetch loan Leads by Date Range (RequestBody)
+    @PostMapping("/get-loanlead-filter-by-date")
+    public ResponseEntity<List<UserLoanLeadEntity>> getLeadsByKamIdAndDateRange(@RequestBody UserLoanLeadRequestByKamIdDate request) {
+        try {
+            LocalDateTime start = LocalDateTime.parse(request.getStartDate());
+            LocalDateTime end = LocalDateTime.parse(request.getEndDate());
+            List<UserLoanLeadEntity> leads = userLoanLeadService.getLeadsByKamIdAndDateRange(request.getKamId(), start, end);
+            return ResponseEntity.ok(leads);
+        } catch (DateTimeParseException e) {
+            return ResponseEntity.badRequest().body(Collections.emptyList());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.emptyList());
+        }
+    }
     
 }
