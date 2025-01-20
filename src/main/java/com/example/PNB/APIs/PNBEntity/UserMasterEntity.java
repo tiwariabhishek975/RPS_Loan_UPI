@@ -16,14 +16,11 @@ public class UserMasterEntity {
     @Column(name = "cert_link")
     private String certLink;
 
-    @Column(name = "rupenet_bc_name")
-    private String rupenetBcName;
+   @Column(name = "rupenet_code")
+    private String rupenetCode;
 
-    @Column(name = "rupenet_bc_id")
-    private String rupenetBcId;
-
-    @Column(name = "rupenet_bc_state")
-    private String rupenetBcState;
+    @Column(name = "state")
+    private String state;
 
     @Column(name = "user_type")
     private int userType;
@@ -55,30 +52,21 @@ public class UserMasterEntity {
         this.certLink = certLink;
     }
 
-    public String getRupenetBcName() {
-        return rupenetBcName;
+    public String getRupenetCode() {
+        return rupenetCode;
     }
 
-    public void setRupenetBcName(String rupenetBcName) {
-        this.rupenetBcName = rupenetBcName;
+    public void setRupenetCode(String rupenetCode) {
+        this.rupenetCode = rupenetCode;
     }
 
-    public String getRupenetBcId() {
-        return rupenetBcId;
+    public String getState() {
+        return state;
     }
 
-    public void setRupenetBcId(String rupenetBcId) {
-        this.rupenetBcId = rupenetBcId;
+    public void setState(String state) {
+        this.state = state;
     }
-
-    public String getRupenetBcState() {
-        return rupenetBcState;
-    }
-
-    public void setRupenetBcState(String rupenetBcState) {
-        this.rupenetBcState = rupenetBcState;
-    }
-
     public int getUserType() {
         return userType;
     }

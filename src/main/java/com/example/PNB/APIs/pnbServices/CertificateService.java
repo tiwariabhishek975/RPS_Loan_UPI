@@ -21,7 +21,6 @@ public class CertificateService {
     @Autowired
     private UserMasterRepository repository;
 
-    // Inject configurable file paths from application.properties
     @Value("${template.file.path}")
     private String templateFilePath;
 
@@ -32,12 +31,11 @@ public class CertificateService {
         UserMasterEntity user = repository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Check if cert_link is empty for the user
+        // Check if cert_link already exists
         if (user.getCertLink() != null && !user.getCertLink().isEmpty()) {
-            return user.getCertLink(); // Return existing certificate link
+            throw new RuntimeException("PDF already exists for the username: " + user.getUserName());
         }
 
-        // File paths
         String outputPdf = outputDirectory + "/Certificate_" + userId + ".pdf";
 
         File outputFile = new File(outputPdf);
@@ -52,29 +50,27 @@ public class CertificateService {
                  PdfWriter writer = new PdfWriter(outputPdf);
                  PdfDocument pdfDoc = new PdfDocument(reader, writer)) {
 
-                // Access the form fields in the template
                 PdfAcroForm form = PdfAcroForm.getAcroForm(pdfDoc, true);
                 if (form != null) {
-                    // Map the fields in the PDF template to the expected fields in the code
-                    PdfFormField nameField = form.getField("text_1jixh"); // PDF field for rupenet_bc_name
+                    PdfFormField nameField = form.getField("text_1jixh");
                     if (nameField != null) {
                         nameField.setValue(user.getUserName());
                     } else {
-                        throw new RuntimeException("Field 'text_1jixh' (rupenet_bc_name) not found in the PDF template.");
+                        throw new RuntimeException("Field 'text_1jixh' (user_name) not found in the PDF template.");
                     }
 
-                    PdfFormField idField = form.getField("text_2dprj"); // PDF field for rupenet_bc_id
+                    PdfFormField idField = form.getField("text_2dprj");
                     if (idField != null) {
-                        idField.setValue(user.getRupenetBcId());
+                        idField.setValue(user.getRupenetCode());
                     } else {
-                        throw new RuntimeException("Field 'text_2dprj' (rupenet_bc_id) not found in the PDF template.");
+                        throw new RuntimeException("Field 'text_2dprj' (rupenet_code) not found in the PDF template.");
                     }
 
-                    PdfFormField stateField = form.getField("text_3ierp"); // PDF field for rupenet_bc_state
+                    PdfFormField stateField = form.getField("text_3ierp");
                     if (stateField != null) {
-                        stateField.setValue(user.getRupenetBcState());
+                        stateField.setValue(user.getState());
                     } else {
-                        throw new RuntimeException("Field 'text_3ierp' (rupenet_bc_state) not found in the PDF template.");
+                        throw new RuntimeException("Field 'text_3ierp' (state) not found in the PDF template.");
                     }
 
                     form.flattenFields(); // Make the fields non-editable
@@ -84,7 +80,6 @@ public class CertificateService {
         } catch (Exception e) {
             throw new RuntimeException("Error generating PDF", e);
         }
-   
 
         // Save the certificate link to the database
         user.setCertLink(outputPdf);
