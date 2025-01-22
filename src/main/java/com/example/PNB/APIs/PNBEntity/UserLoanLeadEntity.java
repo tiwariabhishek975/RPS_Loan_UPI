@@ -14,7 +14,7 @@ import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "users_loanlead", uniqueConstraints = @UniqueConstraint(columnNames = "mobile_number"))
+@Table(name = "hl_leads", uniqueConstraints = @UniqueConstraint(columnNames = "mobile_number"))
 public class UserLoanLeadEntity {
 	
 	
