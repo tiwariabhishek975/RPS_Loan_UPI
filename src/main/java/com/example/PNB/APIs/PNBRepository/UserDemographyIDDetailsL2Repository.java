@@ -7,6 +7,7 @@ import com.example.PNB.APIs.PNBEntity.UserDemographyIDDetailsL2Entity;
 
 @Repository
 public interface UserDemographyIDDetailsL2Repository extends JpaRepository<UserDemographyIDDetailsL2Entity, Integer> {
+	
 }
 
 

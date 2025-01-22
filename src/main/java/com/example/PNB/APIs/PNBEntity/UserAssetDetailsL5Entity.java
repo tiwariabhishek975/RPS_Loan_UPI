@@ -2,6 +2,7 @@ package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
 
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -11,10 +12,13 @@ import javax.persistence.Table;
 public class UserAssetDetailsL5Entity {
 
 	@Id
-    @Column(name = "kam_id", nullable = false)
-    private Integer kamId;
+	
+    //@Column(name = "kam_id")
+    //private Integer kamId;
+	@Column(name = "mobile_number", unique = true)
+	private String mobileNumber;
      
-	@Column(name = "asset_level", nullable = false)
+	@Column(name = "asset_level")
     private String level;	
 
     @Column(name = "asset_address")
@@ -69,15 +73,19 @@ public class UserAssetDetailsL5Entity {
 		this.level = level;
 	}
 
-	public Integer getKamId() {
-		return kamId;
-	}
-
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
-	}
+	
 
 	
+
+	
+
+	public String getMobileNumber() {
+		return mobileNumber;
+	}
+
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
+	}
 
 	public String getAddress() {
 		return address;

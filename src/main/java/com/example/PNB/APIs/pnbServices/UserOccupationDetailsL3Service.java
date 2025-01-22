@@ -28,7 +28,8 @@ public class UserOccupationDetailsL3Service {
         UserOccupationDetailsL3Entity entity = new UserOccupationDetailsL3Entity();
 
         // Mapping request to entity
-        entity.setKamId(request.getKamId());
+        //entity.setKamId(request.getKamId());
+        entity.setMobileNumber(request.getMobileNumber());
         entity.setUserLevel(request.getUserLevel());
         entity.setOfficeName(request.getOfficeName());
         entity.setOfficeEmail(request.getOfficeEmail());

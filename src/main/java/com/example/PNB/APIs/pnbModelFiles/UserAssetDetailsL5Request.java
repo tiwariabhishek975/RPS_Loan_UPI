@@ -2,7 +2,8 @@ package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserAssetDetailsL5Request {
 	
-	private Integer kamId;
+	//private Integer kamId;
+	private String mobileNumber;
 	private String level;
     private String address;
     private String village;
@@ -31,6 +32,13 @@ public class UserAssetDetailsL5Request {
 	
 	
 	
+	
+	public String getMobileNumber() {
+		return mobileNumber;
+	}
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
+	}
 	public String getVillage() {
 		return village;
 	}
@@ -49,12 +57,7 @@ public class UserAssetDetailsL5Request {
 	public void setState(String state) {
 		this.state = state;
 	}
-	public Integer getKamId() {
-		return kamId;
-	}
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
-	}
+	
 	public String getAddress() {
 		return address;
 	}

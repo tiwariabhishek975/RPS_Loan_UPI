@@ -93,20 +93,21 @@ public class UserLoanLeadEntity {
     
 
     @Lob
-    @Basic(fetch = FetchType.EAGER) 
-    private byte[] aadhaarCardImage;
-    
+    @Column(name = "aadhaar_card_photo", nullable = true)
+    private byte[] aadhaarCardPhoto;
+
     @Lob
-    @Basic(fetch = FetchType.EAGER) 
-    private byte[] panCardImage;
-    
+    @Column(name = "dl_photo", nullable = true)
+    private byte[] dlPhoto;
+
     @Lob
-    @Basic(fetch = FetchType.EAGER) 
-    private byte[] dlImage;
-    
+    @Column(name = "pan_card_photo", nullable = true)
+    private byte[] panCardPhoto;
+
     @Lob
-    @Basic(fetch = FetchType.EAGER) 
-    private byte[] rationCardImage;
+    @Column(name = "ration_card_photo", nullable = true)
+    private byte[] rationCardPhoto;
+	
     
     
     
@@ -288,36 +289,37 @@ public class UserLoanLeadEntity {
 		this.id = id;
 	}
 
-	public byte[] getAadhaarCardImage() {
-		return aadhaarCardImage;
+	
+	public byte[] getAadhaarCardPhoto() {
+		return aadhaarCardPhoto;
 	}
 
-	public void setAadhaarCardImage(byte[] aadhaarCardImage) {
-		this.aadhaarCardImage = aadhaarCardImage;
+	public void setAadhaarCardPhoto(byte[] aadhaarCardPhoto) {
+		this.aadhaarCardPhoto = aadhaarCardPhoto;
 	}
 
-	public byte[] getPanCardImage() {
-		return panCardImage;
+	public byte[] getDlPhoto() {
+		return dlPhoto;
 	}
 
-	public void setPanCardImage(byte[] panCardImage) {
-		this.panCardImage = panCardImage;
+	public void setDlPhoto(byte[] dlPhoto) {
+		this.dlPhoto = dlPhoto;
 	}
 
-	public byte[] getDlImage() {
-		return dlImage;
+	public byte[] getPanCardPhoto() {
+		return panCardPhoto;
 	}
 
-	public void setDlImage(byte[] dlImage) {
-		this.dlImage = dlImage;
+	public void setPanCardPhoto(byte[] panCardPhoto) {
+		this.panCardPhoto = panCardPhoto;
 	}
 
-	public byte[] getRationCardImage() {
-		return rationCardImage;
+	public byte[] getRationCardPhoto() {
+		return rationCardPhoto;
 	}
 
-	public void setRationCardImage(byte[] rationCardImage) {
-		this.rationCardImage = rationCardImage;
+	public void setRationCardPhoto(byte[] rationCardPhoto) {
+		this.rationCardPhoto = rationCardPhoto;
 	}
 
 	public Integer getKamId() {

@@ -30,7 +30,8 @@ public class UserAssetDetailsL5Service {
 
         
         UserAssetDetailsL5Entity entity = new UserAssetDetailsL5Entity();
-        entity.setKamId(request.getKamId());
+        //entity.setKamId(request.getKamId());
+        entity.setMobileNumber(request.getMobileNumber());
         
          
         entity.setAddress(request.getAddress());
@@ -58,7 +59,7 @@ public class UserAssetDetailsL5Service {
         response.setMessage("Asset details saved successfully.");
         response.setAssetDetailsL5(savedEntity);
 
-        logger.info("Asset details saved successfully for KAM ID: {}", request.getKamId());
+        //logger.info("Asset details saved successfully for KAM ID: {}", request.getKamId());
         return repository.save(entity);
     }
 

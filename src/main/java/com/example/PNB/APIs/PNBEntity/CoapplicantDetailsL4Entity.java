@@ -3,30 +3,32 @@ package com.example.PNB.APIs.PNBEntity;
 import javax.persistence.Column;
 
 
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "hl_leads", uniqueConstraints = {@UniqueConstraint(columnNames = "mobile_number")})
+@Table(name = "hl_leads")
 public class CoapplicantDetailsL4Entity {
 
 	
 	
 	@Id
-    @Column(name = "kam_id", nullable = false)
-    private Integer kamId;
+	
+    //@Column(name = "kam_id")
+   // private Integer kamId;
 
-    
-    
-    @Column(name = "coapplicant_level", nullable = false)
+	@Column(name = "mobile_number", unique = true)
+	private String mobileNumber;
+	
+	@Column(name = "coapplicant_level", nullable = false)
     private String level;
 
-    @Column(name = "coapplicant_mobile_number", nullable = false)
+    @Column(name = "coapplicant_mobile_number")
     private String coApplicantMobileNumber;
 
-    @Column(name = "coapplicant_fullname", nullable = false)
+    @Column(name = "coapplicant_fullname")
     private String fullName;
 
     @Column(name = "relation_with_applicant")
@@ -51,15 +53,17 @@ public class CoapplicantDetailsL4Entity {
     private String state;
 
 
-	public Integer getKamId() {
-		return kamId;
-	}
-
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
-	}
+	
 
 	
+
+	public String getMobileNumber() {
+		return mobileNumber;
+	}
+
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
+	}
 
 	public String getLevel() {
 		return level;
