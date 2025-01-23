@@ -114,12 +114,11 @@ public class UserLoanLeadService {
         entity.setWhichBankIsTheLoanCurrentlyWithC(request.getWhichBankIsTheLoanCurrentlyWithC());
        
         
-        
-        entity.setAadhaarCardImage(Base64.getDecoder().decode(request.getAadhaarCardImageBase64()));
-        entity.setDlImage(Base64.getDecoder().decode(request.getDlImageBase64()));
-        entity.setPanCardImage(Base64.getDecoder().decode(request.getPanCardImageBase64()));
-        entity.setRationCardImage(Base64.getDecoder().decode(request.getRationCardImageBase64()));
-
+     // Decode and handle errors for each Base64 string
+        entity.setAadhaarCardPhoto(decodeBase64(request.getAadhaarCardPhoto()));
+        entity.setDlPhoto(decodeBase64(request.getDlPhoto()));
+        entity.setPanCardPhoto(decodeBase64(request.getPanCardPhoto()));
+        entity.setRationCardPhoto(decodeBase64(request.getRationCardPhoto()));
         UserLoanLeadEntity savedEntity = repository.save(entity);
 
         UserLoanLeadResponse response = new UserLoanLeadResponse();
@@ -129,6 +128,21 @@ public class UserLoanLeadService {
         logger.info("User details saved successfully for mobile number: {}", request.getMobileNumber());
         return response;
     }
+    
+    
+    private byte[] decodeBase64(String base64String) {
+        if (base64String == null || base64String.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Base64.getDecoder().decode(base64String);
+        } catch (IllegalArgumentException e) {
+            // Log the error and return null to avoid crashing the application
+            System.err.println("Invalid Base64 input: " + base64String);
+            return null;
+        }
+    }
+    
     
     
  // Get all leads by KamId

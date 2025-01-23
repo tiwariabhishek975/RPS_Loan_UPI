@@ -33,7 +33,8 @@ public class CoapplicantDetailsL4Service {
         
         CoapplicantDetailsL4Entity entity = new CoapplicantDetailsL4Entity();
         
-        entity.setKamId(request.getKamId());
+        //entity.setKamId(request.getKamId());
+        entity.setMobileNumber(request.getMobileNumber());
         entity.setCoApplicantMobileNumber(request.getCoApplicantMobileNumber());
         entity.setLevel(request.getLevel());
         entity.setFullName(request.getFullName());

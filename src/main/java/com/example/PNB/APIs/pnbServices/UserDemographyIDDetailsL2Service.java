@@ -25,9 +25,10 @@ public class UserDemographyIDDetailsL2Service {
         
     	
     	UserDemographyIDDetailsL2Entity entity = new UserDemographyIDDetailsL2Entity();
-        entity.setKamId(request.getKamId());
+    	entity.setMobileNumber(request.getMobileNumber());
+        //entity.setKamId(request.getKamId());
 
-     // Decode and handle errors for each Base64 string
+    	// Decode and handle errors for each Base64 string
         entity.setAadhaarCardPhoto(decodeBase64(request.getAadhaarCardPhoto()));
         entity.setDlPhoto(decodeBase64(request.getDlPhoto()));
         entity.setPanCardPhoto(decodeBase64(request.getPanCardPhoto()));

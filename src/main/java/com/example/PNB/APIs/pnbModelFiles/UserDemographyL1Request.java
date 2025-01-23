@@ -25,6 +25,11 @@ public class UserDemographyL1Request {
 	 private String dlnumber;
 	 private String voteridnum;
 	 private String officeName;
+	
+	 
+	 
+	 
+	
 	public Integer getKamId() {
 		return kamId;
 	}

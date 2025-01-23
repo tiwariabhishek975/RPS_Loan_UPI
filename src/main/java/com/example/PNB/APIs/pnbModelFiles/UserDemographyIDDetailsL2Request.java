@@ -3,18 +3,23 @@ package com.example.PNB.APIs.pnbModelFiles;
 public class UserDemographyIDDetailsL2Request {
 
 	
+	 private String mobileNumber;
 	
-	private Integer kamId;
+	//private Integer kamId;
     private String aadhaarCardPhoto; // Base64-encoded string
     private String dlPhoto;          // Base64-encoded string
     private String panCardPhoto;     // Base64-encoded string
     private String rationCardPhoto;
-	public Integer getKamId() {
-		return kamId;
-		
+	
+    
+    
+    
+	
+	public String getMobileNumber() {
+		return mobileNumber;
 	}
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
 	}
 	public String getAadhaarCardPhoto() {
 		return aadhaarCardPhoto;
@@ -39,8 +44,8 @@ public class UserDemographyIDDetailsL2Request {
 	}
 	public void setRationCardPhoto(String rationCardPhoto) {
 		this.rationCardPhoto = rationCardPhoto;
-	} 
-    
+	}
+	
     
     
     

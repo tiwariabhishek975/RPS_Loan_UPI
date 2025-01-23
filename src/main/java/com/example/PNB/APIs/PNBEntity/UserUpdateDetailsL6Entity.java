@@ -1,30 +1,33 @@
 package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
+
 import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Lob;
 import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "hl_leads", uniqueConstraints = @UniqueConstraint(columnNames = "mobile_number"))
+@Table(name = "hl_leads")
 public class UserUpdateDetailsL6Entity {
 
     @Id
-    @Column(name = "kam_id", nullable = false)
+    
+    @Column(name = "kam_id")
     private Integer kamId;
 
     @Column(name = "mobile_number", nullable = false, unique = true)
     private String mobileNumber;
 
-    @Column(name = "user_level", nullable = false)
+    @Column(name = "user_level")
     private String level;
 
-    @Column(name = "user_firstname", nullable = false)
+    @Column(name = "user_firstname")
     private String firstname;
 
-    @Column(name = "user_lastname", nullable = false)
+    @Column(name = "user_lastname")
     private String lastname;
 
     @Column(name = "user_dob")
@@ -39,7 +42,7 @@ public class UserUpdateDetailsL6Entity {
     @Column(name = "user_mothername")
     private String mothername;
 
-    @Column(name = "_curuserradd")
+    @Column(name = "user_curuserradd")
     private String usercurrAdd;
 
     @Column(name = "user_currvillage")
@@ -85,22 +88,22 @@ public class UserUpdateDetailsL6Entity {
     private String officeName;
 
     @Lob
-    @Column(name = "aadhaar_card_photo", nullable = true)
+    @Column(name = "aadhaar_card_photo")
     private byte[] aadhaarCardPhoto;
 
     @Lob
-    @Column(name = "dl_photo", nullable = true)
+    @Column(name = "dl_photo")
     private byte[] dlPhoto;
 
     @Lob
-    @Column(name = "pan_card_photo", nullable = true)
+    @Column(name = "pan_card_photo")
     private byte[] panCardPhoto;
 
     @Lob
-    @Column(name = "ration_card_photo", nullable = true)
+    @Column(name = "ration_card_photo")
     private byte[] rationCardPhoto;
 
-    @Column(name = "occupation_level", nullable = false)
+    @Column(name = "occupation_level")
     private String userLevel;
 
     @Column(name = "office_email")
@@ -175,13 +178,13 @@ public class UserUpdateDetailsL6Entity {
     @Column(name = "last_2_years_avg_annual_gross_professional_income")
     private Double last2YrsAvgAnnualGrossProfessionalIncome;
 
-    @Column(name = "coapplicant_level", nullable = false)
+    @Column(name = "coapplicant_level")
     private String coApplicantLevel;
 
-    @Column(name = "coapplicant_mobile_number", nullable = false)
+    @Column(name = "coapplicant_mobile_number")
     private String coApplicantMobileNumber;
 
-    @Column(name = "coapplicant_fullname", nullable = false)
+    @Column(name = "coapplicant_fullname")
     private String fullName;
 
     @Column(name = "relation_with_applicant")
@@ -205,7 +208,7 @@ public class UserUpdateDetailsL6Entity {
     @Column(name = "coapplicant_state")
     private String state;
 
-    @Column(name = "asset_level", nullable = false)
+    @Column(name = "asset_level")
     private String assetLevel;
 
     @Column(name = "asset_address")

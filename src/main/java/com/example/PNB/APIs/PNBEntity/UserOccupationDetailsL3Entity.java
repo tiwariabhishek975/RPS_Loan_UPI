@@ -3,6 +3,7 @@ package com.example.PNB.APIs.PNBEntity;
 import javax.persistence.Column;
 
 
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -11,11 +12,15 @@ import javax.persistence.Table;
 @Table(name = "hl_leads")
 public class UserOccupationDetailsL3Entity {
 
-	@Id
-    @Column(name = "kam_id", nullable = false)
-    private Integer kamId;
+@Id
+
+@Column(name = "mobile_number", unique = true)
+private String mobileNumber;
 	
-    @Column(name = "occupation_level", nullable = false)
+   // @Column(name = "kam_id")
+    //private Integer kamId;
+	
+    @Column(name = "occupation_level")
     private String userLevel;
 
     @Column(name = "user_officename")
@@ -96,12 +101,22 @@ public class UserOccupationDetailsL3Entity {
     
     
 
-	public Integer getKamId() {
-		return kamId;
+	
+
+	
+
+	
+
+	
+
+	
+
+	public String getMobileNumber() {
+		return mobileNumber;
 	}
 
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
 	}
 
 	public String getUserLevel() {

@@ -30,20 +30,11 @@ public class UserLoanLeadRequest {
     private String officeName;
    
     
-    @JsonProperty("aadhaarCardImage")
-    private String aadhaarCardImageBase64;
-
-    
-    @JsonProperty("panCardImage")
-    private String panCardImageBase64;
-
-    
-    @JsonProperty("dlImage")
-    private String dlImageBase64;
-
-    
-    @JsonProperty("rationCardImage")
-    private String rationCardImageBase64;
+    private String aadhaarCardPhoto; // Base64-encoded string
+    private String dlPhoto;          // Base64-encoded string
+    private String panCardPhoto;     // Base64-encoded string
+    private String rationCardPhoto;
+	
 
     
     
@@ -103,29 +94,30 @@ public class UserLoanLeadRequest {
     
     
     
-	public String getAadhaarCardImageBase64() {
-		return aadhaarCardImageBase64;
+	
+	public String getAadhaarCardPhoto() {
+		return aadhaarCardPhoto;
 	}
-	public void setAadhaarCardImageBase64(String aadhaarCardImageBase64) {
-		this.aadhaarCardImageBase64 = aadhaarCardImageBase64;
+	public void setAadhaarCardPhoto(String aadhaarCardPhoto) {
+		this.aadhaarCardPhoto = aadhaarCardPhoto;
 	}
-	public String getPanCardImageBase64() {
-		return panCardImageBase64;
+	public String getDlPhoto() {
+		return dlPhoto;
 	}
-	public void setPanCardImageBase64(String panCardImageBase64) {
-		this.panCardImageBase64 = panCardImageBase64;
+	public void setDlPhoto(String dlPhoto) {
+		this.dlPhoto = dlPhoto;
 	}
-	public String getDlImageBase64() {
-		return dlImageBase64;
+	public String getPanCardPhoto() {
+		return panCardPhoto;
 	}
-	public void setDlImageBase64(String dlImageBase64) {
-		this.dlImageBase64 = dlImageBase64;
+	public void setPanCardPhoto(String panCardPhoto) {
+		this.panCardPhoto = panCardPhoto;
 	}
-	public String getRationCardImageBase64() {
-		return rationCardImageBase64;
+	public String getRationCardPhoto() {
+		return rationCardPhoto;
 	}
-	public void setRationCardImageBase64(String rationCardImageBase64) {
-		this.rationCardImageBase64 = rationCardImageBase64;
+	public void setRationCardPhoto(String rationCardPhoto) {
+		this.rationCardPhoto = rationCardPhoto;
 	}
 	public Integer getKamId() {
 		return kamId;

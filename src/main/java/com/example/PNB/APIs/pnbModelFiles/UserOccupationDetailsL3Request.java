@@ -1,7 +1,8 @@
 package com.example.PNB.APIs.pnbModelFiles;
 
 public class UserOccupationDetailsL3Request {
-	private Integer kamId;
+	//private Integer kamId;
+	private String mobileNumber;
 	private String userLevel;
     private String officeName;
     private String officeEmail;
@@ -31,11 +32,15 @@ public class UserOccupationDetailsL3Request {
     
     
     
-	public Integer getKamId() {
-		return kamId;
+	
+	
+	
+	
+	public String getMobileNumber() {
+		return mobileNumber;
 	}
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
 	}
 	public String getUserLevel() {
 		return userLevel;

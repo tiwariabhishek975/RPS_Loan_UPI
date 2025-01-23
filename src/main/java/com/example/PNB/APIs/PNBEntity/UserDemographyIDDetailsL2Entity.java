@@ -16,10 +16,14 @@ public class UserDemographyIDDetailsL2Entity {
 	
 	
 	@Id
-    @Column(name = "kam_id", nullable = false)
-    private Integer kamId;
+	
+   // @Column(name = "kam_id", nullable = false)
+   // private Integer kamId;
+	
+	 @Column(name = "mobile_number", unique = true)
+    private String mobileNumber;
     
-    @Lob
+	@Lob
     @Column(name = "aadhaar_card_photo", nullable = true)
     private byte[] aadhaarCardPhoto;
 
@@ -34,13 +38,15 @@ public class UserDemographyIDDetailsL2Entity {
     @Lob
     @Column(name = "ration_card_photo", nullable = true)
     private byte[] rationCardPhoto;
+	
+    
 
-	public Integer getKamId() {
-		return kamId;
+	public String getMobileNumber() {
+		return mobileNumber;
 	}
 
-	public void setKamId(Integer kamId) {
-		this.kamId = kamId;
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
 	}
 
 	public byte[] getAadhaarCardPhoto() {
@@ -75,8 +81,6 @@ public class UserDemographyIDDetailsL2Entity {
 		this.rationCardPhoto = rationCardPhoto;
 	}
 
-
-    
 	
 	
 

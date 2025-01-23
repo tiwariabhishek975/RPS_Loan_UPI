@@ -3,6 +3,8 @@ package com.example.PNB.APIs.PNBEntity;
 import javax.persistence.Column;
 
 import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
@@ -12,20 +14,24 @@ import javax.persistence.UniqueConstraint;
 public class UserDemographyL1Entity {
 
 	@Id
-    @Column(name = "kam_id", nullable = false)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	
+    
+	@Column(name = "kam_id")
     private Integer kamId;
 
    
-    @Column(name = "mobile_number", nullable = false, unique = true)
+    @Column(name = "mobile_number", unique = true)
     private String mobileNumber;
 
-    @Column(name = "user_level", nullable = false)
+    @Column(name = "user_level")
     private String level;
 
-    @Column(name = "user_firstname", nullable = false)
+    @Column(name = "user_firstname")
     private String firstname;
 
-    @Column(name = "user_lastname", nullable = false)
+    @Column(name = "user_lastname")
     private String lastname;
 
     @Column(name = "user_dob")
@@ -40,7 +46,7 @@ public class UserDemographyL1Entity {
     @Column(name = "user_mothername")
     private String mothername;
 
-    @Column(name = "_curuserradd")
+    @Column(name = "user_curuserradd")
     private String usercurrAdd;
 
     @Column(name = "user_currvillage")
@@ -87,6 +93,16 @@ public class UserDemographyL1Entity {
     
     
 
+	
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
 	public String getDlnumber() {
 		return dlnumber;
 	}
@@ -94,6 +110,10 @@ public class UserDemographyL1Entity {
 	public void setDlnumber(String dlnumber) {
 		this.dlnumber = dlnumber;
 	}
+
+	
+
+	
 
 	public Integer getKamId() {
 		return kamId;
