@@ -1,5 +1,7 @@
 package com.example.PNB.APIs.PNBEntity;
 
+import java.time.LocalDateTime;
+
 import javax.persistence.Column;
 
 
@@ -63,7 +65,31 @@ public class UserAssetDetailsL5Entity {
     @Column(name = "which_bank_is_the_loan_currently_with_c")
     private String whichBankIsTheLoanCurrentlyWithC;
     
+    @Column(name = "create_date")
+    private LocalDateTime createDate;
+
+    @Column(name = "update_date")
+    private LocalDateTime updateDate;
     
+    
+
+    
+    
+	public LocalDateTime getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(LocalDateTime createDate) {
+		this.createDate = createDate;
+	}
+
+	public LocalDateTime getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(LocalDateTime updateDate) {
+		this.updateDate = updateDate;
+	}
 
 	public String getLevel() {
 		return level;

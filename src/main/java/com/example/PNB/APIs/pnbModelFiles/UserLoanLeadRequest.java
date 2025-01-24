@@ -1,7 +1,5 @@
 package com.example.PNB.APIs.pnbModelFiles;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 public class UserLoanLeadRequest {
 	
 	

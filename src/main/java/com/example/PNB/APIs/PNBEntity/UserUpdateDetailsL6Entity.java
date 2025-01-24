@@ -2,6 +2,7 @@ package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.Column;
 
+
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -13,7 +14,9 @@ import javax.persistence.Table;
 @Table(name = "hl_leads")
 public class UserUpdateDetailsL6Entity {
 
-    @Id
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
     
     @Column(name = "kam_id")
     private Integer kamId;

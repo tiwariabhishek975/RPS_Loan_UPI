@@ -18,7 +18,9 @@ public class LoanLeadService {
     public LoanLeadService(LoanLeadRepository loanLeadRepository) {
         this.loanLeadRepository = loanLeadRepository;
     }
-
+    
+    
+    
     // Get loan leads by KAM ID
     public List<LoanLeadEntity> getLoanLeadByKamId(Integer kamId) {
         if (kamId == null) {
@@ -37,9 +39,7 @@ public class LoanLeadService {
             throw new IllegalArgumentException("Start date must be before end date.");
         }
 
-        System.out.println("KAM ID: " + kamId);
-        System.out.println("Start Date: " + startDate);
-        System.out.println("End Date: " + endDate);
+       
 
         return loanLeadRepository.findByKamIdAndCreateDateBetween(kamId, startDate, endDate);
     }  

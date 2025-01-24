@@ -1,6 +1,8 @@
 package com.example.PNB.APIs.pnbServices;
 
 
+import java.time.LocalDateTime;
+
 import javax.transaction.Transactional;
 
 import org.apache.logging.log4j.LogManager;
@@ -38,7 +40,10 @@ public class UserAssetDetailsL5Service {
         entity.setVillage(request.getVillage());
         entity.setCity(request.getCity());
         entity.setState(request.getState());
+        entity.setLevel(request.getLevel());
         
+        entity.setCreateDate(LocalDateTime.now());
+        entity.setUpdateDate(LocalDateTime.now());
         
         entity.setBuilderNameProjectC(request.getBuilderNameProjectC());
         entity.setCostOfHomeFlatC(request.getCostOfHomeFlatC());
