@@ -2,10 +2,8 @@ package com.example.PNB.APIs.PNBEntity;
 
 import java.time.LocalDateTime;
 
-import javax.persistence.Basic;
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -46,7 +44,7 @@ public class UserLoanLeadEntity {
     @Column(name = "user_mothername")
     private String mothername;
 
-    @Column(name = "user_curradd")
+    @Column(name = "user_curuserradd")
     private String usercurrAdd;
 
     @Column(name = "user_currvillage")
@@ -93,19 +91,19 @@ public class UserLoanLeadEntity {
     
 
     @Lob
-    @Column(name = "aadhaar_card_photo", nullable = true)
+    @Column(name = "aadhaar_card_photo")
     private byte[] aadhaarCardPhoto;
 
     @Lob
-    @Column(name = "dl_photo", nullable = true)
+    @Column(name = "dl_photo")
     private byte[] dlPhoto;
 
     @Lob
-    @Column(name = "pan_card_photo", nullable = true)
+    @Column(name = "pan_card_photo")
     private byte[] panCardPhoto;
 
     @Lob
-    @Column(name = "ration_card_photo", nullable = true)
+    @Column(name = "ration_card_photo")
     private byte[] rationCardPhoto;
 	
     
@@ -265,31 +263,7 @@ public class UserLoanLeadEntity {
     
     
     
-	public LocalDateTime getCreateDate() {
-		return createDate;
-	}
-
-	public void setCreateDate(LocalDateTime createDate) {
-		this.createDate = createDate;
-	}
-
-	public LocalDateTime getUpdateDate() {
-		return updateDate;
-	}
-
-	public void setUpdateDate(LocalDateTime updateDate) {
-		this.updateDate = updateDate;
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	
+    
 	public byte[] getAadhaarCardPhoto() {
 		return aadhaarCardPhoto;
 	}
@@ -322,6 +296,31 @@ public class UserLoanLeadEntity {
 		this.rationCardPhoto = rationCardPhoto;
 	}
 
+	public LocalDateTime getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(LocalDateTime createDate) {
+		this.createDate = createDate;
+	}
+
+	public LocalDateTime getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(LocalDateTime updateDate) {
+		this.updateDate = updateDate;
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	
 	public Integer getKamId() {
 		return kamId;
 	}

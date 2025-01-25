@@ -95,6 +95,7 @@ public class UserDemographyL1Entity {
 
 	
 
+	
 	public Long getId() {
 		return id;
 	}
