@@ -57,6 +57,7 @@ public class UserDemographyL1Service {
         entity.setDlnumber(request.getDlnumber());
         entity.setVoteridnum(request.getVoteridnum());
         entity.setOfficeName(request.getOfficeName());
+        entity.setLoantype(request.getLoantype());
          // Save the entity to the repository
             UserDemographyL1Entity savedEntity = repository.save(entity);
             

@@ -35,15 +35,19 @@ public class LoanLeadEntity {
 	    private String dob;
 
 
-    @Column(name = "user_aadharnum")
-    private String userAadharNumber;
-
+    
     @Column(name = "user_currcity")
     private String userCurrentCity;
 
     @Column(name = "user_currstate")
     private String userCurrentState;
-
+    
+    @Column(name = "user_currpincode")
+    private String usercurrpincode;
+    
+    @Column(name = "loan_type")
+    private String loantype;
+    
     @Column(name = "create_date")
     private LocalDateTime createDate;
 
@@ -61,6 +65,22 @@ public class LoanLeadEntity {
 
 
 	
+	public String getUsercurrpincode() {
+		return usercurrpincode;
+	}
+
+	public void setUsercurrpincode(String usercurrpincode) {
+		this.usercurrpincode = usercurrpincode;
+	}
+
+	public String getLoantype() {
+		return loantype;
+	}
+
+	public void setLoantype(String loantype) {
+		this.loantype = loantype;
+	}
+
 	public Integer getId() {
 		return id;
 	}
@@ -93,13 +113,7 @@ public class LoanLeadEntity {
 		this.kamId = kamId;
 	}
 
-	public String getUserAadharNumber() {
-		return userAadharNumber;
-	}
-
-	public void setUserAadharNumber(String userAadharNumber) {
-		this.userAadharNumber = userAadharNumber;
-	}
+	
 
 	public String getUserCurrentCity() {
 		return userCurrentCity;
