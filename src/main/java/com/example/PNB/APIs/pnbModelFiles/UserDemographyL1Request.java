@@ -25,11 +25,19 @@ public class UserDemographyL1Request {
 	 private String dlnumber;
 	 private String voteridnum;
 	 private String officeName;
-	
-	 
-	 
+	 private String loantype;
 	 
 	
+	 
+	 
+	 
+	
+	public String getLoantype() {
+		return loantype;
+	}
+	public void setLoantype(String loantype) {
+		this.loantype = loantype;
+	}
 	public Integer getKamId() {
 		return kamId;
 	}

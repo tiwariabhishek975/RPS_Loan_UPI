@@ -91,11 +91,22 @@ public class UserDemographyL1Entity {
     @Column(name = "user_officename")
     private String officeName;
     
+    @Column(name = "loan_type")
+    private String loantype;
+    
     
 
 	
 
 	
+	public String getLoantype() {
+		return loantype;
+	}
+
+	public void setLoantype(String loantype) {
+		this.loantype = loantype;
+	}
+
 	public Long getId() {
 		return id;
 	}
