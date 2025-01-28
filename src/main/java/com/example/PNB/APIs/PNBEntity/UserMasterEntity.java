@@ -1,6 +1,7 @@
 package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "user_master")
@@ -16,7 +17,7 @@ public class UserMasterEntity {
     @Column(name = "cert_link")
     private String certLink;
 
-   @Column(name = "rupenet_code")
+    @Column(name = "rupenet_code")
     private String rupenetCode;
 
     @Column(name = "state")
@@ -28,6 +29,13 @@ public class UserMasterEntity {
     @Column(name = "asm_id")
     private String asmId;
 
+    @Column(name = "cert_date")
+    private LocalDate certDate;
+
+    @Column(name = "downloaded_today")
+    private boolean downloadedToday;
+
+    // Getters and setters
     public Long getUserid() {
         return userid;
     }
@@ -67,6 +75,7 @@ public class UserMasterEntity {
     public void setState(String state) {
         this.state = state;
     }
+
     public int getUserType() {
         return userType;
     }
@@ -81,5 +90,21 @@ public class UserMasterEntity {
 
     public void setAsmId(String asmId) {
         this.asmId = asmId;
+    }
+
+    public LocalDate getCertDate() {
+        return certDate;
+    }
+
+    public void setCertDate(LocalDate certDate) {
+        this.certDate = certDate;
+    }
+
+    public boolean isDownloadedToday() {
+        return downloadedToday;
+    }
+
+    public void setDownloadedToday(boolean downloadedToday) {
+        this.downloadedToday = downloadedToday;
     }
 }
