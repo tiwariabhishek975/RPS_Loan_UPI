@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.PNB.APIs.PNBEntity.UserDemographyL1Entity;
 import com.example.PNB.APIs.PNBRepository.UserDemographyL1Repository;
+import com.example.PNB.APIs.exceptions.MobileNumberAlreadyExistsException;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyL1Request;
 import com.example.PNB.APIs.pnbModelFiles.UserDemographyL1Response;
 import org.apache.logging.log4j.LogManager;
@@ -28,9 +29,11 @@ public class UserDemographyL1Service {
     	
     	// Check if the mobile number already exists
         if (repository.findByMobileNumber(request.getMobileNumber()) != null) {
-            logger.warn("Mobile number {} already exists", request.getMobileNumber());
-            throw new RuntimeException("Mobile number already exists.");
-        }
+        	logger.warn("Mobile number {} already exists in the database.", request.getMobileNumber());
+       	 throw new MobileNumberAlreadyExistsException("Mobile number already exists.");
+       }
+
+       
      // Map all request fields to the entity
         UserDemographyL1Entity entity = new UserDemographyL1Entity();
         entity.setKamId(request.getKamId());
