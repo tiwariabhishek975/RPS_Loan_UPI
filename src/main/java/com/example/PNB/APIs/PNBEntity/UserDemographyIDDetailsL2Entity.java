@@ -4,9 +4,9 @@ import javax.persistence.Column;
 
 
 
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
-import javax.persistence.Lob;
 import javax.persistence.Table;
 
 @Entity
@@ -23,21 +23,21 @@ public class UserDemographyIDDetailsL2Entity {
 	 @Column(name = "mobile_number", unique = true)
     private String mobileNumber;
     
-	@Lob
-    @Column(name = "aadhaar_card_photo", nullable = true)
-    private byte[] aadhaarCardPhoto;
+	
+    @Column(name = "aadhaar_card_photo", columnDefinition = "TEXT")
+    private String aadhaarCardPhoto;
 
-    @Lob
-    @Column(name = "dl_photo", nullable = true)
-    private byte[] dlPhoto;
+    
+    @Column(name = "dl_photo", columnDefinition = "TEXT")
+    private String dlPhoto;
 
-    @Lob
-    @Column(name = "pan_card_photo", nullable = true)
-    private byte[] panCardPhoto;
+    
+    @Column(name = "pan_card_photo", columnDefinition = "TEXT")
+    private String panCardPhoto;
 
-    @Lob
-    @Column(name = "ration_card_photo", nullable = true)
-    private byte[] rationCardPhoto;
+    
+    @Column(name = "ration_card_photo", columnDefinition = "TEXT")
+    private String rationCardPhoto;
 	
     
 
@@ -49,39 +49,38 @@ public class UserDemographyIDDetailsL2Entity {
 		this.mobileNumber = mobileNumber;
 	}
 
-	public byte[] getAadhaarCardPhoto() {
+	public String getAadhaarCardPhoto() {
 		return aadhaarCardPhoto;
 	}
 
-	public void setAadhaarCardPhoto(byte[] aadhaarCardPhoto) {
+	public void setAadhaarCardPhoto(String aadhaarCardPhoto) {
 		this.aadhaarCardPhoto = aadhaarCardPhoto;
 	}
 
-	public byte[] getDlPhoto() {
+	public String getDlPhoto() {
 		return dlPhoto;
 	}
 
-	public void setDlPhoto(byte[] dlPhoto) {
+	public void setDlPhoto(String dlPhoto) {
 		this.dlPhoto = dlPhoto;
 	}
 
-	public byte[] getPanCardPhoto() {
+	public String getPanCardPhoto() {
 		return panCardPhoto;
 	}
 
-	public void setPanCardPhoto(byte[] panCardPhoto) {
+	public void setPanCardPhoto(String panCardPhoto) {
 		this.panCardPhoto = panCardPhoto;
 	}
 
-	public byte[] getRationCardPhoto() {
+	public String getRationCardPhoto() {
 		return rationCardPhoto;
 	}
 
-	public void setRationCardPhoto(byte[] rationCardPhoto) {
+	public void setRationCardPhoto(String rationCardPhoto) {
 		this.rationCardPhoto = rationCardPhoto;
 	}
 
-	
-	
+		
 
 }
