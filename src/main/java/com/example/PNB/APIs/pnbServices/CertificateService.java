@@ -1,18 +1,28 @@
 package com.example.PNB.APIs.pnbServices;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import com.itextpdf.forms.PdfAcroForm;
+import com.itextpdf.forms.fields.PdfFormField;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfReader;
+import com.itextpdf.kernel.pdf.PdfWriter;
 import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 import com.example.PNB.APIs.PNBEntity.StateMasterEntity;
 import com.example.PNB.APIs.PNBRepository.UserMasterRepository;
@@ -41,49 +51,91 @@ public class CertificateService {
             throw new RuntimeException("PDF already exists for the username: " + user.getUserName());
         }
 
-        // Fetch the state name from new_state table based on the state field in user_master table
-        String state = user.getState();
-        StateMasterEntity stateMaster = stateRepository.findByStateId(Integer.parseInt(state))
+        StateMasterEntity stateMaster = stateRepository.findByStateId(Integer.parseInt(user.getState()))
                 .orElseThrow(() -> new RuntimeException("State not found"));
-
         String stateName = stateMaster.getStateName();
-        // Simulating PDF creation logic...
 
-        String outputPdf = outputDirectory + "/Certificate_" + userId + ".pdf";
+        // Ensure output directory ends with a slash
+        if (!outputDirectory.endsWith(File.separator)) {
+            outputDirectory += File.separator;
+        }
+
+        String outputPdf = outputDirectory + "Certificate_" + userId + ".pdf";
+        File outputDir = new File(outputDirectory);
+
+        // Ensure the directory exists
+        if (!outputDir.exists() && !outputDir.mkdirs()) {
+            throw new RuntimeException("Failed to create output directory: " + outputDirectory);
+        }
+
+        try (InputStream templateStream = getClass().getClassLoader().getResourceAsStream(templateFilePath)) {
+            if (templateStream == null) {
+                throw new RuntimeException("PDF template '" + templateFilePath + "' not found in resources.");
+            }
+
+            try (PdfReader reader = new PdfReader(templateStream);
+                 PdfWriter writer = new PdfWriter(outputPdf);
+                 PdfDocument pdfDoc = new PdfDocument(reader, writer)) {
+
+                PdfAcroForm form = PdfAcroForm.getAcroForm(pdfDoc, true);
+                if (form != null) {
+                    fillPdfField(form, "text_1jixh", user.getUserName());
+                    fillPdfField(form, "text_2dprj", user.getRupenetCode());
+                    fillPdfField(form, "text_3ierp", stateName);
+                    form.flattenFields();
+                }
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating PDF: " + e.getMessage(), e);
+        }
+
         user.setCertLink(outputPdf);
         user.setCertDate(LocalDate.now());
-        user.setDownloadedToday(false); // Reset downloadedToday when a new certificate is generated
+        user.setDownloadedToday(false);
         userRepository.save(user);
 
         return outputPdf;
     }
 
-    public ResponseEntity<byte[]> getCertificateFileResponse(Long userId) {
-        LocalDate today = LocalDate.now();
+    private void fillPdfField(PdfAcroForm form, String fieldName, String value) {
+        PdfFormField field = form.getField(fieldName);
+        if (field != null && value != null) {
+            field.setValue(value);
+        }
+    }
 
+    public ResponseEntity<?> getCertificateFileResponse(Long userId) {
+        LocalDate today = LocalDate.now();
         UserMasterEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // New condition: If cert_date is in the past and user hasn't downloaded today
-        if (user.getCertDate() != null && user.getCertDate().isBefore(today)) {
+        if (user.getCertDate() == null || user.getCertDate().isBefore(today)) {
             user.setCertDate(today);
-            user.setDownloadedToday(true);
-            userRepository.save(user);
-        } else if (user.isDownloadedToday()) {
-            throw new RuntimeException("Certificate already downloaded for today.");
+            user.setDownloadedToday(false);
         }
 
-        // Simulate fetching the certificate file
-        Path path = Paths.get(user.getCertLink());
-        byte[] fileContent;
+        if (user.isDownloadedToday()) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Certificate already downloaded for today.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+        }
 
+        Path path = Paths.get(user.getCertLink());
+        if (!Files.exists(path)) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Certificate file not found: " + path.toString());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+        }
+
+        byte[] fileContent;
         try {
             fileContent = Files.readAllBytes(path);
         } catch (IOException e) {
-            throw new RuntimeException("Error reading the certificate file: " + e.getMessage());
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Error reading the certificate file: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
         }
 
-        // Update the downloaded_today flag
         user.setDownloadedToday(true);
         userRepository.save(user);
 

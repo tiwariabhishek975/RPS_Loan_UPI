@@ -44,20 +44,20 @@ public class UserMasterEntity {
         this.userid = userid;
     }
 
-    public String getUserName() {
-        return userName;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
     public String getCertLink() {
         return certLink;
     }
 
     public void setCertLink(String certLink) {
         this.certLink = certLink;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
 
     public String getRupenetCode() {

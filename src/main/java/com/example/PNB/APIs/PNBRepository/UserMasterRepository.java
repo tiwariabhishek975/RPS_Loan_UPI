@@ -14,4 +14,6 @@ public interface UserMasterRepository extends JpaRepository<UserMasterEntity, Lo
     
     @Query("SELECT u, s.stateName FROM UserMasterEntity u INNER JOIN StateMasterEntity s ON u.state = s.stateName WHERE u.userid = :userId")
     Optional<Object[]> findUserWithStateName(@Param("userId") Long userId);
+
 }
+
