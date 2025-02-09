@@ -9,4 +9,5 @@ public interface StateMasterRepository extends JpaRepository<StateMasterEntity, 
     
     // Custom query to find the state name by state ID
     Optional<StateMasterEntity> findByStateId(Integer stateId);
+    
 }

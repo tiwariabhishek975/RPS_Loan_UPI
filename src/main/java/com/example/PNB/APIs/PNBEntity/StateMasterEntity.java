@@ -31,4 +31,6 @@ public class StateMasterEntity {
     public void setStateName(String stateName) {
         this.stateName = stateName;
     }
+    
+    
 }
