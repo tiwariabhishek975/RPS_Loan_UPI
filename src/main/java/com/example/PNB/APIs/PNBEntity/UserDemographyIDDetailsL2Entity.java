@@ -39,6 +39,8 @@ public class UserDemographyIDDetailsL2Entity {
     @Column(name = "ration_card_photo", columnDefinition = "TEXT")
     private String rationCardPhoto;
 	
+    @Column(name = "voter_id_photo", columnDefinition = "TEXT")
+    private String voteridPhoto;
     
 
 	public String getMobileNumber() {
@@ -79,6 +81,14 @@ public class UserDemographyIDDetailsL2Entity {
 
 	public void setRationCardPhoto(String rationCardPhoto) {
 		this.rationCardPhoto = rationCardPhoto;
+	}
+
+	public String getVoteridPhoto() {
+		return voteridPhoto;
+	}
+
+	public void setVoteridPhoto(String voteridPhoto) {
+		this.voteridPhoto = voteridPhoto;
 	}
 
 		

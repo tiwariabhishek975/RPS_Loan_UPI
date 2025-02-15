@@ -30,6 +30,7 @@ public class UserDemographyIDDetailsL2Service {
     	entity.setDlPhoto(request.getDlPhoto());
     	entity.setPanCardPhoto(request.getPanCardPhoto());
     	entity.setRationCardPhoto(request.getRationCardPhoto());
+    	entity.setVoteridPhoto(request.getVoteridPhoto());
             	
 
         return repository.save(entity);

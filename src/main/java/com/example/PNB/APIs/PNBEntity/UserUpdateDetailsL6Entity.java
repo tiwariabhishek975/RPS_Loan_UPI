@@ -104,6 +104,9 @@ public class UserUpdateDetailsL6Entity {
     
     @Column(name = "ration_card_photo", columnDefinition = "TEXT")
     private String rationCardPhoto;
+    
+    @Column(name = "voter_id_photo", columnDefinition = "TEXT")
+    private String voteridPhoto;
 
     @Column(name = "occupation_level")
     private String userLevel;
@@ -890,7 +893,17 @@ public class UserUpdateDetailsL6Entity {
 	public void setWhichBankIsTheLoanCurrentlyWithC(String whichBankIsTheLoanCurrentlyWithC) {
 		this.whichBankIsTheLoanCurrentlyWithC = whichBankIsTheLoanCurrentlyWithC;
 	}
+
+	public String getVoteridPhoto() {
+		return voteridPhoto;
+	}
+
+	public void setVoteridPhoto(String voteridPhoto) {
+		this.voteridPhoto = voteridPhoto;
+	}
     
+	
+	
     
     
 }

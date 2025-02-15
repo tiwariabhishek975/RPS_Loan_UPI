@@ -10,6 +10,7 @@ public class UserDemographyIDDetailsL2Request {
     private String dlPhoto;          // Base64-encoded string
     private String panCardPhoto;     // Base64-encoded string
     private String rationCardPhoto;
+    private String voteridPhoto;
 	
     
     
@@ -44,6 +45,12 @@ public class UserDemographyIDDetailsL2Request {
 	}
 	public void setRationCardPhoto(String rationCardPhoto) {
 		this.rationCardPhoto = rationCardPhoto;
+	}
+	public String getVoteridPhoto() {
+		return voteridPhoto;
+	}
+	public void setVoteridPhoto(String voteridPhoto) {
+		this.voteridPhoto = voteridPhoto;
 	}
 	
     
