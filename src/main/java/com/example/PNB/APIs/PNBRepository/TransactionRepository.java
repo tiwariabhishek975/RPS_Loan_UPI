@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.example.PNB.APIs.PNBEntity.Transaction;
 
 import java.util.Date;
+import java.util.Optional;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
@@ -16,4 +17,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
            "WHERE t.transactionOn BETWEEN :fromDate AND :toDate " +
            "AND (:kamId IS NULL OR u.asmId = :kamId)")
     Page<Transaction> findFilteredTransactions(Date fromDate, Date toDate, String kamId, Pageable pageable);
+  //new repository
+    Optional<Transaction> findByTransactionId(Long transactionId);
 }
