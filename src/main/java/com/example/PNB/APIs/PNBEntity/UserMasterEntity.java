@@ -1,7 +1,19 @@
 package com.example.PNB.APIs.PNBEntity;
 
 import javax.persistence.*;
+
+import com.example.PNB.APIs.PNBEntity.Role;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
 
 @Entity
 @Table(name = "user_master")
@@ -23,7 +35,7 @@ public class UserMasterEntity {
     @Column(name = "state")
     private String state;
 
-    @Column(name = "user_type")
+    @Column(name = "user_type", nullable = false)
     private int userType;
 
     @Column(name = "asm_id")
@@ -34,6 +46,20 @@ public class UserMasterEntity {
 
     @Column(name = "downloaded_today")
     private boolean downloadedToday;
+    
+    //new entities
+    
+    @ManyToOne
+    @JoinColumn(name = "role_id")  // Correct foreign key mapping
+    private Role role;
+    
+    @Column(name = "created_at")  // Added column mapping
+    private LocalDateTime createdAt;
+    
+    @Column(name = "zone_id", nullable = false)  // Correct column name
+    private Integer zoneId;
+
+     //new entities end
 
     // Getters and setters
     public Long getUserid() {
@@ -107,4 +133,30 @@ public class UserMasterEntity {
     public void setDownloadedToday(boolean downloadedToday) {
         this.downloadedToday = downloadedToday;
     }
+
+	public Role getRole() {
+		return role;
+	}
+
+	public void setRole(Role role) {
+		this.role = role;
+	}
+
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	public Integer getZoneId() {
+		return zoneId;
+	}
+
+	public void setZoneId(Integer zoneId) {
+		this.zoneId = zoneId;
+	}
+    
+    
 }
