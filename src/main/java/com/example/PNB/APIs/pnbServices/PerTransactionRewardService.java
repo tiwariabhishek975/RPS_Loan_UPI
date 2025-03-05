@@ -216,48 +216,54 @@ public class PerTransactionRewardService {
     
     public RewardTransactionResponse createRewardTransaction(RewardTransactionRequest request) {
         if (request.getTransactionId() == null) throw new RewardException("Transaction ID is required");
-        if (rewardTransactionRepo.existsByTransaction_TransactionId(request.getTransactionId())) {
+        if (rewardTransactionRepo.existsByTransactionId(request.getTransactionId())) {
             return new RewardTransactionResponse(false, "Transaction Already Exist");
         }
-        Transaction transaction = transactionRepo.findByTransactionId(request.getTransactionId())
-            .orElseThrow(() -> new RewardException("Transaction not found: " + request.getTransactionId()));
-        if (!transaction.getProductId().equals(request.getProductId())) {
-            throw new RewardException("Product ID mismatch");
-        }
-        if (!transaction.getTranAmount().equals(request.getTranAmount())) {
-            throw new RewardException("Amount mismatch");
-        }
+
         UserMasterEntity userMasterEntity = userRepo.findById(request.getUserid())
             .orElseThrow(() -> new RewardException("User not found: " + request.getUserid()));
-        if (!userMasterEntity.getZoneId().equals(transaction.getZoneId().intValue())) {
-            throw new RewardException("Zone mismatch");
-        }
+
+        ZoneReward zoneReward = zoneRewardRepo
+            .findByZoneIdAndHierarchyIdAndTxnTypeAndProduct_ProductId(
+                userMasterEntity.getZoneId(), 
+                1,
+                1,
+                request.getProductId()
+            )
+            .orElseThrow(() -> new RewardException("Zone reward config not found"));
+
         RewardResponse rewardResponse = calculateReward(
             request.getUserid(),
-            transaction.getZoneId().intValue(),
-            transaction.getHierarchyId().intValue(),
-            transaction.getProductId(),
-            transaction.getTranAmount()
+            userMasterEntity.getZoneId(),
+            zoneReward.getHierarchyId(),
+            request.getProductId(),
+            request.getTranAmount()
         );
+
         double totalReward = rewardResponse.getDistribution().values().stream()
             .mapToDouble(Double::doubleValue)
             .sum();
+
         RewardTransaction rewardTransaction = new RewardTransaction();
         rewardTransaction.setUserMasterEntity(userMasterEntity);
-        rewardTransaction.setProduct(productRepo.findById(transaction.getProductId())
-                .orElseThrow(() -> new RewardException("Product not found for ID: " + transaction.getProductId())));
-        rewardTransaction.setTransaction(transaction);
-        rewardTransaction.setTranAmount(transaction.getTranAmount());
+        rewardTransaction.setProduct(productRepo.findById(request.getProductId())
+                .orElseThrow(() -> new RewardException("Product not found")));
+        rewardTransaction.setTransactionId(request.getTransactionId());
+        rewardTransaction.setTranAmount(request.getTranAmount());
         rewardTransaction.setTotalReward(totalReward);
         rewardTransaction.setDistributionJson(convertToJson(rewardResponse.getDistribution()));
+        rewardTransaction.setZoneId(userMasterEntity.getZoneId());
+        rewardTransaction.setHierarchyId(zoneReward.getHierarchyId());
+        rewardTransaction.setRewardAmount(totalReward);
         rewardTransactionRepo.save(rewardTransaction);
-        RewardTransactionResponse response = new RewardTransactionResponse();
-        response.setRewardStatus(true);
-        response.setTotalRewardAmount(totalReward);
-        response.setDistribution(rewardResponse.getDistribution());
-        response.setRewardTxnId(rewardTransaction.getRewardTranId());
-        response.setTransactionId(transaction.getTransactionId());
-        return response;
+
+        return new RewardTransactionResponse(
+            true,
+            totalReward,
+            rewardResponse.getDistribution(),
+            rewardTransaction.getRewardTranId(),
+            request.getTransactionId()
+        );
     }
 
     private String convertToJson(Map<String, Double> distribution) {

@@ -12,6 +12,9 @@ import javax.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.TypeDef;
+
+import com.example.PNB.APIs.PNBEntity.Product;
+import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 
 @Entity
@@ -31,9 +34,8 @@ public class RewardTransaction {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @ManyToOne
-    @JoinColumn(name = "transaction_id", nullable = false)
-    private Transaction transaction;
+    @Column(name = "transaction_id", nullable = false)
+    private Long transactionId; // Directly store transaction ID (no JPA relationship)
 
     @Column(name = "tran_amount", nullable = false)
     private Double tranAmount;
@@ -49,14 +51,14 @@ public class RewardTransaction {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    // Getters and Setters (unchanged, ensure no annotations on getters for distributionJson)
-    public String getDistributionJson() {
-        return distributionJson;
-    }
+    @Column(name = "zone_id")
+    private Integer zoneId;
 
-    public void setDistributionJson(String distributionJson) {
-        this.distributionJson = distributionJson;
-    }
+    @Column(name = "hierarchy_id")
+    private Integer hierarchyId;
+
+    @Column(name = "reward_amount")
+    private Double rewardAmount;
 
 	public Long getRewardTranId() {
 		return rewardTranId;
@@ -66,13 +68,13 @@ public class RewardTransaction {
 		this.rewardTranId = rewardTranId;
 	}
 
-	//public UserMaster getUser() {
-		//return user;
-	//}
+	public UserMasterEntity getUserMasterEntity() {
+		return userMasterEntity;
+	}
 
-	//public void setUser(UserMaster user) {
-		//this.user = user;
-	//}
+	public void setUserMasterEntity(UserMasterEntity userMasterEntity) {
+		this.userMasterEntity = userMasterEntity;
+	}
 
 	public Product getProduct() {
 		return product;
@@ -82,13 +84,13 @@ public class RewardTransaction {
 		this.product = product;
 	}
 
-	//public Transaction getTransaction() {
-		//return transaction;
-	//}
+	public Long getTransactionId() {
+		return transactionId;
+	}
 
-	//public void setTransaction(Transaction transaction) {
-		//this.transaction = transaction;
-	//}
+	public void setTransactionId(Long transactionId) {
+		this.transactionId = transactionId;
+	}
 
 	public Double getTranAmount() {
 		return tranAmount;
@@ -106,6 +108,14 @@ public class RewardTransaction {
 		this.totalReward = totalReward;
 	}
 
+	public String getDistributionJson() {
+		return distributionJson;
+	}
+
+	public void setDistributionJson(String distributionJson) {
+		this.distributionJson = distributionJson;
+	}
+
 	public LocalDateTime getCreatedAt() {
 		return createdAt;
 	}
@@ -114,25 +124,31 @@ public class RewardTransaction {
 		this.createdAt = createdAt;
 	}
 
-	
-
-	public UserMasterEntity getUserMasterEntity() {
-		return userMasterEntity;
+	public Integer getZoneId() {
+		return zoneId;
 	}
 
-	public void setUserMasterEntity(UserMasterEntity userMasterEntity) {
-		this.userMasterEntity = userMasterEntity;
+	public void setZoneId(Integer zoneId) {
+		this.zoneId = zoneId;
 	}
 
-	public Transaction getTransaction() {
-		return transaction;
+	public Integer getHierarchyId() {
+		return hierarchyId;
 	}
 
-	public void setTransaction(Transaction transaction) {
-		this.transaction = transaction;
+	public void setHierarchyId(Integer hierarchyId) {
+		this.hierarchyId = hierarchyId;
 	}
 
-    // ... other getters and setters
+	public Double getRewardAmount() {
+		return rewardAmount;
+	}
+
+	public void setRewardAmount(Double rewardAmount) {
+		this.rewardAmount = rewardAmount;
+	}
+
+    // Getters and Setters (omitted for brevity)
 	
     
 }
