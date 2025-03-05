@@ -59,11 +59,9 @@ public class PerTransactionRewardService {
         this.transactionRepo = transactionRepo;
     }
 
-    // Existing method - unchanged
-    //private Double tranAmount;
     public RewardResponse calculateReward(Long userid, Integer zoneId, Integer hierarchyLevel,
             Long productId, Double tranAmount) {
-    	UserMasterEntity userMasterEntity = userRepo.findById(userid)
+        UserMasterEntity userMasterEntity = userRepo.findById(userid)
                 .orElseThrow(() -> new RewardException("User not found: " + userid));
         if (!userMasterEntity.getZoneId().equals(zoneId)) {
             throw new RewardException("User zone mismatch. User belongs to zone: " + userMasterEntity.getZoneId());
@@ -97,30 +95,25 @@ public class PerTransactionRewardService {
         return response;
     }
 
-    // New transactional method for updates
     public TxnRangeResponse updateTxnRangeAndZoneReward(Long id, TxnRangeRequest request) {
         TxnRange existingTxnRange = txnRangeRepo.findById(id)
                 .orElseThrow(() -> new RewardException("TxnRange not found"));
 
-        // Update TxnRange
         existingTxnRange.setMinAmt(request.getMinAmt());
         existingTxnRange.setMaxAmt(request.getMaxAmt());
         existingTxnRange.setRewardAmt(request.getRewardAmt());
         TxnRange updatedTxnRange = txnRangeRepo.save(existingTxnRange);
 
-        // Handle ZoneReward update
         updateZoneReward(id, request, updatedTxnRange);
 
         return buildResponse(updatedTxnRange, request);
     }
 
     private void updateZoneReward(Long id, TxnRangeRequest request, TxnRange txnRange) {
-        // Delete existing
         zoneRewardRepo.deleteByTxnRangeId(id);
         
-        // Create new
         Product product = productRepo.findById(request.getProductId())
-                .orElseThrow(() -> new RewardException("Product not found"));
+                .orElseThrow(() -> new RewardException("Product not found: " + request.getProductId()));
         
         ZoneReward newZoneReward = new ZoneReward();
         newZoneReward.setZoneId(request.getZoneId());
@@ -144,7 +137,6 @@ public class PerTransactionRewardService {
         return response;
     }
 
-    // Existing methods below - all unchanged
     private void validateInput(Integer zoneId, Integer hierarchyLevel,
                               Long productId, Double tranAmount) {
         if (zoneId == null || zoneId < 1) throw new RewardException("Invalid zone ID: " + zoneId);
@@ -252,7 +244,8 @@ public class PerTransactionRewardService {
             .sum();
         RewardTransaction rewardTransaction = new RewardTransaction();
         rewardTransaction.setUserMasterEntity(userMasterEntity);
-        rewardTransaction.setProduct(productRepo.findById(transaction.getProductId()).orElseThrow());
+        rewardTransaction.setProduct(productRepo.findById(transaction.getProductId())
+                .orElseThrow(() -> new RewardException("Product not found for ID: " + transaction.getProductId())));
         rewardTransaction.setTransaction(transaction);
         rewardTransaction.setTranAmount(transaction.getTranAmount());
         rewardTransaction.setTotalReward(totalReward);
