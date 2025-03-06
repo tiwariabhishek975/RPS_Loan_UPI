@@ -42,81 +42,64 @@ public class Transaction {
 
     @Column(name = "bc_agent_id")
     private Long bcAgentId;
-    
-    // Added new entities
-    
-    @Column(name = "zone_id")
-    private Integer zoneId;
 
-    @Column(name = "hierarchy_id")
-    private Integer hierarchyId;
-
-    @Column(name = "product_id")
-    private Long productId;
-    
-    @Column(name = "reward_amount")
-    private Double rewardAmount;
-    
-    // new entities
-
-    public Long getTransactionId() {
-        return transactionId;
-    }
-
-    public UserMasterEntity getUserMasterEntity() {
-        return userMasterEntity;
-    }
-
-    public Double getTranAmount() {
-        return tranAmount;
-    }
-
-    public String getTranStatus() {
-        return tranStatus;
-    }
-
-    public String getTranType() {
-        return tranType;
-    }
-
-    public Date getTransactionOn() {
-        return transactionOn;
-    }
-
-    public Long getBcAgentId() {
-        return bcAgentId;
-    }
-
-	public Integer getZoneId() {
-		return zoneId;
+	public Long getTransactionId() {
+		return transactionId;
 	}
 
-	public void setZoneId(Integer zoneId) {
-		this.zoneId = zoneId;
+	public void setTransactionId(Long transactionId) {
+		this.transactionId = transactionId;
 	}
 
-	public Integer getHierarchyId() {
-		return hierarchyId;
+	public UserMasterEntity getUserMasterEntity() {
+		return userMasterEntity;
 	}
 
-	public void setHierarchyId(Integer hierarchyId) {
-		this.hierarchyId = hierarchyId;
+	public void setUserMasterEntity(UserMasterEntity userMasterEntity) {
+		this.userMasterEntity = userMasterEntity;
 	}
 
-	public Long getProductId() {
-		return productId;
+	public Double getTranAmount() {
+		return tranAmount;
 	}
 
-	public void setProductId(Long productId) {
-		this.productId = productId;
+	public void setTranAmount(Double tranAmount) {
+		this.tranAmount = tranAmount;
 	}
 
-	public Double getRewardAmount() {
-		return rewardAmount;
+	public String getTranStatus() {
+		return tranStatus;
 	}
 
-	public void setRewardAmount(Double rewardAmount) {
-		this.rewardAmount = rewardAmount;
-	}   
+	public void setTranStatus(String tranStatus) {
+		this.tranStatus = tranStatus;
+	}
+
+	public String getTranType() {
+		return tranType;
+	}
+
+	public void setTranType(String tranType) {
+		this.tranType = tranType;
+	}
+
+	public Date getTransactionOn() {
+		return transactionOn;
+	}
+
+	public void setTransactionOn(Date transactionOn) {
+		this.transactionOn = transactionOn;
+	}
+
+	public Long getBcAgentId() {
+		return bcAgentId;
+	}
+
+	public void setBcAgentId(Long bcAgentId) {
+		this.bcAgentId = bcAgentId;
+	}
+
+    // Getters and Setters (No changes to existing fields)
+ 
     
 }
