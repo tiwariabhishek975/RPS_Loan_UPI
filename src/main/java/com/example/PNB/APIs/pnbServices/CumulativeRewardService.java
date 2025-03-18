@@ -34,7 +34,7 @@ public class CumulativeRewardService {
         // 1. Validate user
     	UserMasterEntity user = userRepo.findById(userId)
             .orElseThrow(() -> new RewardException("User not found"));
-        if(!user.getZoneId().equals(zoneId)) 
+        if(!user.getZoneCode().equals(zoneId)) 
             throw new RewardException("Zone mismatch");
 
         // 2. Find transaction range

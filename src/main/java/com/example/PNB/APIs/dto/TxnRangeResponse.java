@@ -1,7 +1,8 @@
 package com.example.PNB.APIs.dto;
 
 public class TxnRangeResponse {
-    private Long txnRangeId;
+    private Integer id;  // New primary key
+    //private Integer txnRangeId;  // Non-unique field
     private Double minAmt;
     private Double maxAmt;
     private Double rewardAmt;
@@ -10,9 +11,11 @@ public class TxnRangeResponse {
     private Integer zoneId;
     private Integer hierarchyId;
 
-    // Getters and Setters
-    public Long getTxnRangeId() { return txnRangeId; }
-    public void setTxnRangeId(Long txnRangeId) { this.txnRangeId = txnRangeId; }
+    // Getters/Setters
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+    //public Integer getTxnRangeId() { return txnRangeId; }
+    //public void setTxnRangeId(Integer txnRangeId) { this.txnRangeId = txnRangeId; }
     public Double getMinAmt() { return minAmt; }
     public void setMinAmt(Double minAmt) { this.minAmt = minAmt; }
     public Double getMaxAmt() { return maxAmt; }

@@ -56,9 +56,10 @@ public class UserMasterEntity {
     @Column(name = "created_at")  // Added column mapping
     private LocalDateTime createdAt;
     
-    @Column(name = "zone_id", nullable = false)  // Correct column name
-    private Integer zoneId;
-
+    //@Column(name = "zone_id", nullable = false)  // Correct column name
+    //private Integer zoneId;
+    @Column(name = "zone_id", nullable = false)
+    private Integer zoneCode;  // Changed field name to reflect zone_code reference
      //new entities end
 
     // Getters and setters
@@ -150,13 +151,22 @@ public class UserMasterEntity {
 		this.createdAt = createdAt;
 	}
 
-	public Integer getZoneId() {
-		return zoneId;
+	public Integer getZoneCode() {
+		return zoneCode;
 	}
 
-	public void setZoneId(Integer zoneId) {
-		this.zoneId = zoneId;
+	public void setZoneCode(Integer zoneCode) {
+		this.zoneCode = zoneCode;
 	}
+	
+
+	//public Integer getZoneId() {
+		//return zoneId;
+	//}
+
+	//public void setZoneId(Integer zoneId) {
+		//this.zoneId = zoneId;
+	//}
     
     
 }
