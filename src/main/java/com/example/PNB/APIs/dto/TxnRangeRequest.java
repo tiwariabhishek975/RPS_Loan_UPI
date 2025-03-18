@@ -1,6 +1,7 @@
 package com.example.PNB.APIs.dto;
 
 public class TxnRangeRequest {
+    //private Integer txnRangeId;  // Non-unique identifier
     private Double minAmt;
     private Double maxAmt;
     private Double rewardAmt;
@@ -8,8 +9,11 @@ public class TxnRangeRequest {
     private Long productId;
     private Integer zoneId;
     private Integer hierarchyId;
+    private Integer txnType;
 
-    // Getters and Setters
+    // Getters/Setters
+    //public Integer getTxnRangeId() { return txnRangeId; }
+    //public void setTxnRangeId(Integer txnRangeId) { this.txnRangeId = txnRangeId; }
     public Double getMinAmt() { return minAmt; }
     public void setMinAmt(Double minAmt) { this.minAmt = minAmt; }
     public Double getMaxAmt() { return maxAmt; }
@@ -24,4 +28,6 @@ public class TxnRangeRequest {
     public void setZoneId(Integer zoneId) { this.zoneId = zoneId; }
     public Integer getHierarchyId() { return hierarchyId; }
     public void setHierarchyId(Integer hierarchyId) { this.hierarchyId = hierarchyId; }
+    public Integer getTxnType() { return txnType; }
+    public void setTxnType(Integer txnType) { this.txnType = txnType; }
 }
