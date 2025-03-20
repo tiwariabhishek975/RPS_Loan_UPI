@@ -53,7 +53,7 @@ public class UserMasterEntity {
     @JoinColumn(name = "role_id")  // Correct foreign key mapping
     private Role role;
     
-    @Column(name = "created_at")  // Added column mapping
+    @Column(name = "created_on") // Added column mapping
     private LocalDateTime createdAt;
     
     //@Column(name = "zone_id", nullable = false)  // Correct column name
