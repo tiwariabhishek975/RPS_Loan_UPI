@@ -1,7 +1,12 @@
 package com.example.PNB.APIs.pnbServices;
 
+import com.example.PNB.APIs.dto.ConfigZoneRewardRequest;
 import com.example.PNB.APIs.dto.RewardResponse;
+import com.example.PNB.APIs.dto.TxnRangeRequest;
+import com.example.PNB.APIs.dto.TxnRangeResponse;
 import com.example.PNB.APIs.dto.ZoneRewardRequest;
+import com.example.PNB.APIs.dto.ConfigZoneRewardRequest.TxnRangeEntry;
+import com.example.PNB.APIs.pnbServices.PerTransactionRewardService.RewardException;
 import com.example.PNB.APIs.PNBEntity.*;
 import com.example.PNB.APIs.PNBRepository.*;
 import org.springframework.stereotype.Service;
@@ -28,6 +33,125 @@ public class CumulativeRewardService {
         this.productRepo = productRepo;
         this.userRepo = userRepo;
     }
+    
+    //configuration
+    
+    public void updateConfigZoneReward(ConfigZoneRewardRequest request) {
+        Product product = productRepo.findById(request.getProductId())
+            .orElseThrow(() -> new RewardException("Product not found: " + request.getProductId()));
+
+        ZoneReward zoneReward = zoneRewardRepo.findByZoneIdAndHierarchyIdAndTxnTypeAndProduct_ProductId(
+                request.getZoneId(),
+                request.getHierarchyId(),
+                0, // txn_type=0
+                request.getProductId())
+            .orElseThrow(() -> new RewardException("Zone reward configuration not found"));
+
+        Integer txnRangeId = zoneReward.getTxnRangeId();
+
+        txnRangeRepo.deleteByTxnRangeId(txnRangeId);
+
+        validateRanges(request.getTxnRanges());
+        for (ConfigZoneRewardRequest.TxnRangeEntry entry : request.getTxnRanges()) {
+            TxnRange range = new TxnRange();
+            range.setMinAmt(entry.getMinAmt());
+            range.setMaxAmt(entry.getMaxAmt());
+            range.setRewardAmt(entry.getRewardAmt());
+            range.setTxnRangeId(txnRangeId);
+            txnRangeRepo.save(range);
+        }
+    }
+    
+    private void validateRanges(List<TxnRangeEntry> list) {
+        for (TxnRangeEntry entry : list) {
+            if (entry.getMinAmt() >= entry.getMaxAmt()) {
+                throw new RewardException("Invalid range: minAmt must be less than maxAmt");
+            }
+        }
+        
+        for (int i = 0; i < list.size(); i++) {
+            for (int j = i + 1; j < list.size(); j++) {
+                TxnRangeEntry a = list.get(i);
+                TxnRangeEntry b = list.get(j);
+                if (rangesOverlap(a, b)) {
+                    throw new RewardException("Overlapping ranges detected: [" + 
+                        a.getMinAmt() + "-" + a.getMaxAmt() + "] and [" + 
+                        b.getMinAmt() + "-" + b.getMaxAmt() + "]");
+                }
+            }
+        }
+    }
+
+    private boolean rangesOverlap(TxnRangeEntry a, TxnRangeEntry b) {
+        return a.getMinAmt() < b.getMaxAmt() && a.getMaxAmt() > b.getMinAmt();
+    }
+
+    public TxnRange createTxnRange(TxnRangeRequest request) {
+        validateRangeOverlap(request.getMinAmt(), request.getMaxAmt());
+        TxnRange range = new TxnRange();
+        range.setMinAmt(request.getMinAmt());
+        range.setMaxAmt(request.getMaxAmt());
+        range.setRewardAmt(request.getRewardAmt());
+        return txnRangeRepo.save(range);
+    }
+
+    private void validateRangeOverlap(Double newMin, Double newMax) {
+        List<TxnRange> existingRanges = txnRangeRepo.findAll();
+        for (TxnRange existing : existingRanges) {
+            if (newMin <= existing.getMaxAmt() && newMax >= existing.getMinAmt()) {
+                throw new RewardException("New range overlaps with existing range: " 
+                                        + existing.getMinAmt() + "-" + existing.getMaxAmt());
+            }
+        }
+    }
+    
+    public TxnRangeResponse updateTxnRangeAndZoneReward(Long id, TxnRangeRequest request) {
+        TxnRange existingTxnRange = txnRangeRepo.findById(id)
+            .orElseThrow(() -> new RewardException("TxnRange not found"));
+
+        existingTxnRange.setMinAmt(request.getMinAmt());
+        existingTxnRange.setMaxAmt(request.getMaxAmt());
+        existingTxnRange.setRewardAmt(request.getRewardAmt());
+        TxnRange updatedTxnRange = txnRangeRepo.save(existingTxnRange);
+
+        updateZoneReward(id, request, updatedTxnRange);
+        return buildResponse(updatedTxnRange, request);
+    }
+
+    private void updateZoneReward(Long id, TxnRangeRequest request, TxnRange txnRange) {
+        zoneRewardRepo.deleteByTxnRangeId(txnRange.getTxnRangeId());
+        
+        Product product = productRepo.findById(request.getProductId())
+            .orElseThrow(() -> new RewardException("Product not found"));
+        
+        ZoneReward newZoneReward = new ZoneReward();
+        newZoneReward.setZoneId(request.getZoneId());
+        newZoneReward.setHierarchyId(request.getHierarchyId());
+        newZoneReward.setTxnType(0); // txn_type=0
+        newZoneReward.setProduct(product);
+        newZoneReward.setProductId(product.getProductId());
+        newZoneReward.setTxnRangeId(txnRange.getTxnRangeId());
+        zoneRewardRepo.save(newZoneReward);
+    }
+
+    private TxnRangeResponse buildResponse(TxnRange txnRange, TxnRangeRequest request) {
+        TxnRangeResponse response = new TxnRangeResponse();
+        response.setId(txnRange.getId());
+        response.setMinAmt(txnRange.getMinAmt());
+        response.setMaxAmt(txnRange.getMaxAmt());
+        response.setRewardAmt(txnRange.getRewardAmt());
+        response.setProductId(request.getProductId());
+        response.setZoneId(request.getZoneId());
+        response.setHierarchyId(request.getHierarchyId());
+        return response;
+    }
+
+    
+    
+
+    
+    //configuration
+    
 
     public RewardResponse calculateReward(Long userId, Integer zoneId, Integer hierarchyLevel,
                                         Long productId, Integer txnCount) {
