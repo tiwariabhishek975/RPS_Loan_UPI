@@ -1,5 +1,7 @@
 package com.example.PNB.APIs.pnbController;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -8,6 +10,15 @@ import com.example.PNB.APIs.dto.*;
 import com.example.PNB.APIs.PNBEntity.*;
 import com.example.PNB.APIs.PNBRepository.*;
 import com.example.PNB.APIs.pnbServices.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+//import net.bytebuddy.asm.Advice.OffsetMapping.Sort;
+
 import java.util.List;
 import javax.validation.Valid;
 
@@ -20,20 +31,41 @@ public class RewardController {
     private final TxnRangeRepository txnRangeRepo;
     private final ZoneRewardRepository zoneRewardRepo;
     private final ProductRepository productRepo;
+    private final RewardTransactionRepository rewardTransactionRepo;
 
     public RewardController(
         PerTransactionRewardService perTransactionService,
         CumulativeRewardService cumulativeService,
         TxnRangeRepository txnRangeRepo,
         ZoneRewardRepository zoneRewardRepo,
-        ProductRepository productRepo) {
+        ProductRepository productRepo,
+        RewardTransactionRepository rewardTransactionRepo) {
 
         this.perTransactionService = perTransactionService;
         this.cumulativeService = cumulativeService;
         this.txnRangeRepo = txnRangeRepo;
         this.zoneRewardRepo = zoneRewardRepo;
         this.productRepo = productRepo;
+        this.rewardTransactionRepo = rewardTransactionRepo;
     }
+    
+    
+    // ==================== PAGINATED TRANSACTIONS API ====================
+ // Fixed API method
+    @GetMapping("/reward-transactions/list")
+    public ResponseEntity<Page<RewardTransaction>> getRewardTransactions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "rewardTranId,desc") String sort) {
+
+        Sort.Direction direction = sort.endsWith(",desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        String sortBy = sort.split(",")[0];
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        
+        // Use pageable in findAll()
+        return ResponseEntity.ok(rewardTransactionRepo.findAll(pageable)); 
+    }
+    
     
     @GetMapping("/zone-configurations")
     public ResponseEntity<List<ZoneReward>> getAllZoneConfigurations() {
