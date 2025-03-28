@@ -7,7 +7,8 @@ public class RewardTransactionRequest {
     private Long userid;
     //private Long userid;
     @NotNull(message = "Transaction ID is required")
-    private Long transactionId;
+    private String transactionId;
+    //private Long transactionId;
     //private Long transactionId;
     @NotNull(message = "Transaction amount is required")
     private Double tranAmount;
@@ -20,10 +21,11 @@ public class RewardTransactionRequest {
 	public void setUserid(Long userid) {
 		this.userid = userid;
 	}
-	public Long getTransactionId() {
+	
+	public String getTransactionId() {
 		return transactionId;
 	}
-	public void setTransactionId(Long transactionId) {
+	public void setTransactionId(String transactionId) {
 		this.transactionId = transactionId;
 	}
 	public Double getTranAmount() { return tranAmount; }

@@ -118,21 +118,26 @@ public class RewardController {
 
     // Reward Transactions
     @PostMapping("/reward-transactions")
-    public ResponseEntity<?> createRewardTransaction(
-            @RequestParam Integer txnType,
-            @Valid @RequestBody RewardTransactionRequest request) {
+public ResponseEntity<?> createRewardTransaction(
+        @RequestParam Integer txnType,
+        @Valid @RequestBody RewardTransactionRequest request) {
 
-        try {
-            if (txnType == 1) {
-                RewardTransactionResponse response = perTransactionService.createRewardTransaction(request);
-                return ResponseEntity.ok(response);
-            } else {
-                throw new UnsupportedOperationException("Cumulative reward transactions not supported");
-            }
-        } catch (PerTransactionRewardService.RewardException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    // Validate transactionId format
+    if (!request.getTransactionId().matches("\\d+")) {
+        return ResponseEntity.badRequest().body("Invalid transactionId: Must be numeric");
     }
+
+    try {
+        if (txnType == 1) {
+            RewardTransactionResponse response = perTransactionService.createRewardTransaction(request);
+            return ResponseEntity.ok(response);
+        } else {
+            throw new UnsupportedOperationException("Cumulative reward transactions not supported");
+        }
+    } catch (PerTransactionRewardService.RewardException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
+    }
+}
 
     // Txn Ranges - CRUD
     @GetMapping("/txn-ranges")
