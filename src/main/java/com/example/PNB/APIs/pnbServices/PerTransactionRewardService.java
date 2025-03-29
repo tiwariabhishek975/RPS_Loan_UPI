@@ -101,9 +101,7 @@ public class PerTransactionRewardService {
         return a.getMinAmt() < b.getMaxAmt() && a.getMaxAmt() > b.getMinAmt();
     }
 
-    //reward change
-	
-	public RewardResponse calculateReward(Long userid, Integer zoneId, Integer hierarchyLevel,
+    public RewardResponse calculateReward(Long userid, Integer zoneId, Integer hierarchyLevel,
             Long productId, Double tranAmount) {
         UserMasterEntity userMasterEntity = userRepo.findById(userid)
                 .orElseThrow(() -> new RewardException("User not found: " + userid));
@@ -144,9 +142,6 @@ public class PerTransactionRewardService {
         response.setProductId(productId);
         return response;
     }
-
-	
-	//reward change
 
     public TxnRangeResponse updateTxnRangeAndZoneReward(Long id, TxnRangeRequest request) {
         TxnRange existingTxnRange = txnRangeRepo.findById(id)
@@ -274,13 +269,20 @@ public class PerTransactionRewardService {
         zr.setTxnRangeId(request.getTxnRangeId());
         return zoneRewardRepo.save(zr);
     }
-    
-   //reward change2
    
-   public RewardTransactionResponse createRewardTransaction(RewardTransactionRequest request) {
-        if (request.getTransactionId() == null) throw new RewardException("Transaction ID is required");
-        if (rewardTransactionRepo.existsByTransactionId(request.getTransactionId())) {
-            return new RewardTransactionResponse(false, "Transaction Already Exist");
+    public RewardTransactionResponse createRewardTransaction(RewardTransactionRequest request) {
+        if (request.getTransactionId() == null || request.getTransactionId().isEmpty()) {
+            throw new RewardException("Transaction ID is required");
+        }
+        
+        // Validate transactionId is numeric
+        if (!request.getTransactionId().matches("\\d+")) {
+            throw new RewardException("Invalid transactionId: Must be numeric");
+        }
+        Long transactionIdLong = Long.parseLong(request.getTransactionId());
+
+        if (rewardTransactionRepo.existsByTransactionId(transactionIdLong)) {
+            return new RewardTransactionResponse(false, "Transaction Already Exists");
         }
 
         UserMasterEntity userMasterEntity = userRepo.findById(request.getUserid())
@@ -309,7 +311,7 @@ public class PerTransactionRewardService {
         rewardTransaction.setUserMasterEntity(userMasterEntity);
         rewardTransaction.setProduct(productRepo.findById(request.getProductId())
                 .orElseThrow(() -> new RewardException("Product not found")));
-        rewardTransaction.setTransactionId(request.getTransactionId());
+        rewardTransaction.setTransactionId(transactionIdLong); // Use Long in DB
         rewardTransaction.setTranAmount(request.getTranAmount());
         rewardTransaction.setTotalReward(totalReward);
         rewardTransaction.setDistributionJson(convertToJson(rewardResponse.getDistribution()));
@@ -323,11 +325,10 @@ public class PerTransactionRewardService {
             totalReward,
             rewardResponse.getDistribution(),
             rewardTransaction.getRewardTranId(),
-            request.getTransactionId()
+            request.getTransactionId() // Return original String ID
         );
     }
-   
-   //reward change 2
+
     private String convertToJson(Map<String, Double> distribution) {
         try {
             return new ObjectMapper().writeValueAsString(distribution);

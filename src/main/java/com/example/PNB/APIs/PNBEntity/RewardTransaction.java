@@ -148,6 +148,7 @@ public class RewardTransaction {
 		this.rewardAmount = rewardAmount;
 	}
 
+	//
     // Getters and Setters (omitted for brevity)
 	
     

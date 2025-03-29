@@ -14,14 +14,15 @@ public class RewardTransactionResponse {
     private Double totalRewardAmount;
     private Map<String, Double> distribution;
     private Long rewardTxnId;
-	private Long transactionId;
+    private String transactionId; // Change from Long to String
+	//private Long transactionId;
 
     public RewardTransactionResponse() {}
 
     // Full constructor for success case
     public RewardTransactionResponse(Boolean rewardStatus, Double totalRewardAmount, 
                                     Map<String, Double> distribution, Long rewardTxnId, 
-                                    Long transactionId) {
+                                    String transactionId) {
         this.rewardStatus = rewardStatus;
         this.totalRewardAmount = totalRewardAmount;
         this.distribution = distribution;
@@ -76,13 +77,15 @@ public class RewardTransactionResponse {
         this.rewardTxnId = rewardTxnId;
     }
 
-	public Long getTransactionId() {
+	public String getTransactionId() {
 		return transactionId;
 	}
 
-	public void setTransactionId(Long transactionId) {
+	public void setTransactionId(String transactionId) {
 		this.transactionId = transactionId;
 	}
+
+	
 
     
 }
