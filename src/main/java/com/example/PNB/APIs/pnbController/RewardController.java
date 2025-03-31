@@ -11,14 +11,8 @@ import com.example.PNB.APIs.PNBEntity.*;
 import com.example.PNB.APIs.PNBRepository.*;
 import com.example.PNB.APIs.pnbServices.*;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-//import net.bytebuddy.asm.Advice.OffsetMapping.Sort;
-
 import java.util.List;
 import javax.validation.Valid;
 
@@ -49,9 +43,7 @@ public class RewardController {
         this.rewardTransactionRepo = rewardTransactionRepo;
     }
     
-    
     // ==================== PAGINATED TRANSACTIONS API ====================
- // Fixed API method
     @GetMapping("/reward-transactions/list")
     public ResponseEntity<Page<RewardTransaction>> getRewardTransactions(
             @RequestParam(defaultValue = "0") int page,
@@ -61,11 +53,8 @@ public class RewardController {
         Sort.Direction direction = sort.endsWith(",desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
         String sortBy = sort.split(",")[0];
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
-        
-        // Use pageable in findAll()
         return ResponseEntity.ok(rewardTransactionRepo.findAll(pageable)); 
     }
-    
     
     @GetMapping("/zone-configurations")
     public ResponseEntity<List<ZoneReward>> getAllZoneConfigurations() {
@@ -74,24 +63,16 @@ public class RewardController {
 
     // Calculate Reward
     @PostMapping("/calculate")
-    public ResponseEntity<?> calculateReward(
-            @RequestParam Integer txnType,
-            @RequestParam Long userid,
-            @RequestParam Integer zoneId,
-            @RequestParam Integer hierarchyLevel,
-            @RequestParam Long productId,
-            @RequestParam(required = false) Double tranAmount,
-            @RequestParam(required = false) Integer txnCount) {
-
+    public ResponseEntity<?> calculateReward(@Valid @RequestBody CalculateRewardRequest request) {
         try {
-            if (txnType == 1) {
-                if (tranAmount == null) throw new IllegalArgumentException("tranAmount required for txn_type=1");
+            if (request.getTxnType() == 1) {
+                if (request.getTranAmount() == null) throw new IllegalArgumentException("tranAmount required for txn_type=1");
                 return ResponseEntity.ok(perTransactionService.calculateReward(
-                    userid, zoneId, hierarchyLevel, productId, tranAmount));
-            } else if (txnType == 0) {
-                if (txnCount == null) throw new IllegalArgumentException("txnCount required for txn_type=0");
+                    request.getUserid(), request.getZoneId(), request.getHierarchyLevel(), request.getProductId(), request.getTranAmount()));
+            } else if (request.getTxnType() == 0) {
+                if (request.getTxnCount() == null) throw new IllegalArgumentException("txnCount required for txn_type=0");
                 return ResponseEntity.ok(cumulativeService.calculateReward(
-                    userid, zoneId, hierarchyLevel, productId, txnCount));
+                    request.getUserid(), request.getZoneId(), request.getHierarchyLevel(), request.getProductId(), request.getTxnCount()));
             } else {
                 throw new IllegalArgumentException("Invalid txn_type");
             }
@@ -103,12 +84,11 @@ public class RewardController {
     // Config Zone Rewards
     @PostMapping("/config-zone-rewards")
     public ResponseEntity<ConfigZoneRewardResponse> updateConfigZoneReward(
-            @RequestParam Integer txnType,
             @RequestBody ConfigZoneRewardRequest request) {
 
-        if (txnType == 1) {
+        if (request.getTxnType() == 1) {
             perTransactionService.updateConfigZoneReward(request);
-        } else if (txnType == 0) {
+        } else if (request.getTxnType() == 0) {
             cumulativeService.updateConfigZoneReward(request);
         } else {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid txn_type");
@@ -118,47 +98,42 @@ public class RewardController {
 
     // Reward Transactions
     @PostMapping("/reward-transactions")
-public ResponseEntity<?> createRewardTransaction(
-        @RequestParam Integer txnType,
-        @Valid @RequestBody RewardTransactionRequest request) {
+    public ResponseEntity<?> createRewardTransaction(
+            @Valid @RequestBody RewardTransactionRequest request) {
 
-    // Validate transactionId format
-    if (!request.getTransactionId().matches("\\d+")) {
-        return ResponseEntity.badRequest().body("Invalid transactionId: Must be numeric");
-    }
-
-    try {
-        if (txnType == 1) {
-            RewardTransactionResponse response = perTransactionService.createRewardTransaction(request);
-            return ResponseEntity.ok(response);
-        } else {
-            throw new UnsupportedOperationException("Cumulative reward transactions not supported");
+        if (!request.getTransactionId().matches("\\d+")) {
+            return ResponseEntity.badRequest().body("Invalid transactionId: Must be numeric");
         }
-    } catch (PerTransactionRewardService.RewardException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
+
+        try {
+            if (request.getTxnType() == 1) {
+                RewardTransactionResponse response = perTransactionService.createRewardTransaction(request);
+                return ResponseEntity.ok(response);
+            } else {
+                throw new UnsupportedOperationException("Cumulative reward transactions not supported");
+            }
+        } catch (PerTransactionRewardService.RewardException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
-}
 
     // Txn Ranges - CRUD
     @GetMapping("/txn-ranges")
-    public ResponseEntity<List<TxnRange>> getAllTxnRanges(@RequestParam Integer txnType) {
+    public ResponseEntity<List<TxnRange>> getAllTxnRanges() {
         return ResponseEntity.ok(txnRangeRepo.findAll());
     }
 
     @GetMapping("/txn-ranges/{id}")
-    public ResponseEntity<TxnRange> getTxnRangeById(@PathVariable Long id, @RequestParam Integer txnType) {
+    public ResponseEntity<TxnRange> getTxnRangeById(@PathVariable Long id) {
         return txnRangeRepo.findById(id)
             .map(ResponseEntity::ok)
             .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/txn-ranges")
-    public ResponseEntity<TxnRange> createTxnRange(
-            @RequestParam Integer txnType,
-            @RequestBody TxnRangeRequest request) {
-
+    public ResponseEntity<TxnRange> createTxnRange(@RequestBody TxnRangeRequest request) {
         try {
-            if (txnType == 1) {
+            if (request.getTxnType() == 1) {
                 return ResponseEntity.status(HttpStatus.CREATED)
                     .body(perTransactionService.createTxnRange(request));
             } else {
@@ -173,11 +148,10 @@ public ResponseEntity<?> createRewardTransaction(
     @PutMapping("/txn-ranges/{id}")
     public ResponseEntity<TxnRangeResponse> updateTxnRange(
             @PathVariable Long id,
-            @RequestParam Integer txnType,
             @RequestBody TxnRangeRequest request) {
 
         try {
-            if (txnType == 1) {
+            if (request.getTxnType() == 1) {
                 return ResponseEntity.ok(perTransactionService.updateTxnRangeAndZoneReward(id, request));
             } else {
                 return ResponseEntity.ok(cumulativeService.updateTxnRangeAndZoneReward(id, request));
@@ -188,10 +162,7 @@ public ResponseEntity<?> createRewardTransaction(
     }
 
     @DeleteMapping("/txn-ranges/{id}")
-    public ResponseEntity<Void> deleteTxnRange(
-            @PathVariable Long id,
-            @RequestParam Integer txnType) {
-
+    public ResponseEntity<Void> deleteTxnRange(@PathVariable Long id) {
         TxnRange range = txnRangeRepo.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         txnRangeRepo.delete(range);
@@ -200,17 +171,14 @@ public ResponseEntity<?> createRewardTransaction(
 
     // Zone Rewards - CRUD
     @GetMapping("/zone-rewards")
-    public ResponseEntity<List<ZoneReward>> getAllZoneRewards(@RequestParam Integer txnType) {
-        return ResponseEntity.ok(zoneRewardRepo.findByTxnType(txnType));
+    public ResponseEntity<List<ZoneReward>> getAllZoneRewards() {
+        return ResponseEntity.ok(zoneRewardRepo.findAll());
     }
 
     @PostMapping("/zone-rewards")
-    public ResponseEntity<ZoneReward> createZoneReward(
-            @RequestParam Integer txnType,
-            @RequestBody ZoneRewardRequest request) {
-
+    public ResponseEntity<ZoneReward> createZoneReward(@RequestBody ZoneRewardRequest request) {
         try {
-            if (txnType == 1) {
+            if (request.getTxnType() == 1) {
                 return ResponseEntity.status(HttpStatus.CREATED)
                     .body(perTransactionService.createZoneReward(request));
             } else {
@@ -247,5 +215,32 @@ public ResponseEntity<?> createRewardTransaction(
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         zoneRewardRepo.delete(zr);
         return ResponseEntity.noContent().build();
+    }
+
+ // Inner DTO for calculateReward
+    public static class CalculateRewardRequest {
+        private Integer txnType;
+        private Long userid;
+        private Integer zoneId;
+        private Integer hierarchyLevel;
+        private Long productId;
+        private Double tranAmount;
+        private Integer txnCount;
+
+        // Getters and Setters
+        public Integer getTxnType() { return txnType; }
+        public void setTxnType(Integer txnType) { this.txnType = txnType; }
+        public Long getUserid() { return userid; }
+        public void setUserid(Long userid) { this.userid = userid; }
+        public Integer getZoneId() { return zoneId; }
+        public void setZoneId(Integer zoneId) { this.zoneId = zoneId; }
+        public Integer getHierarchyLevel() { return hierarchyLevel; }
+        public void setHierarchyLevel(Integer hierarchyLevel) { this.hierarchyLevel = hierarchyLevel; }
+        public Long getProductId() { return productId; }
+        public void setProductId(Long productId) { this.productId = productId; }
+        public Double getTranAmount() { return tranAmount; }
+        public void setTranAmount(Double tranAmount) { this.tranAmount = tranAmount; }
+        public Integer getTxnCount() { return txnCount; }
+        public void setTxnCount(Integer txnCount) { this.txnCount = txnCount; }
     }
 }
