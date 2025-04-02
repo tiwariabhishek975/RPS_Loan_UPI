@@ -6,7 +6,7 @@ import lombok.Data;
 public class ZoneRewardRequest {
     private Integer zoneId;
     private Integer hierarchyId;
-    private Integer txnType;
+    //private Integer txnType;
     private Long productId;
     private Integer txnRangeId;  // Changed to Integer
 	public Integer getZoneId() {
@@ -21,12 +21,12 @@ public class ZoneRewardRequest {
 	public void setHierarchyId(Integer hierarchyId) {
 		this.hierarchyId = hierarchyId;
 	}
-	public Integer getTxnType() {
-		return txnType;
-	}
-	public void setTxnType(Integer txnType) {
-		this.txnType = txnType;
-	}
+	//public Integer getTxnType() {
+		//return txnType;
+	//}
+	//public void setTxnType(Integer txnType) {
+		//this.txnType = txnType;
+	//}
 	public Long getProductId() {
 		return productId;
 	}

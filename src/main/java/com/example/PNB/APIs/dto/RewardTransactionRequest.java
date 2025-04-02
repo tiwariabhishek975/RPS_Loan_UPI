@@ -11,8 +11,8 @@ public class RewardTransactionRequest {
     private Double tranAmount;
     @NotNull(message = "Product ID is required")
     private Long productId;
-    @NotNull(message = "Transaction type is required")
-    private Integer txnType;
+    //@NotNull(message = "Transaction type is required")
+    //private Integer txnType;
 
     // Getters and Setters
     public Long getUserid() { return userid; }
@@ -23,6 +23,6 @@ public class RewardTransactionRequest {
     public void setTranAmount(Double tranAmount) { this.tranAmount = tranAmount; }
     public Long getProductId() { return productId; }
     public void setProductId(Long productId) { this.productId = productId; }
-    public Integer getTxnType() { return txnType; }
-    public void setTxnType(Integer txnType) { this.txnType = txnType; }
+    //public Integer getTxnType() { return txnType; }
+    //public void setTxnType(Integer txnType) { this.txnType = txnType; }
 }
