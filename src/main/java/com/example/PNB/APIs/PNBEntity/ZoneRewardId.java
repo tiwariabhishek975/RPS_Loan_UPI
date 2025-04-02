@@ -10,17 +10,16 @@ public class ZoneRewardId implements Serializable {
 	
     private Integer zoneId;
     private Integer hierarchyId;
-    private Integer txnType;
+    //private Integer txnType;
     private Long productId; // Add productId to the composite key
     // Default constructor (required for JPA)
     public ZoneRewardId() {}
 
     // Parameterized constructor (optional)
     public ZoneRewardId(Integer zoneId, Integer hierarchyId, 
-            Integer txnType, Long productId) {
+             Long productId) {
 this.zoneId = zoneId;
 this.hierarchyId = hierarchyId;
-this.txnType = txnType;
 this.productId = productId;
 }
 
@@ -41,15 +40,6 @@ this.productId = productId;
         this.hierarchyId = hierarchyId;
     }
 
-    public Integer getTxnType() {
-        return txnType;
-    }
-
-    public void setTxnType(Integer txnType) {
-        this.txnType = txnType;
-    }
-    
-
     public Long getProductId() {
 		return productId;
 	}
@@ -67,12 +57,11 @@ this.productId = productId;
 	    ZoneRewardId that = (ZoneRewardId) o;
 	    return Objects.equals(zoneId, that.zoneId) &&
 	           Objects.equals(hierarchyId, that.hierarchyId) &&
-	           Objects.equals(txnType, that.txnType) &&
 	           Objects.equals(productId, that.productId);
 	}
 
 	@Override
 	public int hashCode() {
-	    return Objects.hash(zoneId, hierarchyId, txnType, productId);
+	    return Objects.hash(zoneId, hierarchyId, productId);
 	}
 }

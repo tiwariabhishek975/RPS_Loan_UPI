@@ -1,4 +1,4 @@
-package com.example.PNB.APIs.pnbServices;
+ package com.example.PNB.APIs.pnbServices;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,35 +46,35 @@ public class PerTransactionRewardService {
         this.transactionRepo = transactionRepo;
     }
 
-    public void updateConfigZoneReward(ConfigZoneRewardRequest request) {
-        Product product = productRepo.findById(request.getProductId())
-            .orElseThrow(() -> new RewardException("Product not found: " + request.getProductId()));
+   public void updateConfigZoneReward(ConfigZoneRewardRequest request) {
+    Product product = productRepo.findById(request.getProductId())
+        .orElseThrow(() -> new RewardException("Product not found: " + request.getProductId()));
 
-        ZoneReward zoneReward = zoneRewardRepo.findByZoneIdAndHierarchyIdAndTxnTypeAndProduct_ProductId(
-                request.getZoneId(),
-                request.getHierarchyId(),
-                request.getTxnType(),
-                request.getProductId())
-            .orElseThrow(() -> new RewardException("Zone reward configuration not found for the given parameters"));
+    // Hardcode txnType=1 for per-transaction configurations
+    ZoneReward zoneReward = zoneRewardRepo.findByZoneIdAndHierarchyIdAndTxnTypeAndProduct_ProductId(
+            request.getZoneId(),
+            request.getHierarchyId(),
+            1, // Hardcoded txnType
+            request.getProductId())
+        .orElseThrow(() -> new RewardException("Zone reward configuration not found for the given parameters"));
 
-        Integer txnRangeId = zoneReward.getTxnRangeId();
+    Integer txnRangeId = zoneReward.getTxnRangeId();
 
-        txnRangeRepo.deleteByTxnRangeId(txnRangeId);
+    txnRangeRepo.deleteByTxnRangeId(txnRangeId);
 
-        validateRanges(request.getTxnRanges());
-        for (TxnRangeEntry entry : request.getTxnRanges()) {
-            TxnRange range = new TxnRange();
-            range.setMinAmt(entry.getMinAmt());
-            range.setMaxAmt(entry.getMaxAmt());
-            range.setRewardAmt(entry.getRewardAmt());
-            range.setTxnRangeId(txnRangeId);
-            txnRangeRepo.save(range);
-        }
+    validateRanges(request.getTxnRanges());
+    for (TxnRangeEntry entry : request.getTxnRanges()) {
+        TxnRange range = new TxnRange();
+        range.setMinAmt(entry.getMinAmt());
+        range.setMaxAmt(entry.getMaxAmt());
+        range.setRewardAmt(entry.getRewardAmt());
+        range.setTxnRangeId(txnRangeId);
+        txnRangeRepo.save(range);
     }
-
+}
     private Integer generateFixedTxnRangeId(Integer zoneId, Integer hierarchyId, 
-                                          Integer txnType, Long productId) {
-        return Math.abs(Objects.hash(zoneId, hierarchyId, txnType, productId));
+                                           Long productId) {
+        return Math.abs(Objects.hash(zoneId, hierarchyId, productId));
     }
 
     private void validateRanges(List<TxnRangeEntry> list) {
@@ -252,7 +252,6 @@ public class PerTransactionRewardService {
         ZoneRewardId compositeKey = new ZoneRewardId(
             request.getZoneId(), 
             request.getHierarchyId(), 
-            request.getTxnType(),
             request.getProductId()
         );
         
@@ -263,7 +262,6 @@ public class PerTransactionRewardService {
         ZoneReward zr = new ZoneReward();
         zr.setZoneId(request.getZoneId());
         zr.setHierarchyId(request.getHierarchyId());
-        zr.setTxnType(request.getTxnType());
         zr.setProduct(product);
         zr.setProductId(product.getProductId());
         zr.setTxnRangeId(request.getTxnRangeId());

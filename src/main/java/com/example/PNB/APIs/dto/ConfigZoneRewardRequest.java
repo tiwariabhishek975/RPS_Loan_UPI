@@ -1,4 +1,4 @@
-package com.example.PNB.APIs.dto;
+ package com.example.PNB.APIs.dto;
 
 import java.util.List;
 import lombok.Data;
@@ -7,7 +7,7 @@ import lombok.Data;
 public class ConfigZoneRewardRequest {
     private Integer zoneId;
     private Integer hierarchyId;
-    private Integer txnType;
+    //private Integer txnType;
     private Long productId;
     private List<TxnRangeEntry> txnRanges;
 
@@ -53,13 +53,13 @@ public class ConfigZoneRewardRequest {
 		this.hierarchyId = hierarchyId;
 	}
 
-	public Integer getTxnType() {
-		return txnType;
-	}
+	//public Integer getTxnType() {
+		//return txnType;
+	//}
 
-	public void setTxnType(Integer txnType) {
-		this.txnType = txnType;
-	}
+	//public void setTxnType(Integer txnType) {
+		//this.txnType = txnType;
+	//}
 
 	public Long getProductId() {
 		return productId;

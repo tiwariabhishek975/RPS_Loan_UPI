@@ -1,4 +1,4 @@
-package com.example.PNB.APIs.pnbController;
+ package com.example.PNB.APIs.pnbController;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -82,41 +82,29 @@ public class RewardController {
     }
 
     // Config Zone Rewards
+ // Config Zone Rewards - Per Transaction
     @PostMapping("/config-zone-rewards")
-    public ResponseEntity<ConfigZoneRewardResponse> updateConfigZoneReward(
+    public ResponseEntity<ConfigZoneRewardResponse> updatePerTransactionConfigZoneReward(
             @RequestBody ConfigZoneRewardRequest request) {
 
-        if (request.getTxnType() == 1) {
-            perTransactionService.updateConfigZoneReward(request);
-        } else if (request.getTxnType() == 0) {
-            cumulativeService.updateConfigZoneReward(request);
-        } else {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid txn_type");
-        }
+        perTransactionService.updateConfigZoneReward(request);
         return ResponseEntity.ok(new ConfigZoneRewardResponse("Configuration updated", 200, request));
     }
 
     // Reward Transactions
     @PostMapping("/reward-transactions")
-    public ResponseEntity<?> createRewardTransaction(
-            @Valid @RequestBody RewardTransactionRequest request) {
-
+    public ResponseEntity<?> createRewardTransaction(@Valid @RequestBody RewardTransactionRequest request) {
         if (!request.getTransactionId().matches("\\d+")) {
             return ResponseEntity.badRequest().body("Invalid transactionId: Must be numeric");
         }
 
         try {
-            if (request.getTxnType() == 1) {
-                RewardTransactionResponse response = perTransactionService.createRewardTransaction(request);
-                return ResponseEntity.ok(response);
-            } else {
-                throw new UnsupportedOperationException("Cumulative reward transactions not supported");
-            }
+            RewardTransactionResponse response = perTransactionService.createRewardTransaction(request);
+            return ResponseEntity.ok(response);
         } catch (PerTransactionRewardService.RewardException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-
     // Txn Ranges - CRUD
     @GetMapping("/txn-ranges")
     public ResponseEntity<List<TxnRange>> getAllTxnRanges() {
@@ -177,19 +165,17 @@ public class RewardController {
 
     @PostMapping("/zone-rewards")
     public ResponseEntity<ZoneReward> createZoneReward(@RequestBody ZoneRewardRequest request) {
-        try {
-            if (request.getTxnType() == 1) {
-                return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(perTransactionService.createZoneReward(request));
-            } else {
-                return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(cumulativeService.createZoneReward(request));
-            }
-        } catch (PerTransactionRewardService.RewardException | CumulativeRewardService.RewardException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        }
+    	try {
+    	    ZoneReward response = perTransactionService.createZoneReward(request);
+    	    return ResponseEntity.ok(response);
+    	} catch (PerTransactionRewardService.RewardException e) {
+    		throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+    	}
     }
 
+
+    
+  
     @GetMapping("/zone-rewards/{zoneId}/{hierarchyId}")
     public ResponseEntity<ZoneReward> getZoneReward(
             @PathVariable Integer zoneId,
