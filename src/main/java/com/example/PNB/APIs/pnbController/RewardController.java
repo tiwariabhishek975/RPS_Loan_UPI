@@ -14,6 +14,8 @@ import com.example.PNB.APIs.pnbServices.*;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import javax.validation.Valid;
 
 @RestController
@@ -26,6 +28,7 @@ public class RewardController {
     private final ZoneRewardRepository zoneRewardRepo;
     private final ProductRepository productRepo;
     private final RewardTransactionRepository rewardTransactionRepo;
+    private final HierarchyRewardRepository hierarchyRewardRepo;
 
     public RewardController(
         PerTransactionRewardService perTransactionService,
@@ -33,7 +36,8 @@ public class RewardController {
         TxnRangeRepository txnRangeRepo,
         ZoneRewardRepository zoneRewardRepo,
         ProductRepository productRepo,
-        RewardTransactionRepository rewardTransactionRepo) {
+        RewardTransactionRepository rewardTransactionRepo,
+        HierarchyRewardRepository hierarchyRewardRepo) {
 
         this.perTransactionService = perTransactionService;
         this.cumulativeService = cumulativeService;
@@ -41,6 +45,27 @@ public class RewardController {
         this.zoneRewardRepo = zoneRewardRepo;
         this.productRepo = productRepo;
         this.rewardTransactionRepo = rewardTransactionRepo;
+        this.hierarchyRewardRepo = hierarchyRewardRepo;
+    }
+    
+    @GetMapping("/hierarchy-rewards")
+    public ResponseEntity<List<HierarchyRewardDTO>> getAllHierarchyRewards() {
+        List<HierarchyReward> hierarchies = hierarchyRewardRepo.findAll();
+        List<HierarchyRewardDTO> response = hierarchies.stream()
+            .map(this::convertToDTO)
+            .collect(Collectors.toList());
+        return ResponseEntity.ok(response);
+    }
+    
+    @GetMapping("/Get-Product-list")
+    public ResponseEntity<List<ProductResponse>> getAllProducts() {
+        return ResponseEntity.ok(perTransactionService.getAllProducts());
+    }
+
+    private HierarchyRewardDTO convertToDTO(HierarchyReward entity) {
+        HierarchyRewardDTO dto = new HierarchyRewardDTO();
+        dto.setHierarchyId(entity.gethId());        // Set PK as hierarchyId
+        return dto;
     }
     
     // ==================== PAGINATED TRANSACTIONS API ====================
@@ -55,11 +80,38 @@ public class RewardController {
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
         return ResponseEntity.ok(rewardTransactionRepo.findAll(pageable)); 
     }
-    
+    //zone-configurations Modifications
     @GetMapping("/zone-configurations")
-    public ResponseEntity<List<ZoneReward>> getAllZoneConfigurations() {
-        return ResponseEntity.ok(zoneRewardRepo.findAll());
-    }
+public ResponseEntity<List<ZoneRewardDTO>> getAllZoneConfigurations() {
+    List<ZoneReward> zoneRewards = zoneRewardRepo.findAll();
+    List<ZoneRewardDTO> dtos = zoneRewards.stream()
+        .map(zoneReward -> {
+            ZoneRewardDTO dto = new ZoneRewardDTO();
+            dto.setZoneId(zoneReward.getZoneId());
+            dto.setHierarchyId(zoneReward.getHierarchyId());
+            dto.setTxnType(zoneReward.getTxnType());
+            dto.setProductId(zoneReward.getProductId());
+            dto.setTxnRangeId(zoneReward.getTxnRangeId());
+            dto.setZoneCode(zoneReward.getZoneCode());
+            
+            // Fetch related HierarchyReward entries for this hierarchy level
+            List<HierarchyReward> hierarchyRewards = hierarchyRewardRepo.findByHierarchyLevel(zoneReward.getHierarchyId());
+            
+            // Map to RoleReward DTOs
+            List<RoleReward> roleRewards = hierarchyRewards.stream()
+                .map(hr -> {
+                    RoleReward rr = new RoleReward();
+                    rr.setRoleName(hr.getRole().getRoleName());
+                    rr.setRewardPercentage(hr.getRewardPercentage());
+                    return rr;
+                })
+                .collect(Collectors.toList());
+            dto.setRoleRewards(roleRewards);
+            return dto;
+        })
+        .collect(Collectors.toList());
+    return ResponseEntity.ok(dtos);
+}
 
     // Calculate Reward
     @PostMapping("/calculate")
