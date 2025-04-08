@@ -334,6 +334,13 @@ public class PerTransactionRewardService {
             throw new RewardException("JSON conversion failed: " + e.getMessage());
         }
     }
+    
+    public List<ProductResponse> getAllProducts() {
+        List<Product> products = productRepo.findAll();
+        return products.stream()
+                .map(p -> new ProductResponse(p.getProductId(), p.getProductName()))
+                .collect(Collectors.toList());
+    }
 
     public static class RewardException extends RuntimeException {
         public RewardException(String message) { super(message); }
