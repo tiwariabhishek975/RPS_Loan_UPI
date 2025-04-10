@@ -341,6 +341,18 @@ public class PerTransactionRewardService {
                 .map(p -> new ProductResponse(p.getProductId(), p.getProductName()))
                 .collect(Collectors.toList());
     }
+    
+    public List<GetTxnRangeResponse> getAllTxnRanges() {
+        List<TxnRange> txnRanges = txnRangeRepo.findAll();
+        return txnRanges.stream()
+                .map(txn -> new GetTxnRangeResponse(
+                        txn.getId(),
+                        txn.getTxnRangeId(),
+                        txn.getMinAmt(),
+                        txn.getMaxAmt(),
+                        txn.getRewardAmt()))
+                .collect(Collectors.toList());
+    }
 
     public static class RewardException extends RuntimeException {
         public RewardException(String message) { super(message); }

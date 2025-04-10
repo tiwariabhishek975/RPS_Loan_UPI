@@ -57,6 +57,14 @@ public class RewardController {
         return ResponseEntity.ok(response);
     }
     
+////////////////////////GET txn range list APIs//////////////////////
+    
+    
+@GetMapping("/Get-txn-range-list")
+public ResponseEntity<List<GetTxnRangeResponse>> getTxnRanges() {
+return ResponseEntity.ok(perTransactionService.getAllTxnRanges());
+}
+    
     @GetMapping("/Get-Product-list")
     public ResponseEntity<List<ProductResponse>> getAllProducts() {
         return ResponseEntity.ok(perTransactionService.getAllProducts());
