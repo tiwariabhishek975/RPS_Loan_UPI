@@ -102,46 +102,45 @@ public class PerTransactionRewardService {
     }
 
     public RewardResponse calculateReward(Long userid, Integer zoneId, Integer hierarchyLevel,
-            Long productId, Double tranAmount) {
-        UserMasterEntity userMasterEntity = userRepo.findById(userid)
-                .orElseThrow(() -> new RewardException("User not found: " + userid));
-        if (!userMasterEntity.getZoneCode().equals(zoneId)) {
-            throw new RewardException("User zone mismatch. User belongs to zone: " + userMasterEntity.getZoneCode());
-        }
-        validateInput(zoneId, hierarchyLevel, productId, tranAmount);
-
-        ZoneReward zoneReward = zoneRewardRepo.findByZoneCode(zoneId)
-                .orElseThrow(() -> new RewardException("Zone config not found for zone code: " + zoneId));
-
-        if (!zoneReward.getProductId().equals(productId)) {
-            throw new RewardException("Product ID mismatch with zone reward configuration");
-        }
-
-        List<TxnRange> possibleRanges = txnRangeRepo.findByTxnRangeId(zoneReward.getTxnRangeId());
-        List<TxnRange> txnRanges = possibleRanges.stream()
-                .filter(range -> tranAmount >= range.getMinAmt() && tranAmount <= range.getMaxAmt())
-                .collect(Collectors.toList());
-
-        if (txnRanges.isEmpty()) {
-            throw new RewardException("No matching range found for amount: " + tranAmount);
-        } else if (txnRanges.size() > 1) {
-            throw new RewardException("Multiple ranges found for amount: " + tranAmount + ". Ensure ranges are non-overlapping.");
-        }
-        TxnRange txnRange = txnRanges.get(0);
-
-        List<HierarchyReward> hierarchyRewards = hierarchyRepo.findByHierarchyLevel(zoneReward.getHierarchyId());
-        validatePercentageSum(hierarchyRewards);
-        Map<String, Double> distribution = calculateDistribution(txnRange.getRewardAmt(), hierarchyRewards);
-        
-        RewardResponse response = new RewardResponse();
-        response.setUserid(userMasterEntity.getUserid());
-        response.setUserName(userMasterEntity.getUserName());
-        response.setZoneId(userMasterEntity.getZoneCode());
-        response.setRole(userMasterEntity.getRole().getRoleName());
-        response.setDistribution(distribution);
-        response.setProductId(productId);
-        return response;
+        Long productId, Double tranAmount) {
+    UserMasterEntity userMasterEntity = userRepo.findById(userid)
+            .orElseThrow(() -> new RewardException("User not found: " + userid));
+    if (!userMasterEntity.getZoneCode().equals(zoneId)) {
+        throw new RewardException("User zone mismatch. User belongs to zone: " + userMasterEntity.getZoneCode());
     }
+    validateInput(zoneId, hierarchyLevel, productId, tranAmount);
+
+    ZoneReward zoneReward = zoneRewardRepo.findByZoneCode(zoneId)
+            .orElseThrow(() -> new RewardException("Zone config not found for zone code: " + zoneId));
+
+    // Remove product ID validation by arunaachalam
+    // 
+
+    List<TxnRange> possibleRanges = txnRangeRepo.findByTxnRangeId(zoneReward.getTxnRangeId());
+    List<TxnRange> txnRanges = possibleRanges.stream()
+            .filter(range -> tranAmount >= range.getMinAmt() && tranAmount <= range.getMaxAmt())
+            .collect(Collectors.toList());
+
+    if (txnRanges.isEmpty()) {
+        throw new RewardException("No matching range found for amount: " + tranAmount);
+    } else if (txnRanges.size() > 1) {
+        throw new RewardException("Multiple ranges found for amount: " + tranAmount + ". Ensure ranges are non-overlapping.");
+    }
+    TxnRange txnRange = txnRanges.get(0);
+
+    List<HierarchyReward> hierarchyRewards = hierarchyRepo.findByHierarchyLevel(zoneReward.getHierarchyId());
+    validatePercentageSum(hierarchyRewards);
+    Map<String, Double> distribution = calculateDistribution(txnRange.getRewardAmt(), hierarchyRewards);
+    
+    RewardResponse response = new RewardResponse();
+    response.setUserid(userMasterEntity.getUserid());
+    response.setUserName(userMasterEntity.getUserName());
+    response.setZoneId(userMasterEntity.getZoneCode());
+    response.setRole(userMasterEntity.getRole().getRoleName());
+    response.setDistribution(distribution);
+    response.setProductId(productId); // Use the requested product ID
+    return response;
+}
 
     public TxnRangeResponse updateTxnRangeAndZoneReward(Long id, TxnRangeRequest request) {
         TxnRange existingTxnRange = txnRangeRepo.findById(id)
@@ -186,14 +185,14 @@ public class PerTransactionRewardService {
     }
 
     private void validateInput(Integer zoneId, Integer hierarchyLevel,
-                              Long productId, Double tranAmount) {
-        if (zoneId == null || zoneId < 1) throw new RewardException("Invalid zone ID: " + zoneId);
-        if (hierarchyLevel == null || hierarchyLevel < 1 || hierarchyLevel > 3) 
-            throw new RewardException("Invalid hierarchy level: " + hierarchyLevel);
-        if (productId == null || !productRepo.existsById(productId)) 
-            throw new RewardException("Invalid product ID: " + productId);
-        if (tranAmount == null || tranAmount <= 0) throw new RewardException("Invalid amount: " + tranAmount);
-    }
+                          Long productId, Double tranAmount) {
+    if (zoneId == null || zoneId < 1) throw new RewardException("Invalid zone ID: " + zoneId);
+    if (hierarchyLevel == null || hierarchyLevel < 1 || hierarchyLevel > 3) 
+        throw new RewardException("Invalid hierarchy level: " + hierarchyLevel);
+    if (productId == null || !productRepo.existsById(productId)) 
+        throw new RewardException("Invalid product ID: " + productId);
+    if (tranAmount == null || tranAmount <= 0) throw new RewardException("Invalid amount: " + tranAmount);
+}
 
     private void validateProductConsistency(Long configuredProductId, Long requestedProductId) {
         if (!configuredProductId.equals(requestedProductId)) {
@@ -268,64 +267,73 @@ public class PerTransactionRewardService {
         return zoneRewardRepo.save(zr);
     }
    
-    public RewardTransactionResponse createRewardTransaction(RewardTransactionRequest request) {
-        if (request.getTransactionId() == null || request.getTransactionId().isEmpty()) {
-            throw new RewardException("Transaction ID is required");
-        }
-        
-        // Validate transactionId is numeric
-        if (!request.getTransactionId().matches("\\d+")) {
-            throw new RewardException("Invalid transactionId: Must be numeric");
-        }
-        Long transactionIdLong = Long.parseLong(request.getTransactionId());
-
-        if (rewardTransactionRepo.existsByTransactionId(transactionIdLong)) {
-            return new RewardTransactionResponse(false, "Transaction Already Exists");
-        }
-
-        UserMasterEntity userMasterEntity = userRepo.findById(request.getUserid())
-            .orElseThrow(() -> new RewardException("User not found: " + request.getUserid()));
-
-        ZoneReward zoneReward = zoneRewardRepo.findByZoneCode(userMasterEntity.getZoneCode())
-            .orElseThrow(() -> new RewardException("Zone reward config not found"));
-
-        if (!zoneReward.getProductId().equals(request.getProductId())) {
-            throw new RewardException("Product ID does not match zone reward configuration");
-        }
-
-        RewardResponse rewardResponse = calculateReward(
-            request.getUserid(),
-            userMasterEntity.getZoneCode(),
-            zoneReward.getHierarchyId(),
-            request.getProductId(),
-            request.getTranAmount()
-        );
-
-        double totalReward = rewardResponse.getDistribution().values().stream()
-            .mapToDouble(Double::doubleValue)
-            .sum();
-
-        RewardTransaction rewardTransaction = new RewardTransaction();
-        rewardTransaction.setUserMasterEntity(userMasterEntity);
-        rewardTransaction.setProduct(productRepo.findById(request.getProductId())
-                .orElseThrow(() -> new RewardException("Product not found")));
-        rewardTransaction.setTransactionId(transactionIdLong); // Use Long in DB
-        rewardTransaction.setTranAmount(request.getTranAmount());
-        rewardTransaction.setTotalReward(totalReward);
-        rewardTransaction.setDistributionJson(convertToJson(rewardResponse.getDistribution()));
-        rewardTransaction.setZoneId(userMasterEntity.getZoneCode());
-        rewardTransaction.setHierarchyId(zoneReward.getHierarchyId());
-        rewardTransaction.setRewardAmount(totalReward);
-        rewardTransactionRepo.save(rewardTransaction);
-
-        return new RewardTransactionResponse(
-            true,
-            totalReward,
-            rewardResponse.getDistribution(),
-            rewardTransaction.getRewardTranId(),
-            request.getTransactionId() // Return original String ID
-        );
+    //
+	
+	// In PerTransactionRewardService.java
+public RewardTransactionResponse createRewardTransaction(RewardTransactionRequest request) {
+    if (request.getTransactionId() == null || request.getTransactionId().isEmpty()) {
+        throw new RewardException("Transaction ID is required");
     }
+    
+    // Validate transactionId is numeric
+    if (!request.getTransactionId().matches("\\d+")) {
+        throw new RewardException("Invalid transactionId: Must be numeric");
+    }
+    Long transactionIdLong = Long.parseLong(request.getTransactionId());
+
+    if (rewardTransactionRepo.existsByTransactionId(transactionIdLong)) {
+        return new RewardTransactionResponse(false, "Transaction Already Exists");
+    }
+
+    UserMasterEntity userMasterEntity = userRepo.findById(request.getUserid())
+        .orElseThrow(() -> new RewardException("User not found: " + request.getUserid()));
+
+    ZoneReward zoneReward = zoneRewardRepo.findByZoneCode(userMasterEntity.getZoneCode())
+        .orElseThrow(() -> new RewardException("Zone reward config not found"));
+
+    // Remove this product ID validation by arunaachalam
+
+    // Use the requested product ID even if it doesn't match zone configuration
+    Long productIdToUse = request.getProductId();
+    
+    // Check if product exists
+    Product product = productRepo.findById(productIdToUse)
+            .orElseThrow(() -> new RewardException("Product not found: " + productIdToUse));
+
+    RewardResponse rewardResponse = calculateReward(
+        request.getUserid(),
+        userMasterEntity.getZoneCode(),
+        zoneReward.getHierarchyId(),
+        productIdToUse,  // Use the requested product ID
+        request.getTranAmount()
+    );
+
+    double totalReward = rewardResponse.getDistribution().values().stream()
+        .mapToDouble(Double::doubleValue)
+        .sum();
+
+    RewardTransaction rewardTransaction = new RewardTransaction();
+    rewardTransaction.setUserMasterEntity(userMasterEntity);
+    rewardTransaction.setProduct(product);
+    rewardTransaction.setTransactionId(transactionIdLong); // Use Long in DB
+    rewardTransaction.setTranAmount(request.getTranAmount());
+    rewardTransaction.setTotalReward(totalReward);
+    rewardTransaction.setDistributionJson(convertToJson(rewardResponse.getDistribution()));
+    rewardTransaction.setZoneId(userMasterEntity.getZoneCode());
+    rewardTransaction.setHierarchyId(zoneReward.getHierarchyId());
+    rewardTransaction.setRewardAmount(totalReward);
+    rewardTransactionRepo.save(rewardTransaction);
+
+    return new RewardTransactionResponse(
+        true,
+        totalReward,
+        rewardResponse.getDistribution(),
+        rewardTransaction.getRewardTranId(),
+        request.getTransactionId() // Return original String ID
+    );
+}
+	
+	//
 
     private String convertToJson(Map<String, Double> distribution) {
         try {
