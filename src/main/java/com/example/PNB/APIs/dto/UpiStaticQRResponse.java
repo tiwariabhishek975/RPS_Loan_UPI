@@ -1,0 +1,123 @@
+package com.example.PNB.APIs.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+
+
+@Data
+@NoArgsConstructor
+public class UpiStaticQRResponse {
+    private boolean success;
+    private StaticQrData data;
+  
+public UpiStaticQRResponse(boolean success, StaticQrData data) {
+		this.success = success;
+		this.data = data;
+	}
+
+public boolean isSuccess() {
+		return success;
+	}
+
+	public void setSuccess(boolean success) {
+		this.success = success;
+	}
+
+	public StaticQrData getData() {
+		return data;
+	}
+
+	public void setData(StaticQrData data) {
+		this.data = data;
+	}
+
+	
+        
+	@Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class StaticQrData {
+        private String staticQrCodeId;
+        private String merchantId;
+        private String storeId;
+        private String terminalId;
+        private String orderId;
+        private String message;
+        private String amountRestrictionType;
+        private String sourceType;
+        private String state;
+        private String intent;
+        private long activeTill;
+		public String getStaticQrCodeId() {
+			return staticQrCodeId;
+		}
+		public void setStaticQrCodeId(String staticQrCodeId) {
+			this.staticQrCodeId = staticQrCodeId;
+		}
+		public String getMerchantId() {
+			return merchantId;
+		}
+		public void setMerchantId(String merchantId) {
+			this.merchantId = merchantId;
+		}
+		public String getStoreId() {
+			return storeId;
+		}
+		public void setStoreId(String storeId) {
+			this.storeId = storeId;
+		}
+		public String getTerminalId() {
+			return terminalId;
+		}
+		public void setTerminalId(String terminalId) {
+			this.terminalId = terminalId;
+		}
+		public String getOrderId() {
+			return orderId;
+		}
+		public void setOrderId(String orderId) {
+			this.orderId = orderId;
+		}
+		public String getMessage() {
+			return message;
+		}
+		public void setMessage(String message) {
+			this.message = message;
+		}
+		public String getAmountRestrictionType() {
+			return amountRestrictionType;
+		}
+		public void setAmountRestrictionType(String amountRestrictionType) {
+			this.amountRestrictionType = amountRestrictionType;
+		}
+		public String getSourceType() {
+			return sourceType;
+		}
+		public void setSourceType(String sourceType) {
+			this.sourceType = sourceType;
+		}
+		public String getState() {
+			return state;
+		}
+		public void setState(String state) {
+			this.state = state;
+		}
+		public String getIntent() {
+			return intent;
+		}
+		public void setIntent(String intent) {
+			this.intent = intent;
+		}
+		public long getActiveTill() {
+			return activeTill;
+		}
+		public void setActiveTill(long activeTill) {
+			this.activeTill = activeTill;
+		}
+    }
+    
+    
+
+}
