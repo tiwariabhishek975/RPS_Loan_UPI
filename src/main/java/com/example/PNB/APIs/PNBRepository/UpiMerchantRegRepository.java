@@ -1,0 +1,31 @@
+package com.example.PNB.APIs.PNBRepository;
+
+import java.util.Optional;
+
+
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.example.PNB.APIs.PNBEntity.UpiMerchantRegEntity;
+
+@Repository
+public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEntity, Long> {
+	
+	Optional<UpiMerchantRegEntity> findByMobilenumber_MobileNo(String mobilenumber);
+	
+	@Query("SELECT m FROM UpiMerchantRegEntity m WHERE m.mobilenumber.mobileNo = :mobileNo")
+	Optional<UpiMerchantRegEntity> findByMobileNo(@Param("mobileNo") String mobileNo);
+	
+}
+	
+	
+	
+
+	
+	
+
+
+
