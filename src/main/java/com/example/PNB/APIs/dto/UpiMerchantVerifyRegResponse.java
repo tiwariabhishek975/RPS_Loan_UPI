@@ -1,10 +1,11 @@
 package com.example.PNB.APIs.dto;
 
+import java.time.LocalDateTime;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-//@AllArgsConstructor
 @NoArgsConstructor
 public class UpiMerchantVerifyRegResponse {
 	private String message;
@@ -13,11 +14,16 @@ public class UpiMerchantVerifyRegResponse {
     private String userName;
     private String mobileNumber;
     private Long userId;
-    
+    private int status;
+    private LocalDateTime timestamp;
 	
 	
+	
+
+
+
 	public UpiMerchantVerifyRegResponse(String message, String terminalId, String storeId, String userName,
-			String mobileNumber, Long userId) {
+			String mobileNumber, Long userId, int status, LocalDateTime timestamp) {
 		super();
 		this.message = message;
 		this.terminalId = terminalId;
@@ -25,6 +31,8 @@ public class UpiMerchantVerifyRegResponse {
 		this.userName = userName;
 		this.mobileNumber = mobileNumber;
 		this.userId = userId;
+		this.status = status;
+		this.timestamp = timestamp;
 	}
 
 
@@ -98,6 +106,32 @@ public class UpiMerchantVerifyRegResponse {
 	public void setUserId(Long userId) {
 		this.userId = userId;
 	}
+
+
+
+	public int getStatus() {
+		return status;
+	}
+
+
+
+	public void setStatus(int status) {
+		this.status = status;
+	}
+
+
+
+	public LocalDateTime getTimestamp() {
+		return timestamp;
+	}
+
+
+
+	public void setTimestamp(LocalDateTime timestamp) {
+		this.timestamp = timestamp;
+	}
+	
+	
 	
     
     

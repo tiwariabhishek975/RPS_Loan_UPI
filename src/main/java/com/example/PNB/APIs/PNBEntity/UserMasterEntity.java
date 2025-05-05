@@ -4,6 +4,7 @@ import javax.persistence.*;
 
 import com.example.PNB.APIs.PNBEntity.Role;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import javax.persistence.Column;
@@ -17,7 +18,11 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "user_master")
-public class UserMasterEntity {
+//public class UserMasterEntity {
+public class UserMasterEntity implements Serializable {
+	
+	private static final long serialVersionUID = 1L;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
