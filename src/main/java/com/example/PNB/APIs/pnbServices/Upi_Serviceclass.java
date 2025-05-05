@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 
 
+
 import java.nio.charset.StandardCharsets;
 
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.time.Year;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,11 +43,11 @@ import com.example.PNB.APIs.dto.UpiStaticQRRequest;
 import com.example.PNB.APIs.dto.UpiStaticQRResponse;
 import com.example.PNB.APIs.dto.UpiStaticQrActionResponse;
 import com.example.PNB.APIs.dto.UpiStatusCheckResponse;
+import com.example.PNB.APIs.exceptions.MerchantAlreadyRegisteredException;
+import com.example.PNB.APIs.exceptions.UserNotFoundException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import lombok.Value;
 
 
 @Service
@@ -76,13 +78,48 @@ public class Upi_Serviceclass {
     //////////////////////////////////Mobile no verify service class for Merchant Registration///////////////////////
     
     public UpiMerchantVerifyRegResponse registerMerchant(UpiMerchantVerifyRegRequest request) {
-        UserMasterEntity user = userMasterRepository.findByMobileNo(request.getMobileNo())
-                .orElseThrow(() -> new RuntimeException("Mobile number not found in user_master table"));
+        
+    	LocalDateTime timestamp = LocalDateTime.now();
+    	
+    	// Step 1: Check if mobile exists in user_master
+        Optional<UserMasterEntity> optionalUser = userMasterRepository.findByMobileNo(request.getMobileNo());
 
+        if (optionalUser.isEmpty()) {
+            // Return response if user not found
+            return new UpiMerchantVerifyRegResponse(
+                "User not found",
+                null,
+                null,
+                null,
+                request.getMobileNo(),
+                null,
+                0,
+                timestamp
+            );
+        }
+        UserMasterEntity user = optionalUser.get();
+        
+    	// Step 2: Check if merchant already registered
+        boolean exists = upiMerchantRegRepository.existsByMobilenumber(user);
+        if (exists) {
+           
+        	
+        	return new UpiMerchantVerifyRegResponse(
+                    "User already registered",
+                    null,
+                    null,
+                    user.getUserName(),
+                    user.getMobileNo(),
+                    user.getUserid(),
+                    0,
+                    timestamp
+                );
+        }
+    	
         UpiMerchantRegEntity merchant = new UpiMerchantRegEntity();
 
         merchant.setMobilenumber(user);
-        //merchant.setUserid(user.getUserid()); 
+        merchant.setUserid(user.getUserid()); 
         
         merchant.setEmailId(user.getEmailId());
         merchant.setUserName(user.getUserName());
@@ -97,7 +134,7 @@ public class Upi_Serviceclass {
         merchant.setVirtualId("hardcoded_virtual_id@upi");
         merchant.setUpiVirtualId("hardcoded_upi_virtual_id@upi");
 
-        merchant.setAmountRetrictionType("NONE");
+        merchant.setAmountRestrictionType("NONE");
         
         String storeId = "RPSUPI" + request.getMobileNo() + "SQR";
         String terminalId = "RPS" + (Year.now().getValue() % 100) + "UPI" + request.getMobileNo() + "SRQR";
@@ -124,7 +161,9 @@ public class Upi_Serviceclass {
                 merchant.getStoreId(),
                 merchant.getUserName(),
                 user.getMobileNo(),          // from UserMasterEntity
-                user.getUserid() 
+                user.getUserid(),
+                1,
+                LocalDateTime.now()
                 
         );
         
@@ -388,6 +427,17 @@ public class Upi_Serviceclass {
         String hash = DigestUtils.sha256Hex(raw);
         return hash + "###" + saltIndex;
     }
+    
+    
+    
+    
+    //////////////////////////////STATIC QR CALL BACK API SERVICE CODE////////////////////////////
+    
+    
+    
+    
+    
+    
     
 
 }

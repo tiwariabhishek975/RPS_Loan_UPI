@@ -1,6 +1,5 @@
 package com.example.PNB.APIs.exceptions;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,6 +13,33 @@ import org.springframework.web.context.request.WebRequest;
 public class GlobalExceptionHandler {
 
     // Handle custom exceptions
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Object> handleUserNotFoundException(
+    		UserNotFoundException ex, WebRequest request) {
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", HttpStatus.OK.value()); // 200 status in response body
+        response.put("message", ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.OK); // 200 status in response entity
+    }
+    
+    
+    @ExceptionHandler(MerchantAlreadyRegisteredException.class)
+    public ResponseEntity<Object> handleMerchantAlreadyRegisteredException(
+    		MerchantAlreadyRegisteredException ex, WebRequest request) {
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", HttpStatus.OK.value()); // 200 status in response body
+        response.put("message", ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.OK); // 200 status in response entity
+    }
+    
+    
+    
+    
+ // Handle custom exceptions
     @ExceptionHandler(MobileNumberAlreadyExistsException.class)
     public ResponseEntity<Object> handleMobileNumberAlreadyExistsException(
             MobileNumberAlreadyExistsException ex, WebRequest request) {
@@ -24,6 +50,7 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, HttpStatus.OK); // 200 status in response entity
     }
+    
 
     // Handle generic exceptions
     @ExceptionHandler(Exception.class)
@@ -35,4 +62,7 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+    
+    
+    
 }

@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.PNB.APIs.PNBEntity.UpiMerchantRegEntity;
+import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 
 @Repository
 public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEntity, Long> {
@@ -19,6 +20,8 @@ public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEn
 	@Query("SELECT m FROM UpiMerchantRegEntity m WHERE m.mobilenumber.mobileNo = :mobileNo")
 	Optional<UpiMerchantRegEntity> findByMobileNo(@Param("mobileNo") String mobileNo);
 	
+	boolean existsByMobilenumber(UserMasterEntity mobilenumber);
+		
 }
 	
 	
