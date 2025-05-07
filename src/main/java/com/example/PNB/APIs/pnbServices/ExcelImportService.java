@@ -28,9 +28,9 @@ public class ExcelImportService {
     
     // we can expand this list as needed
     private static final Set<String> VALID_OPERATORS = new HashSet<>(
-        Arrays.asList("jio", "airtel", "vodafone", "idea", "bsnl", "vi")
+        Arrays.asList("jio", "airtel", "vodafone idea", "mtnl", "bsnl", "vi")
     );
-
+//
     @Transactional
     public int importJsonData(MultipartFile file, int batchSize, String operator) throws IOException {
         if (file.isEmpty()) {
