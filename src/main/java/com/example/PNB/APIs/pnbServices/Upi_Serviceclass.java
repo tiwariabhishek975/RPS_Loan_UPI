@@ -36,7 +36,12 @@ import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 import com.example.PNB.APIs.PNBRepository.UpiMerchantRegRepository;
 import com.example.PNB.APIs.PNBRepository.UpiTransactionRepository;
 import com.example.PNB.APIs.PNBRepository.UserMasterRepository;
+import com.example.PNB.APIs.Utility.Base64Util;
+import com.example.PNB.APIs.Utility.SignatureUtil;
+import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
+import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
 import com.example.PNB.APIs.dto.GetAllRegisteredMerchantsResponse;
+import com.example.PNB.APIs.dto.UpiCallbackDecodedData;
 import com.example.PNB.APIs.dto.UpiMerchantVerifyRegRequest;
 import com.example.PNB.APIs.dto.UpiMerchantVerifyRegResponse;
 import com.example.PNB.APIs.dto.UpiStaticQRRequest;
@@ -250,6 +255,7 @@ public class Upi_Serviceclass {
     
     // Step 6: Save to DB
     UpiTransactionEntity txn = new UpiTransactionEntity();
+    txn.setMerchantId(request.getMerchantId()); 
     txn.setTranxId(data.getStaticQrCodeId());
     txn.setMerchentOrderId(request.getOrderId());
     txn.setMessage(request.getMessage());
@@ -317,6 +323,56 @@ public class Upi_Serviceclass {
     
     
     
+    ///////////////////////////////////DISPLAY STATIC QR API SERVICE CLASS CODE//////////////////////////
+    
+    
+   
+
+    public DisplayStaticQRResponse getStaticQrDetails(DisplayStaticQRRequest request) {
+        Optional<UpiTransactionEntity> optionalTxn = upiTransactionRepository
+            .findTopByMobilenumberAndMerchantIdOrderByCreatedAtDesc(request.getMobileNumber(), request.getMerchantId());
+
+        if (optionalTxn.isPresent()) {
+            UpiTransactionEntity txn = optionalTxn.get();
+
+            return new DisplayStaticQRResponse(
+                txn.getTranxId(),
+                txn.getMerchantId(),
+                txn.getMobilenumber(),
+                txn.getStaticQr(),
+                txn.getQrType(),
+                txn.getMessage(),
+                txn.getStoreId(),
+                txn.getTerminalId(),
+                txn.getSqrIntend(),
+                txn.getAmountRestrictionType(),
+                txn.getStatus(),
+                txn.getCreatedAt(),
+                1, // ✅ status = found
+                LocalDateTime.now() // ✅ current timestamp
+            );
+        } else {
+            // return empty response with status = 0
+            return new DisplayStaticQRResponse(
+                null,
+                request.getMerchantId(),
+                request.getMobileNumber(),
+                null,
+                null,
+                "Static QR not found for given merchant",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                0, // ✅ status = not found
+                LocalDateTime.now()
+            );
+        }
+    }
+
+   
     //////////////////////////////////CHECK STATIC QR TRANSACTION API SERVICE CODE////////////////////////
     
     
@@ -431,10 +487,48 @@ public class Upi_Serviceclass {
     
     
     
-    //////////////////////////////STATIC QR CALL BACK API SERVICE CODE////////////////////////////
+    //////////////////////////////CALL BACK API FOR STATIC QR SERVICE CODE////////////////////////////
     
+    public UpiCallbackDecodedData handleCallback(String base64Response, String xVerifyHeader) throws Exception {
+        // Signature validation
+        if (!SignatureUtil.isValidSignature(base64Response, xVerifyHeader)) {
+            throw new RuntimeException("Invalid Signature");
+        }
+
+        // Decode and map
+        String decodedJson = Base64Util.decode(base64Response);
+        ObjectMapper mapper = new ObjectMapper();
+        UpiCallbackDecodedData callbackData = mapper.readValue(decodedJson, UpiCallbackDecodedData.class);
+
+        // Update transaction
+        String tranxId = callbackData.getData().getTransactionId();
+        UpiTransactionEntity txn = upiTransactionRepository.findByTranxId(tranxId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found"));
+
+        txn.setStatus(callbackData.getData().getPaymentState());
+        txn.setUpdatedAt(LocalDateTime.now());
+        txn.setUtr(callbackData.getData().getPaymentModes().get(0).getUtr());
+
+        upiTransactionRepository.save(txn);
+
+        return callbackData;
+    }
     
-    
+   /* public UpiCallbackDecodedData handleCallback(UpiCallbackDecodedData callbackData, String xVerifyHeader) {
+        // Optional: Verify signature on pre-decoded body if needed — or skip
+        String tranxId = callbackData.getData().getTransactionId();
+        UpiTransactionEntity txn = upiTransactionRepository.findByTranxId(tranxId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found"));
+
+        txn.setStatus(callbackData.getData().getPaymentState());
+        txn.setUpdatedAt(LocalDateTime.now());
+        txn.setUtr(callbackData.getData().getPaymentModes().get(0).getUtr());
+
+        upiTransactionRepository.save(txn);
+
+        return callbackData;
+    }
+*/
     
     
     

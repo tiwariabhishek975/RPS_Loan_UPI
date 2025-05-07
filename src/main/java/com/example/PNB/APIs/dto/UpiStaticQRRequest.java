@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class UpiStaticQRRequest {
-    private String merchantId;
+	private String merchantId;
     private String storeId;
     private String orderId;
     private String message;

@@ -1,5 +1,6 @@
 package com.example.PNB.APIs.pnbController;
 
+import java.util.Base64;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -15,10 +16,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
+import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
 import com.example.PNB.APIs.dto.GetAllRegisteredMerchantsResponse;
+import com.example.PNB.APIs.dto.UpiCallbackDecodedData;
+import com.example.PNB.APIs.dto.UpiCallbackRequest;
 import com.example.PNB.APIs.dto.UpiMerchantVerifyRegRequest;
 import com.example.PNB.APIs.dto.UpiMerchantVerifyRegResponse;
 import com.example.PNB.APIs.dto.UpiStaticQRRequest;
@@ -26,6 +32,7 @@ import com.example.PNB.APIs.dto.UpiStaticQRResponse;
 import com.example.PNB.APIs.dto.UpiStaticQrActionResponse;
 import com.example.PNB.APIs.dto.UpiStatusCheckResponse;
 import com.example.PNB.APIs.pnbServices.Upi_Serviceclass;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 
@@ -107,6 +114,16 @@ private final Upi_Serviceclass upi_Serviceclass;
     
     
     
+    //////////////////////////////DISPLAY STATIC QR API.s CONTROLLER CLASS////////////////////////
+    
+    
+    @PostMapping("/display-static-qr")
+    public ResponseEntity<DisplayStaticQRResponse> displayStaticQr(@RequestBody DisplayStaticQRRequest request) {
+        DisplayStaticQRResponse response = upi_Serviceclass.getStaticQrDetails(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+    
+    
    //////////////////////////////CHECK STATIC QR TRANSACTION STATUS API.s///////////////////
     
     
@@ -122,15 +139,36 @@ private final Upi_Serviceclass upi_Serviceclass;
     
     
    
-   
+   ////////////////////////////////////CALL BACK API.s FOR STATIC QR////////////////////
     
-    
-    
-    
-	
-	
-	
+    @PostMapping("/Call-back-staticqr")
+    public ResponseEntity<UpiCallbackDecodedData> handleStaticQrCallback(
+            @RequestBody UpiCallbackRequest request,
+            @RequestHeader("timestamp") String timestamp
+    ) {
+        try {
+            // Step 1: Decode Base64
+            byte[] decodedBytes = Base64.getDecoder().decode(request.getResponse());
+            String decodedJson = new String(decodedBytes);
 
+            // Step 2: Parse JSON into Java object
+            ObjectMapper objectMapper = new ObjectMapper();
+            UpiCallbackDecodedData data = objectMapper.readValue(decodedJson, UpiCallbackDecodedData.class);
+
+            // Step 3: Proceed with business logic
+            return ResponseEntity.ok(data);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    
+   
+
+	
+	
+	
+    }
     
 	
 }
