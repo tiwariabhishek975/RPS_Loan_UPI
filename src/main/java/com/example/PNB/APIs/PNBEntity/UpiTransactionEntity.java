@@ -33,6 +33,10 @@ public class UpiTransactionEntity {
 
     @Column(name = "userid")
     private Integer userid;
+    
+    @Column(name = "merchant_id")
+    private String merchantId;
+
 
     @Column(name = "mobilenumber", insertable = false, updatable = false)
     private String mobilenumber;
@@ -133,6 +137,14 @@ public class UpiTransactionEntity {
     
 
 	
+
+	public String getMerchantId() {
+		return merchantId;
+	}
+
+	public void setMerchantId(String merchantId) {
+		this.merchantId = merchantId;
+	}
 
 	public String getAmountRestrictionType() {
 		return amountRestrictionType;
