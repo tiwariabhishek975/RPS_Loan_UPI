@@ -23,4 +23,9 @@ public interface DynamicExcelRepository extends JpaRepository<DynamicExcelData, 
     // Check if an operator exists - using LOWER for case insensitivity
     @Query("SELECT CASE WHEN COUNT(d) > 0 THEN true ELSE false END FROM DynamicExcelData d WHERE LOWER(d.operator) = LOWER(:operator)")
     boolean existsByOperator(@Param("operator") String operator);
+    
+    @Query(value = "SELECT SUM(pg_column_size(data_json)) FROM excel_data" +
+            " WHERE (:operator IS NULL OR LOWER(operator) = LOWER(:operator))",
+            nativeQuery = true)
+    Long getTotalDataSizeBytes(@Param("operator") String operator);
 }
