@@ -10,6 +10,8 @@ public class UpiStaticQRRequest {
     private String message;
     private String amountRestrictionType;
     private long activeTill;
+    //@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+    //private LocalDate activeTill;
     private String mobileNumber; // For internal linking
     
     
@@ -44,6 +46,8 @@ public class UpiStaticQRRequest {
 	public void setAmountRestrictionType(String amountRestrictionType) {
 		this.amountRestrictionType = amountRestrictionType;
 	}
+	
+	
 	public long getActiveTill() {
 		return activeTill;
 	}

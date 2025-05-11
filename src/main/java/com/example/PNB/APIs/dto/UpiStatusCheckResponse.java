@@ -27,10 +27,10 @@ public class UpiStatusCheckResponse {
     //@NoArgsConstructor
     @AllArgsConstructor
     public static class StatusData {
-        private String transactionId;
+		private String tranxId;
         private String merchantId;
         private String providerReferenceId;
-        private BigDecimal amount;
+        private Long amount;
         private String paymentState;
         private String payResponseCode;
         private String merchantOrderId;
@@ -40,11 +40,13 @@ public class UpiStatusCheckResponse {
         
         public StatusData() {} // Required default constructor
 
-		public StatusData(String transactionId, String merchantId, String providerReferenceId, BigDecimal amount,
+		
+		
+		public StatusData(String tranxId, String merchantId, String providerReferenceId, Long amount,
 				String paymentState, String payResponseCode, String merchantOrderId, String utr, String waitTimeMessage,
 				TransactionContext transactionContext) {
 			super();
-			this.transactionId = transactionId;
+			this.tranxId = tranxId;
 			this.merchantId = merchantId;
 			this.providerReferenceId = providerReferenceId;
 			this.amount = amount;
@@ -55,12 +57,21 @@ public class UpiStatusCheckResponse {
 			this.waitTimeMessage = waitTimeMessage;
 			this.transactionContext = transactionContext;
 		}
-		public String getTransactionId() {
-			return transactionId;
+
+
+
+		public String getTranxId() {
+			return tranxId;
 		}
-		public void setTransactionId(String transactionId) {
-			this.transactionId = transactionId;
+
+
+
+		public void setTranxId(String tranxId) {
+			this.tranxId = tranxId;
 		}
+
+
+
 		public String getMerchantId() {
 			return merchantId;
 		}
@@ -73,12 +84,15 @@ public class UpiStatusCheckResponse {
 		public void setProviderReferenceId(String providerReferenceId) {
 			this.providerReferenceId = providerReferenceId;
 		}
-		public BigDecimal getAmount() {
+		
+		public Long getAmount() {
 			return amount;
 		}
-		public void setAmount(BigDecimal amount) {
+
+		public void setAmount(Long amount) {
 			this.amount = amount;
 		}
+
 		public String getPaymentState() {
 			return paymentState;
 		}

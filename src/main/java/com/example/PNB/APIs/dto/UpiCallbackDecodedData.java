@@ -13,7 +13,8 @@ public class UpiCallbackDecodedData {
 
     @Data
     public static class CallbackData {
-        private String transactionId;
+    	
+    	private String tranxId;
         private String merchantId;
         private String providerReferenceId;
         private Long amount;
@@ -21,11 +22,16 @@ public class UpiCallbackDecodedData {
         private String payResponseCode;
         private List<PaymentMode> paymentModes;
         private TransactionContext transactionContext;
-		public String getTransactionId() {
-			return transactionId;
+		
+        
+        
+		
+		
+		public String getTranxId() {
+			return tranxId;
 		}
-		public void setTransactionId(String transactionId) {
-			this.transactionId = transactionId;
+		public void setTranxId(String tranxId) {
+			this.tranxId = tranxId;
 		}
 		public String getMerchantId() {
 			return merchantId;

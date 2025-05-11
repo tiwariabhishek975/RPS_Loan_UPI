@@ -1,6 +1,5 @@
 package com.example.PNB.APIs.PNBEntity;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -28,7 +27,7 @@ public class UpiTransactionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "tranx_id")
+    @Column(name = "tranx_id", unique = true)
     private String tranxId;
 
     @Column(name = "userid")
@@ -38,15 +37,16 @@ public class UpiTransactionEntity {
     private String merchantId;
 
 
-    @Column(name = "mobilenumber", insertable = false, updatable = false)
+    @Column(name = "mobilenumber", insertable = false, updatable = false)  ///insertable = false, updatable = false
     private String mobilenumber;
 
     @ManyToOne
     @JoinColumn(name = "mobilenumber", referencedColumnName = "mobilenumber", nullable = false)
     private UpiMerchantRegEntity merchant;
 
+    
     @Column(name = "amount")
-    private BigDecimal amount;
+    private Long amount;
 
     @Column(name = "qr_type")
     private String qrType;
@@ -54,7 +54,7 @@ public class UpiTransactionEntity {
     @Column(name = "status")
     private String status;
 
-    @Column(name = "txnRef_id")
+    @Column(name = "txn_ref_id")
     private String txnRefId;
 
     @Column(name = "merchent_order_id")
@@ -77,7 +77,7 @@ public class UpiTransactionEntity {
     private String orderId;
 
     @Column(name = "invoice_no")
-    private String invoiceNo;
+    private String invoiceNumber;
 
     @Column(name = "invoice_date")
     private LocalDate invoiceDate;
@@ -91,17 +91,30 @@ public class UpiTransactionEntity {
     @Column(name = "message", columnDefinition = "TEXT")
     private String message;
 
-    @Column(name = "s_gst")
-    private String sGst;
-
-    @Column(name = "i_gst")
-    private String iGst;
+    @Column(name = "gst", nullable = false)
+    private Long gst; // in paise
+    
+    @Column(name = "cgst", nullable = false)
+    private Long cgst; // in paise
+    
+    @Column(name = "cess")
+    private Long cess; // in paise
+    
+    @Column(name = "s_gst", nullable = false)
+    private Long sgst; // in paise
+    
+    @Column(name = "i_gst", nullable = false)
+    private Long igst; // in paise
+    
+    @Column(name = "gst_incentive", nullable = false)
+    private Long gstIncentive; // in paise
+    
 
     @Column(name = "utr")
     private String utr;
 
     @Column(name = "gst_percentage")
-    private String gstPercentage;
+    private Double gstPercentage;
 
     @Column(name = "dynamic_qr")
     private String dynamicQr;
@@ -133,10 +146,108 @@ public class UpiTransactionEntity {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
+    @Column(name = "provider_reference_id")
+    private String providerReferenceId;
+    
+    @Column(name = "sub_merchant_id")
+    private String subMerchentId;
+    
+    @Column(name = "qr_codeid")
+    private String qrCodeId;
     
     
 
 	
+
+	
+
+	
+
+	
+
+	public String getMobilenumber() {
+		return mobilenumber;
+	}
+
+	public void setMobilenumber(String mobilenumber) {
+		this.mobilenumber = mobilenumber;
+	}
+
+	public String getQrCodeId() {
+		return qrCodeId;
+	}
+
+	public void setQrCodeId(String qrCodeId) {
+		this.qrCodeId = qrCodeId;
+	}
+
+	public Long getGst() {
+		return gst;
+	}
+
+	public void setGst(Long gst) {
+		this.gst = gst;
+	}
+
+	public Long getCgst() {
+		return cgst;
+	}
+
+	public void setCgst(Long cgst) {
+		this.cgst = cgst;
+	}
+
+	public Long getCess() {
+		return cess;
+	}
+
+	public void setCess(Long cess) {
+		this.cess = cess;
+	}
+
+	public Long getSgst() {
+		return sgst;
+	}
+
+	public void setSgst(Long sgst) {
+		this.sgst = sgst;
+	}
+
+	public Long getIgst() {
+		return igst;
+	}
+
+	public void setIgst(Long igst) {
+		this.igst = igst;
+	}
+
+	public Long getGstIncentive() {
+		return gstIncentive;
+	}
+
+	public void setGstIncentive(Long gstIncentive) {
+		this.gstIncentive = gstIncentive;
+	}
+
+	public void setGstPercentage(Double gstPercentage) {
+		this.gstPercentage = gstPercentage;
+	}
+
+	public String getSubMerchentId() {
+		return subMerchentId;
+	}
+
+	public void setSubMerchentId(String subMerchentId) {
+		this.subMerchentId = subMerchentId;
+	}
+
+	public String getProviderReferenceId() {
+		return providerReferenceId;
+	}
+
+	public void setProviderReferenceId(String providerReferenceId) {
+		this.providerReferenceId = providerReferenceId;
+	}
 
 	public String getMerchantId() {
 		return merchantId;
@@ -178,13 +289,7 @@ public class UpiTransactionEntity {
 		this.userid = userid;
 	}
 
-	public String getMobilenumber() {
-		return mobilenumber;
-	}
-
-	public void setMobilenumber(String mobilenumber) {
-		this.mobilenumber = mobilenumber;
-	}
+	
 
 	public UpiMerchantRegEntity getMerchant() {
 		return merchant;
@@ -194,11 +299,13 @@ public class UpiTransactionEntity {
 		this.merchant = merchant;
 	}
 
-	public BigDecimal getAmount() {
+	
+
+	public Long getAmount() {
 		return amount;
 	}
 
-	public void setAmount(BigDecimal amount) {
+	public void setAmount(Long amount) {
 		this.amount = amount;
 	}
 
@@ -274,12 +381,14 @@ public class UpiTransactionEntity {
 		this.storeId = storeId;
 	}
 
-	public String getInvoiceNo() {
-		return invoiceNo;
+	
+
+	public String getInvoiceNumber() {
+		return invoiceNumber;
 	}
 
-	public void setInvoiceNo(String invoiceNo) {
-		this.invoiceNo = invoiceNo;
+	public void setInvoiceNumber(String invoiceNumber) {
+		this.invoiceNumber = invoiceNumber;
 	}
 
 	public LocalDate getInvoiceDate() {
@@ -306,20 +415,10 @@ public class UpiTransactionEntity {
 		this.message = message;
 	}
 
-	public String getsGst() {
-		return sGst;
-	}
+	
 
-	public void setsGst(String sGst) {
-		this.sGst = sGst;
-	}
-
-	public String getiGst() {
-		return iGst;
-	}
-
-	public void setiGst(String iGst) {
-		this.iGst = iGst;
+	public Double getGstPercentage() {
+		return gstPercentage;
 	}
 
 	public String getUtr() {
@@ -330,13 +429,7 @@ public class UpiTransactionEntity {
 		this.utr = utr;
 	}
 
-	public String getGstPercentage() {
-		return gstPercentage;
-	}
-
-	public void setGstPercentage(String gstPercentage) {
-		this.gstPercentage = gstPercentage;
-	}
+	
 
 	public String getDynamicQr() {
 		return dynamicQr;
@@ -362,13 +455,17 @@ public class UpiTransactionEntity {
 		this.paymentResponseCode = paymentResponseCode;
 	}
 
+	
+
+	
 	public String getPaymentMode() {
-		return paymentMode;
+	    return paymentMode;
 	}
 
 	public void setPaymentMode(String paymentMode) {
-		this.paymentMode = paymentMode;
+	    this.paymentMode = paymentMode;
 	}
+
 
 	public String getPaymentModeAmount() {
 		return paymentModeAmount;

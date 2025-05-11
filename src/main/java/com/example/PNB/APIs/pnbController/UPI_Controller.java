@@ -1,7 +1,8 @@
 package com.example.PNB.APIs.pnbController;
 
-import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 
@@ -20,8 +21,12 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.PNB.APIs.dto.DecodedCallbackResponse;
 import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
 import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
+import com.example.PNB.APIs.dto.DynamicPaymentStatusResponse;
+import com.example.PNB.APIs.dto.DynamicQrInitRequest;
+import com.example.PNB.APIs.dto.DynamicQrInitResponse;
 import com.example.PNB.APIs.dto.GetAllRegisteredMerchantsResponse;
 import com.example.PNB.APIs.dto.UpiCallbackDecodedData;
 import com.example.PNB.APIs.dto.UpiCallbackRequest;
@@ -31,8 +36,8 @@ import com.example.PNB.APIs.dto.UpiStaticQRRequest;
 import com.example.PNB.APIs.dto.UpiStaticQRResponse;
 import com.example.PNB.APIs.dto.UpiStaticQrActionResponse;
 import com.example.PNB.APIs.dto.UpiStatusCheckResponse;
+import com.example.PNB.APIs.exceptions.TransactionNotFoundException;
 import com.example.PNB.APIs.pnbServices.Upi_Serviceclass;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 
@@ -75,10 +80,10 @@ private final Upi_Serviceclass upi_Serviceclass;
 	
     
     
-    ////////////////////GENERATE STATIC QR API.s Controller///////////////
+    ////////////////////GENERATE STATIC QR API.s Controller/////////////// Need to store all the data in transaction table
     
     
-    @PostMapping("/create-static-qr")
+    /*@PostMapping("/create-static-qr")
     public ResponseEntity<UpiStaticQRResponse> generateStaticQr(@RequestBody UpiStaticQRRequest request) {
         try {
             UpiStaticQRResponse response = upi_Serviceclass.createStaticQr(request);
@@ -90,7 +95,22 @@ private final Upi_Serviceclass upi_Serviceclass;
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new UpiStaticQRResponse(false, null));
         }
+    }*/
+    
+    
+    
+    @PostMapping("/create-static-qr")
+    public ResponseEntity<UpiStaticQRResponse> generateStaticQr(@RequestBody UpiStaticQRRequest request) {
+        try {
+            UpiStaticQRResponse response = upi_Serviceclass.createStaticQr(request);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UpiStaticQRResponse(false, null));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new UpiStaticQRResponse(false, null));
+        }
     }
+
 
   
     //////////////////////////////ENABLE SQR API.s CONTROLLER CODE/////////////////////////
@@ -140,35 +160,72 @@ private final Upi_Serviceclass upi_Serviceclass;
     
    
    ////////////////////////////////////CALL BACK API.s FOR STATIC QR////////////////////
-    
+   
     @PostMapping("/Call-back-staticqr")
     public ResponseEntity<UpiCallbackDecodedData> handleStaticQrCallback(
-            @RequestBody UpiCallbackRequest request,
-            @RequestHeader("timestamp") String timestamp
-    ) {
-        try {
-            // Step 1: Decode Base64
-            byte[] decodedBytes = Base64.getDecoder().decode(request.getResponse());
-            String decodedJson = new String(decodedBytes);
+            @RequestBody UpiCallbackRequest callbackRequest,
+            @RequestHeader("x-verify") String xVerifyHeader) {
 
-            // Step 2: Parse JSON into Java object
-            ObjectMapper objectMapper = new ObjectMapper();
-            UpiCallbackDecodedData data = objectMapper.readValue(decodedJson, UpiCallbackDecodedData.class);
+        UpiCallbackDecodedData response = upi_Serviceclass.handleStaticQrCallback(callbackRequest.getResponse(), xVerifyHeader);
 
-            // Step 3: Proceed with business logic
-            return ResponseEntity.ok(data);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        if (!response.isSuccess()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
-    
-   
-
-	
-	
-	
+        return ResponseEntity.ok(response);
     }
+
+
+    
+    
+    ///////////////////////////////////////CREATE DYNAMIC QR CODE API.s CONTROLLER CODE//////////////////////
+    
+    
+    @PostMapping("/Create-DQR")
+    public ResponseEntity<?> initDynamicQr(@RequestBody DynamicQrInitRequest request) {
+        try {
+            DynamicQrInitResponse response = upi_Serviceclass.createDynamicQR(request);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+	
+	
+	
+    //////////////////////////////CHECK DYNAMIC QR TRANSACTION STATUS API.s////////////////
+    
+    @GetMapping("/check-dynamic-status/{merchantId}/{tranxId}")
+    public ResponseEntity<?> checkDynamicStatus(
+            @PathVariable String merchantId,
+            @PathVariable String tranxId) {
+        try {
+            DynamicPaymentStatusResponse response = upi_Serviceclass.checkDynamicQrStatus(merchantId, tranxId);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+    
+    
+    
+    
+    ////////////////////////////////DYNAMIC QR CALL BACK API.s////////////////////////
+   
+    @PostMapping("/Dqr-callback")
+    public ResponseEntity<DecodedCallbackResponse> handlePhonePeCallback(
+            @RequestHeader("x-verify") String xVerify,
+            @RequestBody Map<String, String> payload
+    ) {
+        String encodedResponse = payload.get("response");
+        DecodedCallbackResponse result = upi_Serviceclass.handleCallback1(encodedResponse, xVerify);
+        return ResponseEntity.ok(result);
+    }
+
+
+
+
     
 	
 }
