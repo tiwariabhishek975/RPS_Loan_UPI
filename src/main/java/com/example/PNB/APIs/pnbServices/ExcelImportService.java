@@ -155,6 +155,15 @@ public class ExcelImportService {
         return repository.findByOperator(operator);
     }
     
+    public double getDataSizeMB(String operator) {
+        Long totalBytes = operator != null ? 
+            repository.getTotalDataSizeBytes(operator) :
+            repository.getTotalDataSizeBytes(null);
+            
+        if(totalBytes == null) totalBytes = 0L;
+        return totalBytes / (1024.0 * 1024.0);
+    }
+    
     public boolean operatorExists(String operator) {
         if (operator == null || operator.isEmpty()) {
             return false;
