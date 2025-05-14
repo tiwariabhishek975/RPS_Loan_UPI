@@ -4,37 +4,39 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
-
 @Data
 @NoArgsConstructor
 public class UpiStaticQRResponse {
-    private boolean success;
+	private boolean success;
+    private String message;
     private StaticQrData data;
-  
-public UpiStaticQRResponse(boolean success, StaticQrData data) {
+    
+public UpiStaticQRResponse(boolean success, String message, StaticQrData data) {
+		super();
 		this.success = success;
+		this.message = message;
 		this.data = data;
 	}
 
 public boolean isSuccess() {
 		return success;
 	}
-
 	public void setSuccess(boolean success) {
 		this.success = success;
 	}
-
 	public StaticQrData getData() {
 		return data;
 	}
-
 	public void setData(StaticQrData data) {
 		this.data = data;
+	}      
+	public String getMessage() {
+		return message;
 	}
-
+	public void setMessage(String message) {
+		this.message = message;
+	}
 	
-        
 	@Data
     @AllArgsConstructor
     @NoArgsConstructor

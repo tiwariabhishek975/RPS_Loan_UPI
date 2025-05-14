@@ -1,5 +1,4 @@
 package com.example.PNB.APIs.dto;
-
 import lombok.Data;
 
 @Data

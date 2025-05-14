@@ -1,7 +1,7 @@
 package com.example.PNB.APIs.PNBEntity;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 
 import javax.persistence.Column;
@@ -12,6 +12,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,137 +23,144 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+
 public class UpiTransactionEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(name = "tranx_id")
-    private String tranxId;
+	@NotNull
+	@Column(name = "tranx_id", unique = true)
+	private String tranxId;
 
-    @Column(name = "userid")
-    private Integer userid;
-    
-    @Column(name = "merchant_id")
-    private String merchantId;
+	@Column(name = "userid")
+	private Integer userid;
 
+	@Column(name = "merchant_id")
+	private String merchantId;
 
-    @Column(name = "mobilenumber", insertable = false, updatable = false)
-    private String mobilenumber;
+	@Column(name = "mobilenumber", insertable = false, updatable = false)
+	private String mobilenumber;
 
-    @ManyToOne
-    @JoinColumn(name = "mobilenumber", referencedColumnName = "mobilenumber", nullable = false)
-    private UpiMerchantRegEntity merchant;
+	@ManyToOne
+	@JoinColumn(name = "store_id", referencedColumnName = "store_id", insertable = false, updatable = false)
+	private UpiMerchantRegEntity merchant;
 
-    @Column(name = "amount")
-    private BigDecimal amount;
+	@NotNull
+	@Column(name = "amount")
+	private Long amount;
 
-    @Column(name = "qr_type")
-    private String qrType;
+	@Column(name = "qr_type")
+	private String qrType;
 
-    @Column(name = "status")
-    private String status;
+	@Column(name = "status")
+	private String status;
 
-    @Column(name = "txnRef_id")
-    private String txnRefId;
+	@Column(name = "txn_ref_id")
+	private String txnRefId;
 
-    @Column(name = "merchent_order_id")
-    private String merchentOrderId;
+	@Column(name = "merchent_order_id")
+	private String merchentOrderId;
 
-    @Column(name = "store_id")
-    private String storeId;
-    
-    @Column(name = "terminal_id")
-    private String terminalId;
-    
+	@Column(name = "store_id", insertable = false, updatable = false)
+	private String storeId;
 
-    @Column(name = "sqr_intend")
-    private String sqrIntend;
+	@Column(name = "terminal_id")
+	private String terminalId;
 
-    @Column(name = "static_qr")
-    private String staticQr;
+	@Column(name = "sqr_intend")
+	private String sqrIntend;
 
-    @Column(name = "order_id")
-    private String orderId;
+	@Column(name = "static_qr")
+	private String staticQr;
 
-    @Column(name = "invoice_no")
-    private String invoiceNo;
+	@Column(name = "order_id")
+	private String orderId;
 
-    @Column(name = "invoice_date")
-    private LocalDate invoiceDate;
+	@Column(name = "invoice_no")
+	private String invoiceNumber;
 
-    @Column(name = "invoice_name")
-    private String invoiceName;
+	@Column(name = "invoice_date")
+	private LocalDate invoiceDate;
 
-    @Column(name = "amount_restriction_type", nullable = false)
-    private String amountRestrictionType;
-    
-    @Column(name = "message", columnDefinition = "TEXT")
-    private String message;
+	@Column(name = "invoice_name")
+	private String invoiceName;
 
-    @Column(name = "s_gst")
-    private String sGst;
+	@NotNull
+	@Column(name = "amount_restriction_type")
+	private String amountRestrictionType;
 
-    @Column(name = "i_gst")
-    private String iGst;
+	@Column(name = "message", columnDefinition = "TEXT")
+	private String message;
 
-    @Column(name = "utr")
-    private String utr;
+	@NotNull
+	@Column(name = "gst")
+	private Long gst;
 
-    @Column(name = "gst_percentage")
-    private String gstPercentage;
+	@NotNull
+	@Column(name = "cgst")
+	private Long cgst;
 
-    @Column(name = "dynamic_qr")
-    private String dynamicQr;
+	@Column(name = "cess")
+	private Long cess;
 
-    @Column(name = "payment_status")
-    private String paymentStatus;
+	@NotNull
+	@Column(name = "s_gst")
+	private Long sgst;
 
-    @Column(name = "payment_response_code")
-    private String paymentResponseCode;
+	@NotNull
+	@Column(name = "i_gst")
+	private Long igst;
 
-    @Column(name = "payment_mode")
-    private String paymentMode;
+	@NotNull
+	@Column(name = "gst_incentive")
+	private Long gstIncentive;
 
-    @Column(name = "payment_mode_amount")
-    private String paymentModeAmount;
+	@Column(name = "utr")
+	private String utr;
 
-    @Column(name = "payment_ref_id")
-    private String paymentRefId;
+	@Column(name = "gst_percentage")
+	private Double gstPercentage;
 
-    @Column(name = "payment_code_status")
-    private String paymentCodeStatus;
+	@Column(name = "dynamic_qr")
+	private String dynamicQr;
 
-    @Column(name = "refund_status")
-    private String refundStatus;
+	@Column(name = "payment_status")
+	private String paymentStatus;
 
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
+	@Column(name = "payment_response_code")
+	private String paymentResponseCode;
 
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
-    
-    
-    
+	@Column(name = "payment_mode")
+	private String paymentMode;
 
-	
+	@Column(name = "payment_mode_amount")
+	private String paymentModeAmount;
 
-	public String getMerchantId() {
-		return merchantId;
-	}
+	@Column(name = "payment_ref_id")
+	private String paymentRefId;
 
-	public void setMerchantId(String merchantId) {
-		this.merchantId = merchantId;
-	}
+	@Column(name = "payment_code_status")
+	private String paymentCodeStatus;
 
-	public String getAmountRestrictionType() {
-		return amountRestrictionType;
-	}
+	@Column(name = "refund_status")
+	private String refundStatus;
 
-	public void setAmountRestrictionType(String amountRestrictionType) {
-		this.amountRestrictionType = amountRestrictionType;
-	}
+	@Column(name = "created_at")
+	private LocalDateTime createdAt;
+
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
+
+	@Column(name = "provider_reference_id")
+	private String providerReferenceId;
+
+	@Column(name = "sub_merchant_id")
+	private String subMerchentId;
+
+	@Column(name = "qr_codeid")
+	private String qrCodeId;
 
 	public Long getId() {
 		return id;
@@ -178,6 +186,14 @@ public class UpiTransactionEntity {
 		this.userid = userid;
 	}
 
+	public String getMerchantId() {
+		return merchantId;
+	}
+
+	public void setMerchantId(String merchantId) {
+		this.merchantId = merchantId;
+	}
+
 	public String getMobilenumber() {
 		return mobilenumber;
 	}
@@ -194,11 +210,11 @@ public class UpiTransactionEntity {
 		this.merchant = merchant;
 	}
 
-	public BigDecimal getAmount() {
+	public Long getAmount() {
 		return amount;
 	}
 
-	public void setAmount(BigDecimal amount) {
+	public void setAmount(Long amount) {
 		this.amount = amount;
 	}
 
@@ -234,6 +250,14 @@ public class UpiTransactionEntity {
 		this.merchentOrderId = merchentOrderId;
 	}
 
+	public String getStoreId() {
+		return storeId;
+	}
+
+	public void setStoreId(String storeId) {
+		this.storeId = storeId;
+	}
+
 	public String getTerminalId() {
 		return terminalId;
 	}
@@ -266,20 +290,12 @@ public class UpiTransactionEntity {
 		this.orderId = orderId;
 	}
 
-	public String getStoreId() {
-		return storeId;
+	public String getInvoiceNumber() {
+		return invoiceNumber;
 	}
 
-	public void setStoreId(String storeId) {
-		this.storeId = storeId;
-	}
-
-	public String getInvoiceNo() {
-		return invoiceNo;
-	}
-
-	public void setInvoiceNo(String invoiceNo) {
-		this.invoiceNo = invoiceNo;
+	public void setInvoiceNumber(String invoiceNumber) {
+		this.invoiceNumber = invoiceNumber;
 	}
 
 	public LocalDate getInvoiceDate() {
@@ -298,6 +314,14 @@ public class UpiTransactionEntity {
 		this.invoiceName = invoiceName;
 	}
 
+	public String getAmountRestrictionType() {
+		return amountRestrictionType;
+	}
+
+	public void setAmountRestrictionType(String amountRestrictionType) {
+		this.amountRestrictionType = amountRestrictionType;
+	}
+
 	public String getMessage() {
 		return message;
 	}
@@ -306,20 +330,52 @@ public class UpiTransactionEntity {
 		this.message = message;
 	}
 
-	public String getsGst() {
-		return sGst;
+	public Long getGst() {
+		return gst;
 	}
 
-	public void setsGst(String sGst) {
-		this.sGst = sGst;
+	public void setGst(Long gst) {
+		this.gst = gst;
 	}
 
-	public String getiGst() {
-		return iGst;
+	public Long getCgst() {
+		return cgst;
 	}
 
-	public void setiGst(String iGst) {
-		this.iGst = iGst;
+	public void setCgst(Long cgst) {
+		this.cgst = cgst;
+	}
+
+	public Long getCess() {
+		return cess;
+	}
+
+	public void setCess(Long cess) {
+		this.cess = cess;
+	}
+
+	public Long getSgst() {
+		return sgst;
+	}
+
+	public void setSgst(Long sgst) {
+		this.sgst = sgst;
+	}
+
+	public Long getIgst() {
+		return igst;
+	}
+
+	public void setIgst(Long igst) {
+		this.igst = igst;
+	}
+
+	public Long getGstIncentive() {
+		return gstIncentive;
+	}
+
+	public void setGstIncentive(Long gstIncentive) {
+		this.gstIncentive = gstIncentive;
 	}
 
 	public String getUtr() {
@@ -330,11 +386,11 @@ public class UpiTransactionEntity {
 		this.utr = utr;
 	}
 
-	public String getGstPercentage() {
+	public Double getGstPercentage() {
 		return gstPercentage;
 	}
 
-	public void setGstPercentage(String gstPercentage) {
+	public void setGstPercentage(Double gstPercentage) {
 		this.gstPercentage = gstPercentage;
 	}
 
@@ -417,8 +473,30 @@ public class UpiTransactionEntity {
 	public void setUpdatedAt(LocalDateTime updatedAt) {
 		this.updatedAt = updatedAt;
 	}
-    
-    
-    
 
+	public String getProviderReferenceId() {
+		return providerReferenceId;
+	}
+
+	public void setProviderReferenceId(String providerReferenceId) {
+		this.providerReferenceId = providerReferenceId;
+	}
+
+	public String getSubMerchentId() {
+		return subMerchentId;
+	}
+
+	public void setSubMerchentId(String subMerchentId) {
+		this.subMerchentId = subMerchentId;
+	}
+
+	public String getQrCodeId() {
+		return qrCodeId;
+	}
+
+	public void setQrCodeId(String qrCodeId) {
+		this.qrCodeId = qrCodeId;
+	}
+	
+	
 }

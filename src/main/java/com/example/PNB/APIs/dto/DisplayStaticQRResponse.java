@@ -2,12 +2,11 @@ package com.example.PNB.APIs.dto;
 
 import java.time.LocalDateTime;
 
-import lombok.AllArgsConstructor;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-//@AllArgsConstructor
 @NoArgsConstructor
 public class DisplayStaticQRResponse {
     private String tranxId;
@@ -24,10 +23,7 @@ public class DisplayStaticQRResponse {
     private LocalDateTime createdAt;
     private int responseStatus; // 1 = found, 0 = not found
     private LocalDateTime timestamp;
-    
-    
-    
-    
+   
 		public DisplayStaticQRResponse(String tranxId, String merchantId, String mobileNumber, String staticQr,
 			String qrType, String message, String storeId, String terminalId, String sqrIntend,
 			String amountRestrictionType, String status, LocalDateTime createdAt, int responseStatus,

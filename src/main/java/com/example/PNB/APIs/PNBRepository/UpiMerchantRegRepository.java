@@ -13,14 +13,14 @@ import com.example.PNB.APIs.PNBEntity.UpiMerchantRegEntity;
 import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 
 @Repository
-public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEntity, Long> {
-	
+public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEntity, Long> {	
 	Optional<UpiMerchantRegEntity> findByMobilenumber_MobileNo(String mobilenumber);
 	
 	@Query("SELECT m FROM UpiMerchantRegEntity m WHERE m.mobilenumber.mobileNo = :mobileNo")
 	Optional<UpiMerchantRegEntity> findByMobileNo(@Param("mobileNo") String mobileNo);
 	
 	boolean existsByMobilenumber(UserMasterEntity mobilenumber);
+	Optional<UpiMerchantRegEntity> findByStoreId(String storeId);
 		
 }
 	
