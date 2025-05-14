@@ -16,7 +16,6 @@ public interface UpiTransactionRepository extends JpaRepository<UpiTransactionEn
 	 Optional<UpiTransactionEntity> findByTranxIdAndMerchant_BankMerchantId(String qrCodeId, String merchantId);
 	 Optional<UpiTransactionEntity> findTopByMobilenumberAndMerchantIdOrderByCreatedAtDesc(String mobileNumber, String merchantId);
 	 Optional<UpiTransactionEntity> findByTranxId(String tranxId); // ✅ Required for callback service
-	 //Optional<UpiTransactionEntity> findByTranxIdAndMerchant_BankMerchantId(String tranxId, String merchantId); 
 }
 	 
 	 

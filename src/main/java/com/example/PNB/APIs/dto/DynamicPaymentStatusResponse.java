@@ -1,5 +1,8 @@
 package com.example.PNB.APIs.dto;
 
+import javax.validation.constraints.NotNull;
+
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -8,15 +11,23 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DynamicPaymentStatusResponse {
-    private String tranxId;
-    private String merchantId;
-    private Long amount;
-    private String paymentStatus;
-    private String paymentResponseCode;
-    private String paymentMode;
-    private String utr;
-    private String providerReferenceId;
-    private String message;
+	@NotNull(message = "Transaction ID must not be null")
+	private String tranxId;
+
+	@NotNull(message = "Merchant ID must not be null")
+	private String merchantId;
+
+	@NotNull(message = "Amount must not be null")
+	@Positive(message = "Amount must be greater than 0")
+	private Long amount;
+
+	private String paymentStatus;
+	private String paymentResponseCode;
+	private String paymentMode;
+	private String utr;
+	private String providerReferenceId;
+	private String message;
+
     
     
     

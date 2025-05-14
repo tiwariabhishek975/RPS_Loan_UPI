@@ -1,6 +1,7 @@
 package com.example.PNB.APIs.pnbController;
 
 import java.util.Collections;
+
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +37,6 @@ import com.example.PNB.APIs.dto.UpiStaticQRRequest;
 import com.example.PNB.APIs.dto.UpiStaticQRResponse;
 import com.example.PNB.APIs.dto.UpiStaticQrActionResponse;
 import com.example.PNB.APIs.dto.UpiStatusCheckResponse;
-import com.example.PNB.APIs.exceptions.TransactionNotFoundException;
 import com.example.PNB.APIs.pnbServices.Upi_Serviceclass;
 
 
@@ -81,33 +81,18 @@ private final Upi_Serviceclass upi_Serviceclass;
     
     
     ////////////////////GENERATE STATIC QR API.s Controller/////////////// Need to store all the data in transaction table
-    
-    
-    /*@PostMapping("/create-static-qr")
-    public ResponseEntity<UpiStaticQRResponse> generateStaticQr(@RequestBody UpiStaticQRRequest request) {
-        try {
-            UpiStaticQRResponse response = upi_Serviceclass.createStaticQr(request);
-            return ResponseEntity.ok(response);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new UpiStaticQRResponse(false, null));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new UpiStaticQRResponse(false, null));
-        }
-    }*/
-    
-    
-    
+   
     @PostMapping("/create-static-qr")
     public ResponseEntity<UpiStaticQRResponse> generateStaticQr(@RequestBody UpiStaticQRRequest request) {
         try {
-            UpiStaticQRResponse response = upi_Serviceclass.createStaticQr(request);
+            UpiStaticQRResponse response =  upi_Serviceclass.createStaticQr(request);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new UpiStaticQRResponse(false, null));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new UpiStaticQRResponse(false, e.getMessage(), null));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new UpiStaticQRResponse(false, null));
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new UpiStaticQRResponse(false, "Internal server error", null));
         }
     }
 
@@ -150,9 +135,10 @@ private final Upi_Serviceclass upi_Serviceclass;
     @GetMapping("transaction/{merchantId}/{transactionId}/status")
     public ResponseEntity<UpiStatusCheckResponse> checkStatus(
             @PathVariable String merchantId,
-            @PathVariable String transactionId) {
+            //@PathVariable String tranxId) {
+            @PathVariable("transactionId") String tranxId) {
 
-        UpiStatusCheckResponse response = upi_Serviceclass.checkStatus(merchantId, transactionId);
+        UpiStatusCheckResponse response = upi_Serviceclass.checkStatus(merchantId, tranxId);
         return ResponseEntity.ok(response);
     }
     

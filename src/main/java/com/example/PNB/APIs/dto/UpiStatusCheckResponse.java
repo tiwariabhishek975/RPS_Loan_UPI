@@ -1,14 +1,11 @@
 package com.example.PNB.APIs.dto;
 
-import java.math.BigDecimal;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-//@AllArgsConstructor
 public class UpiStatusCheckResponse {
     private boolean success;
     private String code;
@@ -24,7 +21,6 @@ public class UpiStatusCheckResponse {
 	}
 
 	@Data
-    //@NoArgsConstructor
     @AllArgsConstructor
     public static class StatusData {
 		private String tranxId;
@@ -38,10 +34,7 @@ public class UpiStatusCheckResponse {
         private String waitTimeMessage;
         private TransactionContext transactionContext;
         
-        public StatusData() {} // Required default constructor
-
-		
-		
+        public StatusData() {} // Required default constructor	
 		public StatusData(String tranxId, String merchantId, String providerReferenceId, Long amount,
 				String paymentState, String payResponseCode, String merchantOrderId, String utr, String waitTimeMessage,
 				TransactionContext transactionContext) {
@@ -57,21 +50,12 @@ public class UpiStatusCheckResponse {
 			this.waitTimeMessage = waitTimeMessage;
 			this.transactionContext = transactionContext;
 		}
-
-
-
 		public String getTranxId() {
 			return tranxId;
 		}
-
-
-
 		public void setTranxId(String tranxId) {
 			this.tranxId = tranxId;
 		}
-
-
-
 		public String getMerchantId() {
 			return merchantId;
 		}
@@ -83,16 +67,13 @@ public class UpiStatusCheckResponse {
 		}
 		public void setProviderReferenceId(String providerReferenceId) {
 			this.providerReferenceId = providerReferenceId;
-		}
-		
+		}		
 		public Long getAmount() {
 			return amount;
 		}
-
 		public void setAmount(Long amount) {
 			this.amount = amount;
 		}
-
 		public String getPaymentState() {
 			return paymentState;
 		}
@@ -128,15 +109,11 @@ public class UpiStatusCheckResponse {
 		}
 		public void setTransactionContext(TransactionContext transactionContext) {
 			this.transactionContext = transactionContext;
-		}
-        
-        
-        
+		}      
     }
 
     @Data
     @NoArgsConstructor
-    //@AllArgsConstructor
     public static class TransactionContext {
         private String storeId;
         private String terminalId;
@@ -158,46 +135,33 @@ public class UpiStatusCheckResponse {
 		}
 		public void setTerminalId(String terminalId) {
 			this.terminalId = terminalId;
-		}
-        
-        
+		}        
     }
 
 	public boolean isSuccess() {
 		return success;
 	}
-
 	public void setSuccess(boolean success) {
 		this.success = success;
 	}
-
 	public String getCode() {
 		return code;
 	}
-
 	public void setCode(String code) {
 		this.code = code;
 	}
-
 	public String getMessage() {
 		return message;
 	}
-
 	public void setMessage(String message) {
 		this.message = message;
 	}
-
 	public StatusData getData() {
 		return data;
 	}
-
 	public void setData(StatusData data) {
 		this.data = data;
-	}
-    
-    
-    
-    
+	}    
 }
 
 

@@ -11,6 +11,7 @@ public class UpiCallbackDecodedData {
     private String message;
     private CallbackData data;
 
+   
     @Data
     public static class CallbackData {
     	
@@ -102,9 +103,7 @@ public class UpiCallbackDecodedData {
 		}
 		public void setUtr(String utr) {
 			this.utr = utr;
-		}
-        
-        
+		}        
     }
 
     @Data
@@ -122,9 +121,7 @@ public class UpiCallbackDecodedData {
 		}
 		public void setTerminalId(String terminalId) {
 			this.terminalId = terminalId;
-		}
-        
-        
+		}        
     }
 
 	public boolean isSuccess() {
@@ -157,7 +154,5 @@ public class UpiCallbackDecodedData {
 
 	public void setData(CallbackData data) {
 		this.data = data;
-	}
-    
-    
+	}    
 }

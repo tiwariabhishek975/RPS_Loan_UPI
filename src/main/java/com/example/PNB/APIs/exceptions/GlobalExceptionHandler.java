@@ -57,14 +57,16 @@ public class GlobalExceptionHandler {
  // Handle custom exceptions
     @ExceptionHandler(TransactionNotFoundException.class)
     public ResponseEntity<Object> handleTransactionNotFoundException(
-    		TransactionNotFoundException ex, WebRequest request) {
+            TransactionNotFoundException ex, WebRequest request) {
 
         Map<String, Object> response = new HashMap<>();
-        response.put("status", HttpStatus.OK.value()); // 200 status in response body
+        response.put("status", HttpStatus.NOT_FOUND.value()); // 404 in body
+        response.put("error", "Transaction Not Found");
         response.put("message", ex.getMessage());
 
-        return new ResponseEntity<>(response, HttpStatus.OK); // 200 status in response entity
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND); // 404 in header
     }
+
     
 
     // Handle generic exceptions

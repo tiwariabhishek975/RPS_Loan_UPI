@@ -1,5 +1,4 @@
 package com.example.PNB.APIs.dto;
-
 import lombok.Data;
 
 @Data
@@ -13,7 +12,5 @@ public class DynamicQRCallBackRequest {
 	public void setResponse(String response) {
 		this.response = response;
 	}
-    
-    
     
 }

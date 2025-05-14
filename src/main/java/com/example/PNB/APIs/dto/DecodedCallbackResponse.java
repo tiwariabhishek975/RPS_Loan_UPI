@@ -6,17 +6,13 @@ import lombok.Data;
 
 @Data
 public class DecodedCallbackResponse {
+	
     private boolean success;
     private String code;
     private String message;
     private CallbackData data;
-    
-    
-
-	
-
-	@Data
-    public static class CallbackData {
+  @Data
+  public static class CallbackData {
 		private String tranxId;
         private String merchantId;
         private String providerReferenceId;
@@ -26,6 +22,8 @@ public class DecodedCallbackResponse {
         private List<PaymentMode> paymentModes;
         private TransactionContext transactionContext;
         private String merchantOrderId;
+		
+		
 		
 		public String getTranxId() {
 			return tranxId;
@@ -80,9 +78,7 @@ public class DecodedCallbackResponse {
 		}
 		public void setMerchantOrderId(String merchantOrderId) {
 			this.merchantOrderId = merchantOrderId;
-		}
-        
-        
+		}        
     }
 
     @Data
@@ -107,9 +103,7 @@ public class DecodedCallbackResponse {
 		}
 		public void setUtr(String utr) {
 			this.utr = utr;
-		}
-        
-        
+		}       
     }
 
     @Data
@@ -118,8 +112,6 @@ public class DecodedCallbackResponse {
         private String storeId;
         private String terminalId;
         private String merchantOrderId;
-        
-        
         
 		public String getMerchantOrderId() {
 			return merchantOrderId;
@@ -145,10 +137,7 @@ public class DecodedCallbackResponse {
 		public void setTerminalId(String terminalId) {
 			this.terminalId = terminalId;
 		}
-		
-		
-        
-        
+	     
     }
 
 	public boolean isSuccess() {
@@ -181,7 +170,5 @@ public class DecodedCallbackResponse {
 
 	public void setData(CallbackData data) {
 		this.data = data;
-	}
-    
-    
+	}   
 }

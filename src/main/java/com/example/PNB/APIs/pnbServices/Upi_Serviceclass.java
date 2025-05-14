@@ -1,11 +1,14 @@
 package com.example.PNB.APIs.pnbServices;
 
 import java.nio.charset.StandardCharsets;
+
+
 import java.time.LocalDate;
 
 import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +28,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import org.apache.commons.codec.digest.DigestUtils;
-
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import com.example.PNB.APIs.PNBEntity.UpiMerchantRegEntity;
@@ -34,7 +38,6 @@ import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 import com.example.PNB.APIs.PNBRepository.UpiMerchantRegRepository;
 import com.example.PNB.APIs.PNBRepository.UpiTransactionRepository;
 import com.example.PNB.APIs.PNBRepository.UserMasterRepository;
-import com.example.PNB.APIs.Utility.Base64Util;
 import com.example.PNB.APIs.dto.DecodedCallbackResponse;
 import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
 import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
@@ -49,6 +52,7 @@ import com.example.PNB.APIs.dto.UpiStaticQRRequest;
 import com.example.PNB.APIs.dto.UpiStaticQRResponse;
 import com.example.PNB.APIs.dto.UpiStaticQrActionResponse;
 import com.example.PNB.APIs.dto.UpiStatusCheckResponse;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -199,89 +203,114 @@ public class Upi_Serviceclass {
     
     /////////////////////////GENERATE STATIC QR CODE SERVICE CLASS CODE/////////////////
     
+    
     private final String saltKey = "your_salt_key"; // From third-party provider
     private final String saltIndex = "1"; // example
-    private final String qrUrl = "https://mercury-uat.pe.com/enterprise-sandbox/v1/sqr";
-    //private final String qrUrl = "https://mercury-uat.phonepe.com/enterprise-sandbox/v1/sqr";
+    //private final String qrUrl = "https://mercury-uat.pe.com/enterprise-sandbox/v1/sqr";
+    private final String qrUrl = "https://mercury-uat.phonepe.com/enterprise-sandbox/v1/sqr";
  
     @Transactional
     public UpiStaticQRResponse createStaticQr(UpiStaticQRRequest request) throws JsonProcessingException {
+        // 1. Validate merchant by storeId only
+        UpiMerchantRegEntity merchant = upiMerchantRegRepository.findByStoreId(request.getStoreId())
+                .orElseThrow(() -> new RuntimeException(
+                    "Merchant not found with storeId: " + request.getStoreId()
+                ));
 
-        // 1. Validate mobile number
-        UpiMerchantRegEntity merchant = upiMerchantRegRepository.findByMobilenumber_MobileNo(request.getMobileNumber())
-                .orElseThrow(() -> new RuntimeException("Merchant not found"));
+        // 2. Create payload with all required fields
+        Map<String, Object> payloadMap = new LinkedHashMap<>();
+        payloadMap.put("merchantId", request.getMerchantId());
+        payloadMap.put("storeId", request.getStoreId());
+        payloadMap.put("terminalId", merchant.getTerminalId());
+        payloadMap.put("orderId", request.getOrderId());
+        payloadMap.put("amountRestrictionType", request.getAmountRestrictionType());
+        payloadMap.put("activeTill", request.getActiveTill());
+        
+        if(request.getMessage() != null) {
+            payloadMap.put("message", request.getMessage());
+        }
 
-        // 2. Create payload
-        Map<String, Object> payloadMap = Map.of(
-                "merchantId", request.getMerchantId(),
-                "storeId", request.getStoreId(),
-                "orderId", request.getOrderId(),
-                "message", request.getMessage(),
-                "amountRestrictionType", request.getAmountRestrictionType(),
-                "activeTill", request.getActiveTill(),
-                "mobilenumber", request.getMobileNumber()
-        );
-
-        String payloadJson = new ObjectMapper().writeValueAsString(payloadMap);
+        // 3. Convert to base64 payload
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        String payloadJson = objectMapper.writeValueAsString(payloadMap);
         String base64Payload = Base64.getEncoder().encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8));
 
-        // 3. Create X-VERIFY header
+        // 4. Create X-VERIFY header
         String verifyString = base64Payload + "/v1/sqr" + saltKey;
         String sha256Hash = DigestUtils.sha256Hex(verifyString);
         String xVerifyHeader = sha256Hash + "###" + saltIndex;
 
-        // 4. Send request
+        // 5. Prepare request headers
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("X-VERIFY", xVerifyHeader);
+        headers.set("X-MERCHANT-ID", request.getMerchantId());
 
-        HttpEntity<Map<String, String>> entity = new HttpEntity<>(Map.of("request", base64Payload), headers);
+        // 6. Create request entity
+        Map<String, String> requestBody = new HashMap<>();
+        requestBody.put("request", base64Payload);
+        HttpEntity<Map<String, String>> entity = new HttpEntity<>(requestBody, headers);
 
-        ResponseEntity<UpiStaticQRResponse> response = restTemplate.exchange(
-                qrUrl,
-                HttpMethod.POST,
-                entity,
-                UpiStaticQRResponse.class
-        );
+        // 7. Make API call with proper error handling
+        try {
+            ResponseEntity<UpiStaticQRResponse> response = restTemplate.exchange(
+                    qrUrl,
+                    HttpMethod.POST,
+                    entity,
+                    UpiStaticQRResponse.class
+            );
 
-        UpiStaticQRResponse responseBody = response.getBody();
-        if (responseBody == null || !responseBody.isSuccess()) {
-            throw new RuntimeException("QR API failed or returned invalid response");
+            if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
+                throw new RuntimeException("PhonePe API returned invalid response");
+            }
+
+            UpiStaticQRResponse responseBody = response.getBody();
+            
+            // 8. Save transaction
+            saveTransaction(request, merchant, responseBody);
+            
+            return responseBody;
+            
+        } catch (ResourceAccessException e) {
+            logger.error("Network error calling PhonePe API", e);
+            throw new RuntimeException("Failed to connect to PhonePe API. Please check network connectivity and API URL.");
+        } catch (HttpClientErrorException e) {
+            logger.error("PhonePe API error: {} - {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new RuntimeException("PhonePe API request failed: " + e.getResponseBodyAsString());
+        } catch (Exception e) {
+            logger.error("Unexpected error creating static QR", e);
+            throw new RuntimeException("Failed to create static QR: " + e.getMessage());
         }
+    }
 
-        // 5. Save Transaction
-        UpiStaticQRResponse.StaticQrData data = responseBody.getData();
-
+    private void saveTransaction(UpiStaticQRRequest request, 
+                               UpiMerchantRegEntity merchant,
+                               UpiStaticQRResponse response) {
         UpiTransactionEntity txn = new UpiTransactionEntity();
+        txn.setMerchant(merchant);
         txn.setMerchantId(request.getMerchantId());
-        txn.setTranxId(data.getStaticQrCodeId());
+        txn.setStoreId(request.getStoreId());
+        txn.setTerminalId(merchant.getTerminalId());
         txn.setMerchentOrderId(request.getOrderId());
         txn.setMessage(request.getMessage());
         txn.setQrType("STATIC");
-        txn.setStoreId(data.getStoreId());
-        txn.setTerminalId(data.getTerminalId());
-        txn.setSqrIntend(data.getIntent());
-        txn.setStaticQr(data.getStaticQrCodeId());
-        txn.setAmountRestrictionType(data.getAmountRestrictionType());
+        txn.setAmountRestrictionType(request.getAmountRestrictionType());
+        txn.setStatus("INITIATED");
         txn.setCreatedAt(LocalDateTime.now());
         txn.setUpdatedAt(LocalDateTime.now());
-        txn.setStatus("ENABLED");
-        txn.setMobilenumber(request.getMobileNumber());
-        txn.setMerchant(merchant);
-        txn.setGst(0L);
-        txn.setCgst(0L);
-        txn.setSgst(0L);
-        txn.setIgst(0L);
-        txn.setGstIncentive(0L);
-
+        
+        if(response.getData() != null) {
+            txn.setTranxId(response.getData().getStaticQrCodeId());
+            txn.setSqrIntend(response.getData().getIntent());
+            txn.setStaticQr(response.getData().getStaticQrCodeId());
+            txn.setStatus("CREATED");
+        }
+        
         upiTransactionRepository.save(txn);
-
-        return responseBody;
     }
 
-    
-    
-    
+        
  //////////////////////////////////ENABLE & DISABLE STATIC QR API SERVICE CODE///////////////////////////
    
     private final String baseQrUrl = "https://mercury-uat.pe.com/enterprise-sandbox/v1/sqr";
@@ -375,10 +404,6 @@ public class Upi_Serviceclass {
 
    
     //////////////////////////////////CHECK STATIC QR TRANSACTION API SERVICE CODE////////////////////////
-    
-    
-    //private final String saltKey = "your_salt_key";
-    //private final String saltIndex = "1";
 
     private final String baseUrl = "https://mercury-uat.pe.com/enterprise-sandbox";
 
@@ -413,10 +438,6 @@ public class Upi_Serviceclass {
 
         if (!success || dataNode == null) {
             UpiStatusCheckResponse.StatusData failedData = new UpiStatusCheckResponse.StatusData();
-        	
-        	//UpiStatusCheckResponse outer = new UpiStatusCheckResponse();
-        	//UpiStatusCheckResponse.StatusData failedData = outer.new StatusData();  // Required for non-static inner classes
-
 
             failedData.setMerchantId(merchantId);
             failedData.setTranxId(tranxId);
@@ -466,8 +487,6 @@ public class Upi_Serviceclass {
             );
         }
         
-        
-
         Long amount = dataNode.get("amount").asLong() / 100;
 
         UpiStatusCheckResponse.StatusData statusData = new UpiStatusCheckResponse.StatusData(
@@ -493,9 +512,7 @@ public class Upi_Serviceclass {
         return hash + "###" + saltIndex;
     }
     
-    
-    
-    
+   
     //////////////////////////////CALL BACK API FOR STATIC QR SERVICE CODE////////////////////////////
     
     public UpiCallbackDecodedData handleStaticQrCallback(String base64Response, String xVerifyHeader) {
@@ -545,9 +562,6 @@ public class Upi_Serviceclass {
             return response;
         }
     }
-
-
-
     
     
     
@@ -725,8 +739,6 @@ public class Upi_Serviceclass {
 
 
 ////////////////////////////////////Dynamic QR Call Back API Service class///////////////////////////////////
-   
-   
     
     public DecodedCallbackResponse handleCallback1(String base64Response, String xVerifyHeader) {
         try {
@@ -765,7 +777,9 @@ public class Upi_Serviceclass {
 
             return decodedCallback;
 
-        } catch (Exception ex) {
+        } 
+        
+        catch (Exception ex) {
             DecodedCallbackResponse errorResponse = new DecodedCallbackResponse();
             errorResponse.setSuccess(false);
             errorResponse.setCode("PAYMENT_ERROR");
@@ -775,18 +789,7 @@ public class Upi_Serviceclass {
             errorResponse.setData(errorData); // still set data with possible null fields
             return errorResponse;
         }
+
     }
-
-    
-    
-    
-    
-
-
-
-
-
-
-
 
 }
