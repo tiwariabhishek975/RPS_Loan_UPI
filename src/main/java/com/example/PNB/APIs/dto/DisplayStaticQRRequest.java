@@ -3,21 +3,15 @@ import lombok.Data;
 
 @Data
 public class DisplayStaticQRRequest {
-    private String mobileNumber;
-    private String merchantId;
-	public String getMobileNumber() {
-		return mobileNumber;
+	private String mobileNo;
+
+	public String getMobileNo() {
+		return mobileNo;
 	}
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
+
+	public void setMobileNo(String mobileNo) {
+		this.mobileNo = mobileNo;
 	}
-	public String getMerchantId() {
-		return merchantId;
-	}
-	public void setMerchantId(String merchantId) {
-		this.merchantId = merchantId;
-	}
-    
-    
-    
+	
+	
 }

@@ -96,7 +96,33 @@ public class UpiMerchantRegEntity implements Serializable {
     @Column(name = "timestamp")
     private LocalDateTime timestamp;
 
+    @Column(name = "status")
     private String status;
+    
+    @Column(name = "static_qr_code_id")  
+    private String staticQrCodeId;
+
+    @Column(name = "sqr_intent")         
+    private String sqrIntent;
+
+    
+    
+    
+	public String getStaticQrCodeId() {
+		return staticQrCodeId;
+	}
+
+	public void setStaticQrCodeId(String staticQrCodeId) {
+		this.staticQrCodeId = staticQrCodeId;
+	}
+
+	public String getSqrIntent() {
+		return sqrIntent;
+	}
+
+	public void setSqrIntent(String sqrIntent) {
+		this.sqrIntent = sqrIntent;
+	}
 
 	public Long getId() {
 		return id;

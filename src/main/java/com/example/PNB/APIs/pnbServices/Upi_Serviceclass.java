@@ -221,7 +221,7 @@ public class Upi_Serviceclass {
         Map<String, Object> payloadMap = new LinkedHashMap<>();
         payloadMap.put("merchantId", request.getMerchantId());
         payloadMap.put("storeId", request.getStoreId());
-        payloadMap.put("terminalId", merchant.getTerminalId());
+        //payloadMap.put("terminalId", merchant.getTerminalId());
         payloadMap.put("orderId", request.getOrderId());
         payloadMap.put("amountRestrictionType", request.getAmountRestrictionType());
         payloadMap.put("activeTill", request.getActiveTill());
@@ -285,8 +285,8 @@ public class Upi_Serviceclass {
     }
 
     private void saveTransaction(UpiStaticQRRequest request, 
-                               UpiMerchantRegEntity merchant,
-                               UpiStaticQRResponse response) {
+            UpiMerchantRegEntity merchant,
+            UpiStaticQRResponse response) {
         UpiTransactionEntity txn = new UpiTransactionEntity();
         txn.setMerchant(merchant);
         txn.setMerchantId(request.getMerchantId());
@@ -299,16 +299,24 @@ public class Upi_Serviceclass {
         txn.setStatus("INITIATED");
         txn.setCreatedAt(LocalDateTime.now());
         txn.setUpdatedAt(LocalDateTime.now());
-        
-        if(response.getData() != null) {
-            txn.setTranxId(response.getData().getStaticQrCodeId());
-            txn.setSqrIntend(response.getData().getIntent());
-            txn.setStaticQr(response.getData().getStaticQrCodeId());
-            txn.setStatus("CREATED");
-        }
-        
-        upiTransactionRepository.save(txn);
-    }
+
+         if(response.getData() != null) {
+        String staticQrCodeId = response.getData().getStaticQrCodeId();
+        String intent = response.getData().getIntent();
+
+        txn.setTranxId(staticQrCodeId);
+        txn.setSqrIntend(intent);
+        txn.setStaticQr(staticQrCodeId);
+        txn.setStatus("CREATED");
+
+        // Also update the merchant registration table
+        merchant.setStaticQrCodeId(staticQrCodeId);
+        merchant.setSqrIntent(intent);
+        upiMerchantRegRepository.save(merchant);
+       }
+
+       upiTransactionRepository.save(txn);
+   }
 
         
  //////////////////////////////////ENABLE & DISABLE STATIC QR API SERVICE CODE///////////////////////////
@@ -355,48 +363,44 @@ public class Upi_Serviceclass {
     
     ///////////////////////////////////DISPLAY STATIC QR API SERVICE CLASS CODE//////////////////////////
     
-    
-   
-
     public DisplayStaticQRResponse getStaticQrDetails(DisplayStaticQRRequest request) {
-        Optional<UpiTransactionEntity> optionalTxn = upiTransactionRepository
-            .findTopByMobilenumberAndMerchantIdOrderByCreatedAtDesc(request.getMobileNumber(), request.getMerchantId());
+        Optional<UpiMerchantRegEntity> optionalMerchant = upiMerchantRegRepository
+            .findByMobileNo(request.getMobileNo());
 
-        if (optionalTxn.isPresent()) {
-            UpiTransactionEntity txn = optionalTxn.get();
+        if (optionalMerchant.isPresent()) {
+            UpiMerchantRegEntity merchant = optionalMerchant.get();
 
             return new DisplayStaticQRResponse(
-                txn.getTranxId(),
-                txn.getMerchantId(),
-                txn.getMobilenumber(),
-                txn.getStaticQr(),
-                txn.getQrType(),
-                txn.getMessage(),
-                txn.getStoreId(),
-                txn.getTerminalId(),
-                txn.getSqrIntend(),
-                txn.getAmountRestrictionType(),
-                txn.getStatus(),
-                txn.getCreatedAt(),
-                1, // ✅ status = found
-                LocalDateTime.now() // ✅ current timestamp
+                null, // tranxId not applicable
+                merchant.getBankMerchantId(),
+                merchant.getMobilenumber().getMobileNo(),
+                merchant.getStaticQrCodeId(),
+                merchant.getUpiType(),
+                "Static QR found",
+                merchant.getStoreId(),
+                merchant.getTerminalId(),
+                merchant.getSqrIntent(),
+                merchant.getAmountRestrictionType(),
+                merchant.getStatus(),
+                merchant.getTimestamp(),
+                1,
+                LocalDateTime.now()
             );
         } else {
-            // return empty response with status = 0
             return new DisplayStaticQRResponse(
                 null,
-                request.getMerchantId(),
-                request.getMobileNumber(),
+                null,
+                request.getMobileNo(),
                 null,
                 null,
-                "Static QR not found for given merchant",
-                null,
-                null,
-                null,
+                "Static QR not found for this mobile number",
                 null,
                 null,
                 null,
-                0, // ✅ status = not found
+                null,
+                null,
+                null,
+                0,
                 LocalDateTime.now()
             );
         }
@@ -577,7 +581,7 @@ public class Upi_Serviceclass {
     //private final String saltKey = "your_salt_key"; // From third-party provider
     //private final String saltIndex = "1"; // example
     private final String PHONEPE_API_URL = "https://mercury-t2.phonepe.com/v3/qr/init";
-    private final String callbackUrl = "https://yourdomain.com/your-callback-endpoint"; // Replace with actual callback URL
+    private final String callbackUrl = "https://mercury-uat.phonepe.com/enterprise-sandbox/v3/qr/init"; // Replace with actual callback URL
 
     public DynamicQrInitResponse createDynamicQR(DynamicQrInitRequest req) throws Exception {
         // Prepare PhonePe request payload

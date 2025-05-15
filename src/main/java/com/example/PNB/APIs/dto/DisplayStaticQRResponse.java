@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 public class DisplayStaticQRResponse {
     private String tranxId;
     private String merchantId;
-    private String mobileNumber;
+    private String mobileNo;
     private String staticQr;
     private String qrType;
     private String message;
@@ -23,15 +23,13 @@ public class DisplayStaticQRResponse {
     private LocalDateTime createdAt;
     private int responseStatus; // 1 = found, 0 = not found
     private LocalDateTime timestamp;
-   
-		public DisplayStaticQRResponse(String tranxId, String merchantId, String mobileNumber, String staticQr,
-			String qrType, String message, String storeId, String terminalId, String sqrIntend,
-			String amountRestrictionType, String status, LocalDateTime createdAt, int responseStatus,
-			LocalDateTime timestamp) {
+	public DisplayStaticQRResponse(String tranxId, String merchantId, String mobileNo, String staticQr, String qrType,
+			String message, String storeId, String terminalId, String sqrIntend, String amountRestrictionType,
+			String status, LocalDateTime createdAt, int responseStatus, LocalDateTime timestamp) {
 		super();
 		this.tranxId = tranxId;
 		this.merchantId = merchantId;
-		this.mobileNumber = mobileNumber;
+		this.mobileNo = mobileNo;
 		this.staticQr = staticQr;
 		this.qrType = qrType;
 		this.message = message;
@@ -44,19 +42,7 @@ public class DisplayStaticQRResponse {
 		this.responseStatus = responseStatus;
 		this.timestamp = timestamp;
 	}
-		public int getResponseStatus() {
-		return responseStatus;
-	}
-	public void setResponseStatus(int responseStatus) {
-		this.responseStatus = responseStatus;
-	}
-	public LocalDateTime getTimestamp() {
-		return timestamp;
-	}
-	public void setTimestamp(LocalDateTime timestamp) {
-		this.timestamp = timestamp;
-	}
-		public String getTranxId() {
+	public String getTranxId() {
 		return tranxId;
 	}
 	public void setTranxId(String tranxId) {
@@ -68,11 +54,11 @@ public class DisplayStaticQRResponse {
 	public void setMerchantId(String merchantId) {
 		this.merchantId = merchantId;
 	}
-	public String getMobileNumber() {
-		return mobileNumber;
+	public String getMobileNo() {
+		return mobileNo;
 	}
-	public void setMobileNumber(String mobileNumber) {
-		this.mobileNumber = mobileNumber;
+	public void setMobileNo(String mobileNo) {
+		this.mobileNo = mobileNo;
 	}
 	public String getStaticQr() {
 		return staticQr;
@@ -128,6 +114,20 @@ public class DisplayStaticQRResponse {
 	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
 	}
+	public int getResponseStatus() {
+		return responseStatus;
+	}
+	public void setResponseStatus(int responseStatus) {
+		this.responseStatus = responseStatus;
+	}
+	public LocalDateTime getTimestamp() {
+		return timestamp;
+	}
+	public void setTimestamp(LocalDateTime timestamp) {
+		this.timestamp = timestamp;
+	}
+   
+		
     
     
 }
