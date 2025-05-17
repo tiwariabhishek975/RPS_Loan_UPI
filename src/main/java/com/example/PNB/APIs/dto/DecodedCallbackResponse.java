@@ -2,9 +2,14 @@ package com.example.PNB.APIs.dto;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class DecodedCallbackResponse {
 	
     private boolean success;
@@ -12,6 +17,8 @@ public class DecodedCallbackResponse {
     private String message;
     private CallbackData data;
   @Data
+  @NoArgsConstructor
+  @JsonInclude(JsonInclude.Include.NON_NULL)
   public static class CallbackData {
 		private String tranxId;
         private String merchantId;
@@ -82,6 +89,7 @@ public class DecodedCallbackResponse {
     }
 
     @Data
+    @NoArgsConstructor
     public static class PaymentMode {
         private String mode;
         private Long amount;
@@ -107,6 +115,7 @@ public class DecodedCallbackResponse {
     }
 
     @Data
+    @NoArgsConstructor
     public static class TransactionContext {
         private String qrCodeId;
         private String storeId;

@@ -39,6 +39,8 @@ import com.example.PNB.APIs.PNBRepository.UpiMerchantRegRepository;
 import com.example.PNB.APIs.PNBRepository.UpiTransactionRepository;
 import com.example.PNB.APIs.PNBRepository.UserMasterRepository;
 import com.example.PNB.APIs.dto.DecodedCallbackResponse;
+import com.example.PNB.APIs.dto.DecodedCallbackResponse.CallbackData;
+import com.example.PNB.APIs.dto.DecodedCallbackResponse.PaymentMode;
 import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
 import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
 import com.example.PNB.APIs.dto.DynamicPaymentStatusResponse;
@@ -54,6 +56,7 @@ import com.example.PNB.APIs.dto.UpiStaticQrActionResponse;
 import com.example.PNB.APIs.dto.UpiStatusCheckResponse;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -139,7 +142,7 @@ public class Upi_Serviceclass {
        // merchant.setMerchantFirstName("Merchant");  // You can set proper name if available
         //merchant.setMerchantLastName("Name");
         merchant.setKycStatus("COMPLETED");
-        merchant.setBankMerchantId("BANK" + request.getMobileNo());
+        merchant.setMerchantId("BANK" + request.getMobileNo());
         merchant.setRegestrationDate(LocalDate.now());
         merchant.setMerchentStatus("ACTIVE");
         merchant.setUpiType("STATIC");
@@ -323,10 +326,10 @@ public class Upi_Serviceclass {
    
     private final String baseQrUrl = "https://mercury-uat.pe.com/enterprise-sandbox/v1/sqr";
 
-    public UpiStaticQrActionResponse updateStaticQrStatus(String merchantId, String qrCodeId, boolean enable) {
+    public UpiStaticQrActionResponse updateStaticQrStatus(String merchantId, String staticQrCodeId, boolean enable) {
         String action = enable ? "enable" : "disable";
-        String url = String.format("%s/%s/%s/%s", baseQrUrl, merchantId, qrCodeId, action);
-        String verifyPath = String.format("/v1/sqr/%s/%s/%s", merchantId, qrCodeId, action);
+        String url = String.format("%s/%s/%s/%s", baseQrUrl, merchantId, staticQrCodeId, action);
+        String verifyPath = String.format("/v1/sqr/%s/%s/%s", merchantId, staticQrCodeId, action);
         String shaString = verifyPath + saltKey;
         String xVerify = DigestUtils.sha256Hex(shaString) + "###" + saltIndex;
 
@@ -349,11 +352,11 @@ public class Upi_Serviceclass {
         }
 
         // Update local DB status
-        upiTransactionRepository.findByTranxIdAndMerchant_BankMerchantId(qrCodeId, merchantId)
+        upiMerchantRegRepository.findBystaticQrCodeIdAndMerchantId(staticQrCodeId, merchantId)
                 .ifPresent(txn -> {
                     txn.setStatus(enable ? "ENABLED" : "DISABLED");
                     txn.setUpdatedAt(LocalDateTime.now());
-                    upiTransactionRepository.save(txn);
+                    upiMerchantRegRepository.save(txn);
                 });
 
         return body;
@@ -372,7 +375,7 @@ public class Upi_Serviceclass {
 
             return new DisplayStaticQRResponse(
                 null, // tranxId not applicable
-                merchant.getBankMerchantId(),
+                merchant.getMerchantId(),
                 merchant.getMobilenumber().getMobileNo(),
                 merchant.getStaticQrCodeId(),
                 merchant.getUpiType(),
@@ -466,7 +469,7 @@ public class Upi_Serviceclass {
         
         
         // Update DB
-        upiTransactionRepository.findByTranxIdAndMerchant_BankMerchantId(tranxId, merchantId)
+        upiTransactionRepository.findByTranxIdAndMerchantId(tranxId, merchantId)
                 .ifPresent(txn -> {
                     txn.setPaymentStatus(payStatus);
                     txn.setPaymentRefId(dataNode.get("providerReferenceId").asText());
@@ -580,10 +583,15 @@ public class Upi_Serviceclass {
     
     //private final String saltKey = "your_salt_key"; // From third-party provider
     //private final String saltIndex = "1"; // example
-    private final String PHONEPE_API_URL = "https://mercury-t2.phonepe.com/v3/qr/init";
+    //private final String PHONEPE_API_URL = "https://mercury-t2.phonepe.com/v3/qr/init";
     private final String callbackUrl = "https://mercury-uat.phonepe.com/enterprise-sandbox/v3/qr/init"; // Replace with actual callback URL
 
     public DynamicQrInitResponse createDynamicQR(DynamicQrInitRequest req) throws Exception {
+        // Validate required fields
+        if (req.getMerchantId() == null || req.getTranxId() == null || req.getAmount() == null) {
+            throw new IllegalArgumentException("Missing required fields (merchantId, tranxId, or amount)");
+        }
+
         // Prepare PhonePe request payload
         Map<String, Object> requestMap = new LinkedHashMap<>();
         requestMap.put("merchantId", req.getMerchantId());
@@ -592,10 +600,16 @@ public class Upi_Serviceclass {
         requestMap.put("amount", req.getAmount());
         requestMap.put("storeId", req.getStoreId());
         requestMap.put("terminalId", req.getTerminalId());
-        requestMap.put("expiresIn", req.getExpiresIn());
-        requestMap.put("message", req.getMessage());
-        requestMap.put("gstBreakup", req.getGstBreakup());
-        requestMap.put("invoiceDetails", req.getInvoiceDetails());
+        requestMap.put("expiresIn", req.getExpiresIn() != null ? req.getExpiresIn() : 300); // default 300 seconds
+        requestMap.put("message", req.getMessage() != null ? req.getMessage() : "Payment request");
+        
+        if (req.getGstBreakup() != null) {
+            requestMap.put("gstBreakup", req.getGstBreakup());
+        }
+        
+        if (req.getInvoiceDetails() != null) {
+            requestMap.put("invoiceDetails", req.getInvoiceDetails());
+        }
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -605,7 +619,7 @@ public class Upi_Serviceclass {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.set("X-VERIFY", generateXVerify(base64Payload));
+        headers.set("X-VERIFY", generateXVerify(base64Payload)); // Ensure this method is implemented
         headers.set("X-CALL-MODE", "POST");
         headers.set("X-CALLBACK-URL", callbackUrl);
 
@@ -613,26 +627,37 @@ public class Upi_Serviceclass {
         HttpEntity<Map<String, String>> entity = new HttpEntity<>(wrapper, headers);
 
         String qrString = null;
-        String status = "PENDING"; // Default status if API fails
+        String status = "PENDING";
+        String providerRefId = null;
+        String errorMessage = null;
 
         try {
             RestTemplate restTemplate = new RestTemplate();
-            ResponseEntity<String> response = restTemplate.postForEntity(PHONEPE_API_URL, entity, String.class);
+            ResponseEntity<String> apiResponse = restTemplate.postForEntity(callbackUrl, entity, String.class);
 
-            if (response.getStatusCode().is2xxSuccessful()) {
-                JsonNode node = mapper.readTree(response.getBody());
-                status = node.path("success").asBoolean() ? "SUCCESS" : "FAILED";
-                qrString = node.at("/data/qrString").asText();
+            if (apiResponse.getStatusCode().is2xxSuccessful()) {
+                JsonNode responseNode = mapper.readTree(apiResponse.getBody());
+                if (responseNode.path("success").asBoolean()) {
+                    status = "SUCCESS";
+                    qrString = responseNode.path("data").path("qrString").asText();
+                    providerRefId = responseNode.path("data").path("providerReferenceId").asText();
+                } else {
+                    status = "FAILED";
+                    errorMessage = responseNode.path("message").asText();
+                    throw new RuntimeException("PhonePe API error: " + errorMessage);
+                }
             } else {
-                status = "PENDING";
+                status = "FAILED";
+                errorMessage = "PhonePe API returned: " + apiResponse.getStatusCode();
+                throw new RuntimeException(errorMessage);
             }
         } catch (Exception ex) {
-            // Log the error but continue saving data
-            System.err.println("PhonePe API call failed: " + ex.getMessage());
-            status = "PENDING";
+            status = "FAILED";
+            errorMessage = ex.getMessage();
+            logger.error("PhonePe API call failed", ex);
         }
 
-        // Save to DB regardless of PhonePe response
+        // Save to DB
         UpiTransactionEntity txn = new UpiTransactionEntity();
         txn.setMerchantId(req.getMerchantId());
         txn.setTranxId(req.getTranxId());
@@ -641,13 +666,19 @@ public class Upi_Serviceclass {
         txn.setStatus(status);
         txn.setUserid(req.getUserId());
         txn.setDynamicQr(qrString != null ? qrString : "N/A");
-
+        txn.setProviderReferenceId(providerRefId);
+        txn.setQrType("DYNAMIC");
+        txn.setStoreId(req.getStoreId());
+        txn.setTerminalId(req.getTerminalId());
+        
+        // Set invoice details if available
         if (req.getInvoiceDetails() != null) {
             txn.setInvoiceNumber(req.getInvoiceDetails().getInvoiceNumber());
             txn.setInvoiceDate(req.getInvoiceDetails().getInvoiceDate());
             txn.setInvoiceName(req.getInvoiceDetails().getInvoiceName());
         }
 
+        // Set GST details if available
         if (req.getGstBreakup() != null) {
             txn.setGst(req.getGstBreakup().getGst());
             txn.setCgst(req.getGstBreakup().getCgst());
@@ -662,7 +693,25 @@ public class Upi_Serviceclass {
 
         upiTransactionRepository.save(txn);
 
-        return new DynamicQrInitResponse(status, qrString != null ? qrString : "N/A", req.getTranxId(), req.getMerchantOrderId());
+        // Prepare response
+        DynamicQrInitResponse response = new DynamicQrInitResponse();
+        response.setSuccess("SUCCESS".equals(status));
+        response.setCode("SUCCESS".equals(status) ? "SUCCESS" : "FAILED");
+        response.setMessage("SUCCESS".equals(status) ? 
+            "Your request has been successfully completed." : 
+            (errorMessage != null ? errorMessage : "QR code generation failed"));
+        
+        // Create and populate Data object
+        DynamicQrInitResponse.Data responseData = new DynamicQrInitResponse.Data();
+        responseData.setMerchantId(req.getMerchantId());
+        responseData.setTranxId(req.getTranxId());
+        responseData.setAmount(req.getAmount());
+        responseData.setQrString(qrString);
+        
+        // Add additional fields from the API response if needed
+        response.setData(responseData);
+
+        return response;
     }
 
     
@@ -709,7 +758,7 @@ public class Upi_Serviceclass {
 
         // Update DB
         Optional<UpiTransactionEntity> optionalTxn =
-                upiTransactionRepository.findByTranxIdAndMerchant_BankMerchantId(tranxId, merchantId);
+                upiTransactionRepository.findByTranxIdAndMerchantId(tranxId, merchantId);
 
         if (optionalTxn.isPresent()) {
             UpiTransactionEntity txn = optionalTxn.get();
@@ -744,56 +793,103 @@ public class Upi_Serviceclass {
 
 ////////////////////////////////////Dynamic QR Call Back API Service class///////////////////////////////////
     
+    
     public DecodedCallbackResponse handleCallback1(String base64Response, String xVerifyHeader) {
         try {
+            // Verify the X-VERIFY header first
+            if (!verifyXVerifyHeader(base64Response, xVerifyHeader)) {
+                throw new SecurityException("Invalid X-VERIFY header");
+            }
+
+            // Clean the base64 string if needed
+            String cleanBase64 = base64Response.replaceAll("\\s", "");
+            
             // Decode Base64
-            String decodedJson = new String(Base64.getDecoder().decode(base64Response), StandardCharsets.UTF_8);
+            byte[] decodedBytes = Base64.getDecoder().decode(cleanBase64);
+            String decodedJson = new String(decodedBytes, StandardCharsets.UTF_8);
+            
+            // Remove any unexpected characters
+            decodedJson = decodedJson.trim();
+            if (decodedJson.startsWith("\"") && decodedJson.endsWith("\"")) {
+                decodedJson = decodedJson.substring(1, decodedJson.length() - 1);
+            }
 
             // Map JSON to DTO
-            DecodedCallbackResponse decodedCallback = objectMapper.readValue(decodedJson, DecodedCallbackResponse.class);
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            
+            DecodedCallbackResponse decodedCallback = mapper.readValue(decodedJson, DecodedCallbackResponse.class);
+            
+            if (decodedCallback.getData() == null) {
+                throw new RuntimeException("Callback data is null");
+            }
+
             String txnId = decodedCallback.getData().getTranxId();
+            if (txnId == null || txnId.isEmpty()) {
+                throw new RuntimeException("Transaction ID is missing in callback");
+            }
 
             // Fetch or create entity
             UpiTransactionEntity txn = upiTransactionRepository.findByTranxId(txnId)
                     .orElse(new UpiTransactionEntity());
 
-            txn.setTranxId(txnId); // Always set
-            txn.setStatus(decodedCallback.getData().getPaymentState());
-            txn.setPaymentStatus(decodedCallback.getData().getPaymentState());
-            txn.setPaymentResponseCode(decodedCallback.getData().getPayResponseCode());
-            txn.setProviderReferenceId(decodedCallback.getData().getProviderReferenceId());
-            txn.setUpdatedAt(LocalDateTime.now());
-
-            if (decodedCallback.getData().getPaymentModes() != null && !decodedCallback.getData().getPaymentModes().isEmpty()) {
-                DecodedCallbackResponse.PaymentMode paymentMode = decodedCallback.getData().getPaymentModes().get(0);
-                txn.setPaymentMode(paymentMode.getMode());
-                txn.setPaymentModeAmount(paymentMode.getAmount() != null ? paymentMode.getAmount().toString() : null);
-                txn.setUtr(paymentMode.getUtr());
-            }
-
-            if (decodedCallback.getData().getTransactionContext() != null) {
-                txn.setStoreId(decodedCallback.getData().getTransactionContext().getStoreId());
-                txn.setTerminalId(decodedCallback.getData().getTransactionContext().getTerminalId());
-                txn.setQrCodeId(decodedCallback.getData().getTransactionContext().getQrCodeId());
-            }
+            // Update transaction entity
+            updateTransactionEntity(txn, decodedCallback);
 
             upiTransactionRepository.save(txn);
 
             return decodedCallback;
 
-        } 
-        
-        catch (Exception ex) {
-            DecodedCallbackResponse errorResponse = new DecodedCallbackResponse();
-            errorResponse.setSuccess(false);
-            errorResponse.setCode("PAYMENT_ERROR");
-            errorResponse.setMessage("Exception: " + ex.getMessage());
+        } catch (Exception ex) {
+            logger.error("Error processing callback", ex);
+            return createErrorResponse(ex);
+        }
+    }
 
-            DecodedCallbackResponse.CallbackData errorData = new DecodedCallbackResponse.CallbackData();
-            errorResponse.setData(errorData); // still set data with possible null fields
-            return errorResponse;
+    private void updateTransactionEntity(UpiTransactionEntity txn, DecodedCallbackResponse callback) {
+        CallbackData data = callback.getData();
+        
+        txn.setTranxId(data.getTranxId());
+        txn.setMerchantId(data.getMerchantId());
+        txn.setStatus(data.getPaymentState());
+        txn.setPaymentStatus(data.getPaymentState());
+        txn.setPaymentResponseCode(data.getPayResponseCode());
+        txn.setProviderReferenceId(data.getProviderReferenceId());
+        txn.setAmount(data.getAmount());
+        txn.setUpdatedAt(LocalDateTime.now());
+
+        if (data.getPaymentModes() != null && !data.getPaymentModes().isEmpty()) {
+            PaymentMode paymentMode = data.getPaymentModes().get(0);
+            txn.setPaymentMode(paymentMode.getMode());
+            txn.setPaymentModeAmount(paymentMode.getAmount() != null ? paymentMode.getAmount().toString() : null);
+            txn.setUtr(paymentMode.getUtr());
         }
 
+        if (data.getTransactionContext() != null) {
+            txn.setStoreId(data.getTransactionContext().getStoreId());
+            txn.setTerminalId(data.getTransactionContext().getTerminalId());
+            txn.setQrCodeId(data.getTransactionContext().getQrCodeId());
+            txn.setMerchentOrderId(data.getTransactionContext().getMerchantOrderId());
+        }
+    }
+
+    private DecodedCallbackResponse createErrorResponse(Exception ex) {
+        DecodedCallbackResponse errorResponse = new DecodedCallbackResponse();
+        errorResponse.setSuccess(false);
+        errorResponse.setCode("PAYMENT_ERROR");
+        errorResponse.setMessage(ex.getMessage());
+        
+        // Initialize empty data object
+        CallbackData errorData = new CallbackData();
+        errorResponse.setData(errorData);
+        
+        return errorResponse;
+    }
+
+    private boolean verifyXVerifyHeader(String payload, String xVerifyHeader) {
+        // Implement your verification logic here
+        // Compare generated hash with xVerifyHeader
+        return true; // For testing, implement proper verification
     }
 
 }

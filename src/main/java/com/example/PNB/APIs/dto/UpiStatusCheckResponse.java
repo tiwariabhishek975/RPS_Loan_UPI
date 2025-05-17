@@ -1,9 +1,6 @@
 package com.example.PNB.APIs.dto;
-
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 @Data
 @NoArgsConstructor
 public class UpiStatusCheckResponse {
@@ -20,8 +17,7 @@ public class UpiStatusCheckResponse {
 		this.data = data;
 	}
 
-	@Data
-    @AllArgsConstructor
+	@Data    
     public static class StatusData {
 		private String tranxId;
         private String merchantId;

@@ -30,7 +30,7 @@ public class UpiTransactionEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@NotNull
+	//@NotNull
 	@Column(name = "tranx_id", unique = true)
 	private String tranxId;
 
@@ -47,7 +47,7 @@ public class UpiTransactionEntity {
 	@JoinColumn(name = "store_id", referencedColumnName = "store_id", insertable = false, updatable = false)
 	private UpiMerchantRegEntity merchant;
 
-	@NotNull
+	
 	@Column(name = "amount")
 	private Long amount;
 
@@ -87,33 +87,33 @@ public class UpiTransactionEntity {
 	@Column(name = "invoice_name")
 	private String invoiceName;
 
-	@NotNull
+	//@NotNull
 	@Column(name = "amount_restriction_type")
 	private String amountRestrictionType;
 
 	@Column(name = "message", columnDefinition = "TEXT")
 	private String message;
 
-	@NotNull
+	//@NotNull
 	@Column(name = "gst")
 	private Long gst;
 
-	@NotNull
+	//@NotNull
 	@Column(name = "cgst")
 	private Long cgst;
 
 	@Column(name = "cess")
 	private Long cess;
 
-	@NotNull
+	//@NotNull
 	@Column(name = "s_gst")
 	private Long sgst;
 
-	@NotNull
+	//@NotNull
 	@Column(name = "i_gst")
 	private Long igst;
 
-	@NotNull
+	//@NotNull
 	@Column(name = "gst_incentive")
 	private Long gstIncentive;
 
@@ -161,6 +161,30 @@ public class UpiTransactionEntity {
 
 	@Column(name = "qr_codeid")
 	private String qrCodeId;
+	
+	@Column(name = "static_qr_code_id")  
+    private String staticQrCodeId;
+	
+	@Column(name = "qr_string")
+	private String qrString;
+	
+	
+
+	public String getQrString() {
+		return qrString;
+	}
+
+	public void setQrString(String qrString) {
+		this.qrString = qrString;
+	}
+
+	public String getStaticQrCodeId() {
+		return staticQrCodeId;
+	}
+
+	public void setStaticQrCodeId(String staticQrCodeId) {
+		this.staticQrCodeId = staticQrCodeId;
+	}
 
 	public Long getId() {
 		return id;
