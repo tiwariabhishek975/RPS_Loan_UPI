@@ -1,35 +1,47 @@
 package com.example.PNB.APIs.PNBEntity;
 
-import javax.persistence.*;
-import java.util.Map;
-
-import com.vladmihalcea.hibernate.type.json.JsonType;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.TypeDef;
 
+import javax.persistence.*;
+import java.time.LocalDateTime;
+
 @Entity
-@Table(name = "excel_data") // Make sure this matches your actual table name
-@TypeDef(name = "json", typeClass = JsonType.class)
+@Table(name = "json_data_store")
+@TypeDef(name = "jsonb", typeClass = com.vladmihalcea.hibernate.type.json.JsonBinaryType.class)
 public class DynamicExcelData {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
-    @Column(name = "sheet_name")
-    private String sheetName;
-    
-    @Column(name = "row_number")
-    private int rowNumber;
-    
-    @Column(name = "operator")
-    private String operator;
-    
-    @Type(type = "json")
-    @Column(name = "data_json", columnDefinition = "jsonb") // Update column name to match database
-    private Map<String, Object> dataJson;
-    
-    // Getters and setters
+
+    @Column(name = "file_name")
+    private String fileName;
+
+    @Column(name = "operator_name")
+    private String operatorName;
+
+    @Column(name = "upload_timestamp")
+    private LocalDateTime uploadTimestamp;
+
+    @Type(type = "jsonb")
+    @Column(columnDefinition = "jsonb")
+    private JsonNode jsonContent;
+
+    // Constructors
+    public DynamicExcelData() {
+        this.uploadTimestamp = LocalDateTime.now();
+    }
+
+    public DynamicExcelData(String fileName, String operatorName, JsonNode jsonContent) {
+        this.fileName = fileName;
+        this.operatorName = operatorName;
+        this.jsonContent = jsonContent;
+        this.uploadTimestamp = LocalDateTime.now();
+    }
+
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -38,35 +50,35 @@ public class DynamicExcelData {
         this.id = id;
     }
 
-    public String getSheetName() {
-        return sheetName;
+    public String getFileName() {
+        return fileName;
     }
 
-    public void setSheetName(String sheetName) {
-        this.sheetName = sheetName;
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
     }
 
-    public int getRowNumber() {
-        return rowNumber;
+    public String getOperatorName() {
+        return operatorName;
     }
 
-    public void setRowNumber(int rowNumber) {
-        this.rowNumber = rowNumber;
-    }
-    
-    public String getOperator() {
-        return operator;
-    }
-    
-    public void setOperator(String operator) {
-        this.operator = operator;
+    public void setOperatorName(String operatorName) {
+        this.operatorName = operatorName;
     }
 
-    public Map<String, Object> getDataJson() {
-        return dataJson;
+    public LocalDateTime getUploadTimestamp() {
+        return uploadTimestamp;
     }
 
-    public void setDataJson(Map<String, Object> dataJson) {
-        this.dataJson = dataJson;
+    public void setUploadTimestamp(LocalDateTime uploadTimestamp) {
+        this.uploadTimestamp = uploadTimestamp;
+    }
+
+    public JsonNode getJsonContent() {
+        return jsonContent;
+    }
+
+    public void setJsonContent(JsonNode jsonContent) {
+        this.jsonContent = jsonContent;
     }
 }
