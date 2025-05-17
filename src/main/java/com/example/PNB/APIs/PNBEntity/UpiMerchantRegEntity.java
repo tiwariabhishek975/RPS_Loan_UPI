@@ -54,8 +54,8 @@ public class UpiMerchantRegEntity implements Serializable {
     @Column(name = "kyc_status", nullable = false)
     private String kycStatus;
     
-    @Column(name = "bank_merchant_id", nullable = false)
-    private String bankMerchantId;
+    @Column(name = "merchant_id")
+	private String merchantId;
     
     @Column(name = "registration_date", nullable = false)
     private LocalDate regestrationDate;
@@ -96,7 +96,55 @@ public class UpiMerchantRegEntity implements Serializable {
     @Column(name = "timestamp")
     private LocalDateTime timestamp;
 
+    @Column(name = "status")
     private String status;
+    
+    @Column(name = "static_qr_code_id")  
+    private String staticQrCodeId;
+
+    @Column(name = "sqr_intent")         
+    private String sqrIntent;
+    
+    @Column(name = "created_at")
+	private LocalDateTime createdAt;
+
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
+
+    
+    
+    
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	public LocalDateTime getUpdatedAt() {
+		return updatedAt;
+	}
+
+	public void setUpdatedAt(LocalDateTime updatedAt) {
+		this.updatedAt = updatedAt;
+	}
+
+	public String getStaticQrCodeId() {
+		return staticQrCodeId;
+	}
+
+	public void setStaticQrCodeId(String staticQrCodeId) {
+		this.staticQrCodeId = staticQrCodeId;
+	}
+
+	public String getSqrIntent() {
+		return sqrIntent;
+	}
+
+	public void setSqrIntent(String sqrIntent) {
+		this.sqrIntent = sqrIntent;
+	}
 
 	public Long getId() {
 		return id;
@@ -164,12 +212,12 @@ public class UpiMerchantRegEntity implements Serializable {
 		this.kycStatus = kycStatus;
 	}
 
-	public String getBankMerchantId() {
-		return bankMerchantId;
+	public String getMerchantId() {
+		return merchantId;
 	}
 
-	public void setBankMerchantId(String bankMerchantId) {
-		this.bankMerchantId = bankMerchantId;
+	public void setMerchantId(String merchantId) {
+		this.merchantId = merchantId;
 	}
 
 	public LocalDate getRegestrationDate() {

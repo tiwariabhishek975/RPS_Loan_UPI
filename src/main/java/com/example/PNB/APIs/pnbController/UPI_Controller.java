@@ -6,9 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
-
-
-
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -80,7 +77,7 @@ private final Upi_Serviceclass upi_Serviceclass;
 	
     
     
-    ////////////////////GENERATE STATIC QR API.s Controller/////////////// Need to store all the data in transaction table
+    ////////////////////GENERATE STATIC QR API.s Controller/////////////// 
    
     @PostMapping("/create-static-qr")
     public ResponseEntity<UpiStaticQRResponse> generateStaticQr(@RequestBody UpiStaticQRRequest request) {
@@ -100,19 +97,19 @@ private final Upi_Serviceclass upi_Serviceclass;
   
     //////////////////////////////ENABLE SQR API.s CONTROLLER CODE/////////////////////////
     
-    @PutMapping("/{merchantId}/{qrCodeId}/enable")
+    @PutMapping("/{merchantId}/{staticQrCodeId}/enable")
     public ResponseEntity<UpiStaticQrActionResponse> enableQr(
             @PathVariable String merchantId,
-            @PathVariable String qrCodeId) {
-    	UpiStaticQrActionResponse response = upi_Serviceclass.updateStaticQrStatus(merchantId, qrCodeId, true);
+            @PathVariable String staticQrCodeId) {
+    	UpiStaticQrActionResponse response = upi_Serviceclass.updateStaticQrStatus(merchantId, staticQrCodeId, true);
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{merchantId}/{qrCodeId}/disable")
+    @PutMapping("/{merchantId}/{staticQrCodeId}/disable")
     public ResponseEntity<UpiStaticQrActionResponse> disableQr(
             @PathVariable String merchantId,
-            @PathVariable String qrCodeId) {
-    	UpiStaticQrActionResponse response = upi_Serviceclass.updateStaticQrStatus(merchantId, qrCodeId, false);
+            @PathVariable String staticQrCodeId) {
+    	UpiStaticQrActionResponse response = upi_Serviceclass.updateStaticQrStatus(merchantId, staticQrCodeId, false);
         return ResponseEntity.ok(response);
     }
     

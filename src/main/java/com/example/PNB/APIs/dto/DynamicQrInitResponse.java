@@ -6,45 +6,108 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class DynamicQrInitResponse {
-    private String status;
-    private String qrString;
-    private String tranxId;
-    private String merchantOrderId;
+	private boolean success;
+    private String code;
+    private String message;
+    private Data data;
     
     
-	
-	public DynamicQrInitResponse(String status, String qrString, String tranxId, String merchantOrderId) {
+    
+    /*public DynamicQrInitResponse(boolean success, String code, String message, Data data) {
 		super();
-		this.status = status;
-		this.qrString = qrString;
-		this.tranxId = tranxId;
-		this.merchantOrderId = merchantOrderId;
+		this.success = success;
+		this.code = code;
+		this.message = message;
+		this.data = data;
+	}*/
+
+
+
+    //@Data
+    @NoArgsConstructor
+    public static class Data {
+        private String merchantId;
+        private String tranxId;
+        private Long amount;
+        private String qrString;
+		public String getMerchantId() {
+			return merchantId;
+		}
+		public void setMerchantId(String merchantId) {
+			this.merchantId = merchantId;
+		}
+		public String getTranxId() {
+			return tranxId;
+		}
+		public void setTranxId(String tranxId) {
+			this.tranxId = tranxId;
+		}
+		public Long getAmount() {
+			return amount;
+		}
+		public void setAmount(Long amount) {
+			this.amount = amount;
+		}
+		public String getQrString() {
+			return qrString;
+		}
+		public void setQrString(String qrString) {
+			this.qrString = qrString;
+		}
+        
+        
+        
+    }
+
+
+
+	public boolean isSuccess() {
+		return success;
 	}
-	public String getStatus() {
-		return status;
+
+
+
+	public void setSuccess(boolean success) {
+		this.success = success;
 	}
-	public void setStatus(String status) {
-		this.status = status;
+
+
+
+	public String getCode() {
+		return code;
 	}
-	public String getQrString() {
-		return qrString;
+
+
+
+	public void setCode(String code) {
+		this.code = code;
 	}
-	public void setQrString(String qrString) {
-		this.qrString = qrString;
+
+
+
+	public String getMessage() {
+		return message;
+	}
+
+
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+
+
+	public Data getData() {
+		return data;
+	}
+
+
+
+	public void setData(Data data) {
+		this.data = data;
 	}
 	
-	public String getTranxId() {
-		return tranxId;
-	}
-	public void setTranxId(String tranxId) {
-		this.tranxId = tranxId;
-	}
-	public String getMerchantOrderId() {
-		return merchantOrderId;
-	}
-	public void setMerchantOrderId(String merchantOrderId) {
-		this.merchantOrderId = merchantOrderId;
-	}
+	
     
     
 }

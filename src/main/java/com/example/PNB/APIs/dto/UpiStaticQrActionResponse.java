@@ -5,20 +5,17 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class UpiStaticQrActionResponse {
     private boolean success;
     private String message;
     private StaticQrData data;
     
-
     public UpiStaticQrActionResponse(boolean success, String message, StaticQrData data) {
 		super();
 		this.success = success;
 		this.message = message;
 		this.data = data;
 	}
-
 
 	@Data
     @NoArgsConstructor
@@ -114,42 +111,24 @@ public class UpiStaticQrActionResponse {
 		}
 		public void setActiveTill(long activeTill) {
 			this.activeTill = activeTill;
-		}
-        
-        
-        
+		}        
     }
-
-
 	public boolean isSuccess() {
 		return success;
 	}
-
-
 	public void setSuccess(boolean success) {
 		this.success = success;
 	}
-
-
 	public String getMessage() {
 		return message;
 	}
-
-
 	public void setMessage(String message) {
 		this.message = message;
 	}
-
-
 	public StaticQrData getData() {
 		return data;
 	}
-
-
 	public void setData(StaticQrData data) {
 		this.data = data;
-	}
-
-	
-	
+	}	
 }
