@@ -13,9 +13,18 @@ public class GetAllRegisteredMerchantsResponse {
     private String userName;
     private String storeId;
     private String terminalId;
+    private String merchantId;
     private String status;
     private String mobileNumber;
     private Long userId;
+    
+    
+	public String getMerchantId() {
+		return merchantId;
+	}
+	public void setMerchantId(String merchantId) {
+		this.merchantId = merchantId;
+	}
 	public Long getId() {
 		return id;
 	}

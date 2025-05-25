@@ -1,9 +1,12 @@
 package com.example.PNB.APIs.pnbController;
 
 import java.util.Collections;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.Map;
+
+import javax.validation.Valid;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,9 +20,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.PNB.APIs.dto.DecodedCallbackResponse;
+import com.example.PNB.APIs.dto.DisplayDynamicQrRequest;
+import com.example.PNB.APIs.dto.DisplayDynamicQrResponse;
 import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
 import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
 import com.example.PNB.APIs.dto.DynamicPaymentStatusResponse;
@@ -69,11 +75,14 @@ private final Upi_Serviceclass upi_Serviceclass;
     }
 	
 	// Fetch all registered merchants
-    @GetMapping("/all-registered-merchent")
-    public ResponseEntity<List<GetAllRegisteredMerchantsResponse>> getAllRegisteredMerchants() {
-        List<GetAllRegisteredMerchantsResponse> merchants = upi_Serviceclass.getAllRegisteredMerchants();
-        return ResponseEntity.ok(merchants);
-    }
+	@GetMapping("/all-registered-merchent")
+	public ResponseEntity<Page<GetAllRegisteredMerchantsResponse>> getAllRegisteredMerchants(
+	        @RequestParam(defaultValue = "0") int page,
+	        @RequestParam(defaultValue = "10") int size) {
+
+	    Page<GetAllRegisteredMerchantsResponse> merchants = upi_Serviceclass.getAllRegisteredMerchants(page, size);
+	    return ResponseEntity.ok(merchants);
+	}
 	
     
     
@@ -207,6 +216,16 @@ private final Upi_Serviceclass upi_Serviceclass;
     }
 
 
+//////////////////////////////////////DISPLAY DYNAMIC QR CODE API CONTROLLER CLASS API.s////////////////////////////
+    
+    @PostMapping("/display-dynamicQR")
+    public ResponseEntity<DisplayDynamicQrResponse> displayDynamicQr1(
+            @Valid @RequestBody DisplayDynamicQrRequest request) {
+        DisplayDynamicQrResponse response = upi_Serviceclass.displayDynamicQr1(request);
+        return ResponseEntity.status(response.isSuccess() ? 200 : 404).body(response);
+    }
+    
+    
 
 
     

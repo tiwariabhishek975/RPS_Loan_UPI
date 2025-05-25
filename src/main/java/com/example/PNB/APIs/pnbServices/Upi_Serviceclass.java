@@ -1,6 +1,16 @@
 package com.example.PNB.APIs.pnbServices;
 
 import java.nio.charset.StandardCharsets;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import javax.validation.ConstraintViolationException;
+
+import com.example.PNB.APIs.exceptions.MerchantNotFoundException;
+import com.example.PNB.APIs.exceptions.QrNotFoundException;
+import com.example.PNB.APIs.exceptions.TransactionAlreadyExistsException;
 
 
 import java.time.LocalDate;
@@ -41,6 +51,8 @@ import com.example.PNB.APIs.PNBRepository.UserMasterRepository;
 import com.example.PNB.APIs.dto.DecodedCallbackResponse;
 import com.example.PNB.APIs.dto.DecodedCallbackResponse.CallbackData;
 import com.example.PNB.APIs.dto.DecodedCallbackResponse.PaymentMode;
+import com.example.PNB.APIs.dto.DisplayDynamicQrRequest;
+import com.example.PNB.APIs.dto.DisplayDynamicQrResponse;
 import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
 import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
 import com.example.PNB.APIs.dto.DynamicPaymentStatusResponse;
@@ -107,6 +119,7 @@ public class Upi_Serviceclass {
                 null,
                 null,
                 null,
+                null,
                 request.getMobileNo(),
                 null,
                 0,
@@ -115,21 +128,23 @@ public class Upi_Serviceclass {
         }
         UserMasterEntity user = optionalUser.get();
         
-    	// Step 2: Check if merchant already registered
-        boolean exists = upiMerchantRegRepository.existsByMobilenumber(user);
-        if (exists) {
-           
-        	
-        	return new UpiMerchantVerifyRegResponse(
-                    "User already registered",
-                    null,
-                    null,
-                    user.getUserName(),
-                    user.getMobileNo(),
-                    user.getUserid(),
-                    0,
-                    timestamp
-                );
+     // Step 2: Check if merchant already registered
+        Optional<UpiMerchantRegEntity> existingMerchantOpt = upiMerchantRegRepository.findByMobilenumber(user);
+
+        if (existingMerchantOpt.isPresent()) {
+            UpiMerchantRegEntity existingMerchant = existingMerchantOpt.get();
+
+            return new UpiMerchantVerifyRegResponse(
+                "User already registered",
+                existingMerchant.getMerchantId(),
+                existingMerchant.getTerminalId(),
+                existingMerchant.getStoreId(),
+                user.getUserName(),
+                user.getMobileNo(),
+                user.getUserid(),
+                1,
+                timestamp
+            );
         }
     	
         UpiMerchantRegEntity merchant = new UpiMerchantRegEntity();
@@ -174,6 +189,7 @@ public class Upi_Serviceclass {
                 "Merchant Created successfully",
                 
                 merchant.getTerminalId(),
+                merchant.getMerchantId(),
                 merchant.getStoreId(),
                 merchant.getUserName(),
                 user.getMobileNo(),          // from UserMasterEntity
@@ -187,20 +203,22 @@ public class Upi_Serviceclass {
   
  // Fetch all registered merchants
   
-    public List<GetAllRegisteredMerchantsResponse> getAllRegisteredMerchants() {
-        List<UpiMerchantRegEntity> merchantEntities = upiMerchantRegRepository.findAll();
+    public Page<GetAllRegisteredMerchantsResponse> getAllRegisteredMerchants(int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<UpiMerchantRegEntity> merchantPage = upiMerchantRegRepository.findAll(pageable);
 
-        return merchantEntities.stream().map(merchant -> {
+        return merchantPage.map(merchant -> {
             GetAllRegisteredMerchantsResponse response = new GetAllRegisteredMerchantsResponse();
             response.setId(merchant.getId());
             response.setUserName(merchant.getUserName());
             response.setStoreId(merchant.getStoreId());
             response.setTerminalId(merchant.getTerminalId());
+            response.setMerchantId(merchant.getMerchantId());
             response.setStatus(merchant.getStatus());
             response.setMobileNumber(merchant.getMobilenumber().getMobileNo());
             response.setUserId(merchant.getMobilenumber().getUserid());
             return response;
-        }).collect(Collectors.toList());
+        });
     }
   
     
@@ -586,12 +604,17 @@ public class Upi_Serviceclass {
     //private final String PHONEPE_API_URL = "https://mercury-t2.phonepe.com/v3/qr/init";
     private final String callbackUrl = "https://mercury-uat.phonepe.com/enterprise-sandbox/v3/qr/init"; // Replace with actual callback URL
 
+    @Transactional
     public DynamicQrInitResponse createDynamicQR(DynamicQrInitRequest req) throws Exception {
         // Validate required fields
-        if (req.getMerchantId() == null || req.getTranxId() == null || req.getAmount() == null) {
-            throw new IllegalArgumentException("Missing required fields (merchantId, tranxId, or amount)");
+    	if (req.getStoreId() == null || req.getTranxId() == null || req.getAmount() == null) {
+            throw new IllegalArgumentException("Missing required fields (storeId, tranxId, or amount)");
         }
 
+     // Fetch merchant details by storeId
+        UpiMerchantRegEntity merchant = upiMerchantRegRepository.findByStoreId(req.getStoreId())
+            .orElseThrow(() -> new MerchantNotFoundException("Merchant not found with store ID: " + req.getStoreId()));
+        
         // Prepare PhonePe request payload
         Map<String, Object> requestMap = new LinkedHashMap<>();
         requestMap.put("merchantId", req.getMerchantId());
@@ -659,17 +682,19 @@ public class Upi_Serviceclass {
 
         // Save to DB
         UpiTransactionEntity txn = new UpiTransactionEntity();
-        txn.setMerchantId(req.getMerchantId());
+        txn.setMerchant(merchant); 
+        
+        txn.setMerchantId(req.getMerchantId()); // Set from merchant entity
         txn.setTranxId(req.getTranxId());
         txn.setMerchentOrderId(req.getMerchantOrderId());
         txn.setAmount(req.getAmount());
         txn.setStatus(status);
-        txn.setUserid(req.getUserId());
+        txn.setUserid(merchant.getUserid().intValue());
         txn.setDynamicQr(qrString != null ? qrString : "N/A");
         txn.setProviderReferenceId(providerRefId);
         txn.setQrType("DYNAMIC");
-        txn.setStoreId(req.getStoreId());
         txn.setTerminalId(req.getTerminalId());
+        txn.setMobilenumber(merchant.getMobilenumber().getMobileNo());
         
         // Set invoice details if available
         if (req.getInvoiceDetails() != null) {
@@ -691,7 +716,18 @@ public class Upi_Serviceclass {
         txn.setCreatedAt(LocalDateTime.now());
         txn.setUpdatedAt(LocalDateTime.now());
 
-        upiTransactionRepository.save(txn);
+        //upiTransactionRepository.save(txn);
+        
+     // INSERT THIS TRY-CATCH HERE:
+        try {
+            upiTransactionRepository.save(txn);
+        } catch (DataIntegrityViolationException ex) {
+            if (ex.getCause() instanceof ConstraintViolationException ||
+                (ex.getMessage() != null && ex.getMessage().contains("unique_tranx_id"))) {
+                throw new TransactionAlreadyExistsException("Transaction ID already exists: " + req.getTranxId());
+            }
+            throw ex;
+        }
 
         // Prepare response
         DynamicQrInitResponse response = new DynamicQrInitResponse();
@@ -868,7 +904,8 @@ public class Upi_Serviceclass {
         if (data.getTransactionContext() != null) {
             txn.setStoreId(data.getTransactionContext().getStoreId());
             txn.setTerminalId(data.getTransactionContext().getTerminalId());
-            txn.setQrCodeId(data.getTransactionContext().getQrCodeId());
+            //txn.setQrCodeId(data.getTransactionContext().getQrCodeId());
+            txn.setQrString(data.getTransactionContext().getQrString());
             txn.setMerchentOrderId(data.getTransactionContext().getMerchantOrderId());
         }
     }
@@ -891,5 +928,65 @@ public class Upi_Serviceclass {
         // Compare generated hash with xVerifyHeader
         return true; // For testing, implement proper verification
     }
+    
+    
+    
+    
+//////////////////////////////////////////////DISPLAY DYNAMIC QR SERVICE CLASS CODE//////////////////////////////
+    
+    
+    @Transactional
+    public DisplayDynamicQrResponse displayDynamicQr1(DisplayDynamicQrRequest request) {
+        try {
+            // Fetch the latest dynamic QR for the user
+            Pageable limit = PageRequest.of(0, 1);
+            List<UpiTransactionEntity> transactions = upiTransactionRepository
+                    .findLatestDynamicQrByUserIdAndMobileNumber(request.getUserId(), request.getMobilenumber(), limit);
+            
+            if (transactions.isEmpty()) {
+                throw new QrNotFoundException("No dynamic QR found for the given user");
+            }
+            
+            UpiTransactionEntity transaction = transactions.get(0);
+            
+            // Build response
+            DisplayDynamicQrResponse.Data data = new DisplayDynamicQrResponse.Data();
+            data.setQrString(transaction.getQrString());
+            data.setDynamicQr(transaction.getDynamicQr());
+            data.setMerchantId(transaction.getMerchantId());
+            data.setMobilenumber(transaction.getMobilenumber());
+            data.setUserId(transaction.getUserid());
+            data.setStoreId(transaction.getMerchant().getStoreId());
+            
+            return new DisplayDynamicQrResponse(
+                true,
+                "SUCCESS",
+                "Dynamic QR retrieved successfully",
+                data
+            );
+            
+        } catch (QrNotFoundException ex) {
+            logger.error("QR not found for user {}: {}", request.getUserId(), ex.getMessage());
+            return new DisplayDynamicQrResponse(
+                false,
+                "QR_NOT_FOUND",
+                ex.getMessage(),
+                null
+            );
+        } catch (Exception ex) {
+            logger.error("Error fetching dynamic QR: {}", ex.getMessage());
+            return new DisplayDynamicQrResponse(
+                false,
+                "SERVER_ERROR",
+                "Failed to retrieve dynamic QR",
+                null
+            );
+        }
+    }
+    
+    
+    
+    
+    
 
 }

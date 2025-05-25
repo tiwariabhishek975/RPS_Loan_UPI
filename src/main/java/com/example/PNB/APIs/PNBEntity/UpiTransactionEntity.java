@@ -40,11 +40,11 @@ public class UpiTransactionEntity {
 	@Column(name = "merchant_id")
 	private String merchantId;
 
-	@Column(name = "mobilenumber", insertable = false, updatable = false)
+	@Column(name = "mobilenumber")
 	private String mobilenumber;
 
 	@ManyToOne
-	@JoinColumn(name = "store_id", referencedColumnName = "store_id", insertable = false, updatable = false)
+	@JoinColumn(name = "store_id", referencedColumnName = "store_id")
 	private UpiMerchantRegEntity merchant;
 
 	

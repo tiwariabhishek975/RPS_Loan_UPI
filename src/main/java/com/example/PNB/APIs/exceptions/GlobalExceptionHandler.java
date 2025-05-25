@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 
+import com.example.PNB.APIs.dto.DisplayDynamicQrResponse;
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -67,7 +69,33 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND); // 404 in header
     }
 
+    @ExceptionHandler(TransactionAlreadyExistsException.class)
+    public ResponseEntity<Object> handleTransactionAlreadyExistsException(
+            TransactionAlreadyExistsException ex, WebRequest request) {
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", HttpStatus.OK.value()); // 200 status in response body
+        response.put("message", ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.OK); // 200 in response
+    }
     
+    @ExceptionHandler(MerchantNotFoundException.class)
+    public ResponseEntity<Object> handleMerchantNotFoundException(
+    		MerchantNotFoundException ex, WebRequest request) {
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", HttpStatus.OK.value()); // 200 status in response body
+        response.put("message", ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.OK); // 200 status in response entity
+    }
+    
+    @ExceptionHandler(QrNotFoundException.class)
+    public ResponseEntity<DisplayDynamicQrResponse> handleQrNotFound(QrNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new DisplayDynamicQrResponse(false, "NOT_FOUND", ex.getMessage(), null));
+    }
 
     // Handle generic exceptions
     @ExceptionHandler(Exception.class)
