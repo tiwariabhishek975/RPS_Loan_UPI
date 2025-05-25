@@ -4,13 +4,14 @@ import java.util.Optional;
 
 
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.PNB.APIs.PNBEntity.UpiMerchantRegEntity;
-import com.example.PNB.APIs.PNBEntity.UpiTransactionEntity;
 import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 
 @Repository
@@ -20,7 +21,8 @@ public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEn
 	@Query("SELECT m FROM UpiMerchantRegEntity m WHERE m.mobilenumber.mobileNo = :mobileNo")
 	Optional<UpiMerchantRegEntity> findByMobileNo(@Param("mobileNo") String mobileNo);
 	
-	boolean existsByMobilenumber(UserMasterEntity mobilenumber);
+	Page<UpiMerchantRegEntity> findAll(Pageable pageable);
+	Optional<UpiMerchantRegEntity> findByMobilenumber(UserMasterEntity mobilenumber);
 	Optional<UpiMerchantRegEntity> findByStoreId(String storeId);
 	Optional<UpiMerchantRegEntity> findBystaticQrCodeIdAndMerchantId(String staticQrCodeId, String merchantId);
 		

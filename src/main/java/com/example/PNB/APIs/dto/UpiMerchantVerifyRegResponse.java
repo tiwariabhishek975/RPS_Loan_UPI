@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 public class UpiMerchantVerifyRegResponse {
 	private String message;
 	private String terminalId;
+	private String merchantId;
     private String storeId;
     private String userName;
     private String mobileNumber;
@@ -18,21 +19,30 @@ public class UpiMerchantVerifyRegResponse {
     private LocalDateTime timestamp;
 	
 	
-	
-
-
-
-	public UpiMerchantVerifyRegResponse(String message, String terminalId, String storeId, String userName,
-			String mobileNumber, Long userId, int status, LocalDateTime timestamp) {
+	public UpiMerchantVerifyRegResponse(String message, String terminalId, String merchantId, String storeId,
+			String userName, String mobileNumber, Long userId, int status, LocalDateTime timestamp) {
 		super();
 		this.message = message;
 		this.terminalId = terminalId;
+		this.merchantId = merchantId;
 		this.storeId = storeId;
 		this.userName = userName;
 		this.mobileNumber = mobileNumber;
 		this.userId = userId;
 		this.status = status;
 		this.timestamp = timestamp;
+	}
+
+
+
+	public String getMerchantId() {
+		return merchantId;
+	}
+
+
+
+	public void setMerchantId(String merchantId) {
+		this.merchantId = merchantId;
 	}
 
 

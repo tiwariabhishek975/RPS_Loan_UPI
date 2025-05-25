@@ -117,7 +117,8 @@ public class DecodedCallbackResponse {
     @Data
     @NoArgsConstructor
     public static class TransactionContext {
-        private String qrCodeId;
+       // private String qrCodeId;
+    	private String qrString;
         private String storeId;
         private String terminalId;
         private String merchantOrderId;
@@ -128,11 +129,12 @@ public class DecodedCallbackResponse {
 		public void setMerchantOrderId(String merchantOrderId) {
 			this.merchantOrderId = merchantOrderId;
 		}
-		public String getQrCodeId() {
-			return qrCodeId;
+		
+		public String getQrString() {
+			return qrString;
 		}
-		public void setQrCodeId(String qrCodeId) {
-			this.qrCodeId = qrCodeId;
+		public void setQrString(String qrString) {
+			this.qrString = qrString;
 		}
 		public String getStoreId() {
 			return storeId;
