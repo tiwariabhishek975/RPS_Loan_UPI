@@ -1,4 +1,4 @@
-package com.example.PNB.APIs.PNBRepository;
+ package com.example.PNB.APIs.PNBRepository;
 
 import com.example.PNB.APIs.PNBEntity.DynamicExcelData;
 import org.springframework.data.jpa.repository.JpaRepository;

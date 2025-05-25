@@ -42,6 +42,7 @@ public class ExcelImportController {
             return ResponseEntity.internalServerError().body("Server error: " + e.getMessage());
         }
     }
+
     @GetMapping("/all")
     public ResponseEntity<List<DynamicExcelData>> getAllJsonData() {
         return ResponseEntity.ok(jsonDataService.getAllJsonData());
@@ -53,4 +54,28 @@ public class ExcelImportController {
         List<DynamicExcelData> data = jsonDataService.getJsonDataByOperator(operatorName);
         return ResponseEntity.ok(data);
     }
+
+    // New endpoint to filter by operator and circle
+    @GetMapping("/filter")
+    public ResponseEntity<?> getFilteredData(
+            @RequestParam String operator,
+            @RequestParam String circle,
+            @RequestParam(name = "search-amount", required = false) String searchAmount) {
+        
+        // Validate search-amount parameter
+        Double amount = null;
+        if (searchAmount != null && !searchAmount.isEmpty()) {
+            try {
+                amount = Double.parseDouble(searchAmount);
+            } catch (NumberFormatException e) {
+                return ResponseEntity.badRequest()
+                    .body("Invalid search-amount: Must be a valid number");
+            }
+        }
+        
+        List<DynamicExcelData> data = 
+            jsonDataService.getFilteredData(operator, circle, amount);
+        return ResponseEntity.ok(data);
+    }
+
 }
