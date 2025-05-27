@@ -101,9 +101,8 @@ private final Upi_Serviceclass upi_Serviceclass;
                     .body(new UpiStaticQRResponse(false, "Internal server error", null));
         }
     }
-
-
-  
+	
+	
     //////////////////////////////ENABLE SQR API.s CONTROLLER CODE/////////////////////////
     
     @PutMapping("/{merchantId}/{staticQrCodeId}/enable")

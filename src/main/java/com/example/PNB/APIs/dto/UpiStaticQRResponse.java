@@ -1,5 +1,7 @@
 package com.example.PNB.APIs.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -41,7 +43,7 @@ public boolean isSuccess() {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class StaticQrData {
-        private String staticQrCodeId;
+		private String staticQrCodeId;
         private String merchantId;
         private String storeId;
         private String terminalId;
@@ -50,7 +52,8 @@ public boolean isSuccess() {
         private String amountRestrictionType;
         private String sourceType;
         private String state;
-        private String intent;
+        @JsonProperty("sqrIntend") 
+        private String sqrIntend;
         private long activeTill;
 		public String getStaticQrCodeId() {
 			return staticQrCodeId;
@@ -106,11 +109,12 @@ public boolean isSuccess() {
 		public void setState(String state) {
 			this.state = state;
 		}
-		public String getIntent() {
-			return intent;
+		
+		public String getSqrIntend() {
+			return sqrIntend;
 		}
-		public void setIntent(String intent) {
-			this.intent = intent;
+		public void setSqrIntend(String sqrIntend) {
+			this.sqrIntend = sqrIntend;
 		}
 		public long getActiveTill() {
 			return activeTill;

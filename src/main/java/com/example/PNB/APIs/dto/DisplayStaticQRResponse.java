@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
+@NoArgsConstructor(force = true) 
 public class DisplayStaticQRResponse {
     private String tranxId;
     private String merchantId;
@@ -23,6 +23,9 @@ public class DisplayStaticQRResponse {
     private LocalDateTime createdAt;
     private int responseStatus; // 1 = found, 0 = not found
     private LocalDateTime timestamp;
+    
+
+    
 	public DisplayStaticQRResponse(String tranxId, String merchantId, String mobileNo, String staticQr, String qrType,
 			String message, String storeId, String terminalId, String sqrIntend, String amountRestrictionType,
 			String status, LocalDateTime createdAt, int responseStatus, LocalDateTime timestamp) {

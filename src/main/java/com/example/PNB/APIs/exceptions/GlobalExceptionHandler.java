@@ -91,11 +91,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.OK); // 200 status in response entity
     }
     
-    @ExceptionHandler(QrNotFoundException.class)
-    public ResponseEntity<DisplayDynamicQrResponse> handleQrNotFound(QrNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new DisplayDynamicQrResponse(false, "NOT_FOUND", ex.getMessage(), null));
-    }
 
     // Handle generic exceptions
     @ExceptionHandler(Exception.class)

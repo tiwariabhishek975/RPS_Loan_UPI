@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.PNB.APIs.PNBEntity.UpiMerchantRegEntity;
+import com.example.PNB.APIs.PNBEntity.UpiTransactionEntity;
 import com.example.PNB.APIs.PNBEntity.UserMasterEntity;
 
 @Repository
@@ -25,6 +26,10 @@ public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEn
 	Optional<UpiMerchantRegEntity> findByMobilenumber(UserMasterEntity mobilenumber);
 	Optional<UpiMerchantRegEntity> findByStoreId(String storeId);
 	Optional<UpiMerchantRegEntity> findBystaticQrCodeIdAndMerchantId(String staticQrCodeId, String merchantId);
+	Optional<UpiMerchantRegEntity> findByMerchantIdAndStoreId(String merchantId, String storeId);
+	//Optional<UpiMerchantRegEntity> findByUserid(Integer userId);
+	
+	
 		
 }
 	
