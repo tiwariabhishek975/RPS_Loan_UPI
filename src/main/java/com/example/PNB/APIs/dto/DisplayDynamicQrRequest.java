@@ -16,6 +16,33 @@ public class DisplayDynamicQrRequest {
     @NotBlank(message = "Mobile number is required") // This is fine (String)
     @Pattern(regexp = "^[0-9]{10}$", message = "Invalid mobile number format")
     private String mobilenumber;
+    
+    @NotNull(message = "Amount is required")
+    @Min(value = 1, message = "Amount must be positive")
+    private Long amount;
+
+    // Optional invoiceNo
+    private String invoiceNumber;
+    
+    
+
+	public Long getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Long amount) {
+		this.amount = amount;
+	}
+
+	
+
+	public String getInvoiceNumber() {
+		return invoiceNumber;
+	}
+
+	public void setInvoiceNumber(String invoiceNumber) {
+		this.invoiceNumber = invoiceNumber;
+	}
 
 	public Integer getUserId() {
 		return userId;

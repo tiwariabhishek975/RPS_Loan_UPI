@@ -11,14 +11,18 @@ public class DisplayDynamicQrResponse {
     private String code;
     private String message;
     private Data data;
+    private String status;
     
     
-    public DisplayDynamicQrResponse(boolean success, String code, String message, Data data) {
+    
+
+	public DisplayDynamicQrResponse(boolean success, String code, String message, Data data, String status) {
 		super();
 		this.success = success;
 		this.code = code;
 		this.message = message;
 		this.data = data;
+		this.status = status;
 	}
 
 
@@ -31,6 +35,35 @@ public class DisplayDynamicQrResponse {
         private String mobilenumber;
         private Integer userId;
         private String storeId;
+        private Long amount;
+        private String invoiceNumber;
+        private int expiresIn; 
+        private String status;
+        
+		public String getStatus() {
+			return status;
+		}
+		public void setStatus(String status) {
+			this.status = status;
+		}
+		public String getInvoiceNumber() {
+			return invoiceNumber;
+		}
+		public void setInvoiceNumber(String invoiceNumber) {
+			this.invoiceNumber = invoiceNumber;
+		}
+		public Long getAmount() {
+			return amount;
+		}
+		public void setAmount(Long amount) {
+			this.amount = amount;
+		}
+		public int getExpiresIn() {
+			return expiresIn;
+		}
+		public void setExpiresIn(int expiresIn) {
+			this.expiresIn = expiresIn;
+		}
 		public String getQrString() {
 			return qrString;
 		}
@@ -71,6 +104,16 @@ public class DisplayDynamicQrResponse {
         
         
     }
+
+
+	public String getStatus() {
+		return status;
+	}
+
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
 
 
 	public boolean isSuccess() {

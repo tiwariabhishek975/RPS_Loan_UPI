@@ -66,13 +66,13 @@ public class UpiMerchantRegEntity implements Serializable {
     @Column(name = "upi_type", nullable = false)
     private String upiType;
     
-    @Column(name = "virtual_id", nullable = false)
+    @Column(name = "virtual_id")
     private String virtualId;
     
-    @Column(name = "upi_virtual_id ", nullable = false)
+    @Column(name = "upi_virtual_id")
     private String upiVirtualId;
     
-    @Column(name = "amount_retriction_type", nullable = false)
+    @Column(name = "amount_restriction_type")
     private String amountRestrictionType;
     
     @Column(name = "store_id", nullable = false)
@@ -110,10 +110,67 @@ public class UpiMerchantRegEntity implements Serializable {
 
 	@Column(name = "updated_at")
 	private LocalDateTime updatedAt;
+	
+	@Column(name = "order_id")
+	private String orderId;
+
+	@Column(name = "qr_message")
+	private String qrMessage;
+
+	@Column(name = "source_type")
+	private String sourceType;
+
+	@Column(name = "qr_state")
+	private String state;
+
+	@Column(name = "active_till")
+	private Long activeTill;
 
     
     
     
+	public String getOrderId() {
+		return orderId;
+	}
+
+	public void setOrderId(String orderId) {
+		this.orderId = orderId;
+	}
+
+	
+
+	public String getQrMessage() {
+		return qrMessage;
+	}
+
+	public void setQrMessage(String qrMessage) {
+		this.qrMessage = qrMessage;
+	}
+
+	public String getSourceType() {
+		return sourceType;
+	}
+
+	public void setSourceType(String sourceType) {
+		this.sourceType = sourceType;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public Long getActiveTill() {
+		return activeTill;
+	}
+
+	public void setActiveTill(Long activeTill) {
+		this.activeTill = activeTill;
+	}
+
 	public LocalDateTime getCreatedAt() {
 		return createdAt;
 	}
