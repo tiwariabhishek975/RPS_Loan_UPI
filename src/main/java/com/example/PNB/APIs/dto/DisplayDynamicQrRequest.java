@@ -11,7 +11,7 @@ import lombok.Data;
 public class DisplayDynamicQrRequest {
 	@NotNull(message = "User ID is required") // ✅ Correct annotation for Integer
     @Min(value = 1, message = "User ID must be positive")
-    private Integer userId;
+    private Long userId;
 
     @NotBlank(message = "Mobile number is required") // This is fine (String)
     @Pattern(regexp = "^[0-9]{10}$", message = "Invalid mobile number format")
@@ -44,11 +44,13 @@ public class DisplayDynamicQrRequest {
 		this.invoiceNumber = invoiceNumber;
 	}
 
-	public Integer getUserId() {
+	
+
+	public Long getUserId() {
 		return userId;
 	}
 
-	public void setUserId(Integer userId) {
+	public void setUserId(Long userId) {
 		this.userId = userId;
 	}
 

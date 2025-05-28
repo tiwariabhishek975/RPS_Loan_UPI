@@ -35,7 +35,7 @@ public class UpiTransactionEntity {
 	private String tranxId;
 
 	@Column(name = "userid")
-	private Integer userid;
+	private Long userid;
 
 	@Column(name = "merchant_id")
 	private String merchantId;
@@ -202,11 +202,14 @@ public class UpiTransactionEntity {
 		this.tranxId = tranxId;
 	}
 
-	public Integer getUserid() {
+	
+
+	
+	public Long getUserid() {
 		return userid;
 	}
 
-	public void setUserid(Integer userid) {
+	public void setUserid(Long userid) {
 		this.userid = userid;
 	}
 

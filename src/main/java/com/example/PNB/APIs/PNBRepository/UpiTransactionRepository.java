@@ -13,7 +13,7 @@ public interface UpiTransactionRepository extends JpaRepository<UpiTransactionEn
 	 Optional<UpiTransactionEntity> findByMobilenumber(String mobilenumber);	 
 	 Optional<UpiTransactionEntity> findByTranxIdAndMerchantId(String tranxId, String merchantId);	 
 	 Optional<UpiTransactionEntity> findByTranxId(String tranxId); // ✅ Required for callback service
-	 Optional<UpiTransactionEntity> findFirstByUserid(Integer userId);
+	 Optional<UpiTransactionEntity> findFirstByUserid(Long userId);
 }
 	 
 	 
