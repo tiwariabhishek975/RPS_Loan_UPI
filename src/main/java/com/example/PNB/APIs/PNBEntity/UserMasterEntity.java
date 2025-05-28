@@ -71,11 +71,11 @@ public class UserMasterEntity implements Serializable {
     @Column(name = "mobilenumber", nullable = false)
     private String mobileNo;
     
-    @Column(name = "trans_id", nullable = false)
-    private String transId;
+    //@Column(name = "trans_id", nullable = false)
+    //private String transId;
     
-    @Column(name = "panno", nullable = false)
-    private String panNo;
+    //@Column(name = "panno", nullable = false)
+    //private String panNo;
      
     @Column(name = "email", nullable = false)
     private String emailId;
@@ -116,21 +116,21 @@ public class UserMasterEntity implements Serializable {
 		this.mobileNo = mobileNo;
 	}
 
-	public String getTransId() {
-		return transId;
-	}
+	//public String getTransId() {
+	//	return transId;
+	//}
 
-	public void setTransId(String transId) {
-		this.transId = transId;
-	}
+	//public void setTransId(String transId) {
+		//this.transId = transId;
+	//}
 
-	public String getPanNo() {
-		return panNo;
-	}
+	//public String getPanNo() {
+		//return panNo;
+	//}
 
-	public void setPanNo(String panNo) {
-		this.panNo = panNo;
-	}
+	//public void setPanNo(String panNo) {
+		//this.panNo = panNo;
+	//}
 
 	public String getEmailId() {
 		return emailId;
