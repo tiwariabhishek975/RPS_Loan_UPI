@@ -28,6 +28,7 @@ public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEn
 	Optional<UpiMerchantRegEntity> findBystaticQrCodeIdAndMerchantId(String staticQrCodeId, String merchantId);
 	Optional<UpiMerchantRegEntity> findByMerchantIdAndStoreId(String merchantId, String storeId);
 	//Optional<UpiMerchantRegEntity> findByUserid(Integer userId);
+	Optional<UpiMerchantRegEntity> findByUseridAndMobilenumber_MobileNo(Long userId, String mobileNo);
 	
 	
 		

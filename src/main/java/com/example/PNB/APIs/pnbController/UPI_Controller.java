@@ -1,6 +1,7 @@
 package com.example.PNB.APIs.pnbController;
 
 import java.util.Collections;
+
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -29,8 +30,6 @@ import com.example.PNB.APIs.dto.DisplayDynamicQrResponse;
 import com.example.PNB.APIs.dto.DisplayStaticQRRequest;
 import com.example.PNB.APIs.dto.DisplayStaticQRResponse;
 import com.example.PNB.APIs.dto.DynamicPaymentStatusResponse;
-import com.example.PNB.APIs.dto.DynamicQrInitRequest;
-import com.example.PNB.APIs.dto.DynamicQrInitResponse;
 import com.example.PNB.APIs.dto.GetAllRegisteredMerchantsResponse;
 import com.example.PNB.APIs.dto.UpiCallbackDecodedData;
 import com.example.PNB.APIs.dto.UpiCallbackRequest;
@@ -40,6 +39,7 @@ import com.example.PNB.APIs.dto.UpiStaticQRRequest;
 import com.example.PNB.APIs.dto.UpiStaticQRResponse;
 import com.example.PNB.APIs.dto.UpiStaticQrActionResponse;
 import com.example.PNB.APIs.dto.UpiStatusCheckResponse;
+import com.example.PNB.APIs.exceptions.MerchantNotFoundException;
 import com.example.PNB.APIs.pnbServices.Upi_Serviceclass;
 
 
@@ -166,24 +166,6 @@ private final Upi_Serviceclass upi_Serviceclass;
     }
 
 
-    
-    
-    ///////////////////////////////////////CREATE DYNAMIC QR CODE API.s CONTROLLER CODE//////////////////////
-    
-    
-    @PostMapping("/Create-DQR")
-    public ResponseEntity<?> initDynamicQr(@RequestBody DynamicQrInitRequest request) {
-        try {
-            DynamicQrInitResponse response = upi_Serviceclass.createDynamicQR(request);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", e.getMessage()));
-        }
-    }
-	
-	
-	
     //////////////////////////////CHECK DYNAMIC QR TRANSACTION STATUS API.s////////////////
     
     @GetMapping("/check-dynamic-status/{merchantId}/{tranxId}")
@@ -218,16 +200,42 @@ private final Upi_Serviceclass upi_Serviceclass;
 //////////////////////////////////////DISPLAY DYNAMIC QR CODE API CONTROLLER CLASS API.s////////////////////////////
     
     @PostMapping("/display-dynamicQR")
-    public ResponseEntity<DisplayDynamicQrResponse> displayDynamicQr1(
+    public ResponseEntity<DisplayDynamicQrResponse> createDynamicQR(
             @Valid @RequestBody DisplayDynamicQrRequest request) {
-        DisplayDynamicQrResponse response = upi_Serviceclass.displayDynamicQr1(request);
-        return ResponseEntity.status(response.isSuccess() ? 200 : 404).body(response);
+        try {
+            DisplayDynamicQrResponse response = upi_Serviceclass.createDynamicQR(request);
+
+            // Return 200 if success, 400 if failure
+            HttpStatus status = response.isSuccess() ? HttpStatus.OK : HttpStatus.BAD_REQUEST;
+            return new ResponseEntity<>(response, status);
+
+        } catch (IllegalArgumentException e) {
+            // Handle missing fields
+            DisplayDynamicQrResponse errorResponse = new DisplayDynamicQrResponse();
+            errorResponse.setSuccess(false);
+            errorResponse.setCode("VALIDATION_ERROR");
+            errorResponse.setMessage(e.getMessage());
+            return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+
+        } catch (MerchantNotFoundException e) {
+            // Handle merchant not found
+            DisplayDynamicQrResponse errorResponse = new DisplayDynamicQrResponse();
+            errorResponse.setSuccess(false);
+            errorResponse.setCode("MERCHANT_NOT_FOUND");
+            errorResponse.setMessage(e.getMessage());
+            return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+
+        } catch (Exception e) {
+            // Handle unexpected errors
+            DisplayDynamicQrResponse errorResponse = new DisplayDynamicQrResponse();
+            errorResponse.setSuccess(false);
+            errorResponse.setCode("INTERNAL_SERVER_ERROR");
+            errorResponse.setMessage("Unexpected error occurred: " + e.getMessage());
+            return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
     
-    
-
-
-    
+   
 	
 }
 
