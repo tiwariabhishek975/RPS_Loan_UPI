@@ -24,14 +24,17 @@ public class CertificateController {
         Long userId = Long.parseLong(request.get("UserId"));
         try {
             String certLink = certificateService.generatePdfCertificate(userId);
-            return ResponseEntity.ok(Map.of(
-                    "message", "Certificate generated successfully",
-                    "downloadLink", "/api/download-certificate/" + userId
-            ));
+            Map<String, String> response = new java.util.HashMap<>();
+            response.put("message", "Certificate generated successfully");
+            response.put("downloadLink", "/api/download-certificate/" + userId);
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
             e.printStackTrace(); // Print full stack trace
+            Map<String, String> errorResponse = new java.util.HashMap<>();
+            errorResponse.put("message", "Error generating PDF");
+            errorResponse.put("error", e.getMessage());
             return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
-                    .body(Map.of("message", "Error generating PDF", "error", e.getMessage()));
+                    .body(errorResponse);
         }
     }
 

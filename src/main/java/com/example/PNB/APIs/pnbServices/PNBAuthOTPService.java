@@ -48,7 +48,7 @@ public class PNBAuthOTPService {
         // Retrieve the OTP record from the database
         Optional<PNBAuthOTPEntity> optionalEntity = pnbAuthOTPRepository.findByMobileNumber(mobileNumber);
 
-        if (optionalEntity.isEmpty()) {
+        if (!optionalEntity.isPresent()) {
             return new PNBAuthOTPResponse("Invalid mobile number or OTP", false);
         }
 
