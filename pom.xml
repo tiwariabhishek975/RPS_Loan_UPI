@@ -9,7 +9,7 @@
 		<version>2.7.16</version>
 		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.LMS</groupId>
+	<groupId>com.Leadservices</groupId>
 	<artifactId>LeadService</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>LeadService</name>
