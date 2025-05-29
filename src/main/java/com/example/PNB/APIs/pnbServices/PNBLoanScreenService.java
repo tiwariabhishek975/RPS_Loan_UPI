@@ -44,9 +44,9 @@ public class PNBLoanScreenService {
 	    public PNBLoanScreenResponse validateOtp(OTPRequest otpRequest) {
 	        Optional<PNBLoanScreenEntity> pnbLoanScreenEntityOpt = pnbLoanScreenRepository.findByMobileNumber(otpRequest.getMobileNumber());
 
-	        if (pnbLoanScreenEntityOpt.isEmpty()) {
-	            return new PNBLoanScreenResponse("Mobile number not found", false);
-	        }
+			if (!pnbLoanScreenEntityOpt.isPresent()) {
+				return new PNBLoanScreenResponse("Mobile number not found", false);
+			}
 
 	        PNBLoanScreenEntity pnbLoanScreenEntity = pnbLoanScreenEntityOpt.get();
 

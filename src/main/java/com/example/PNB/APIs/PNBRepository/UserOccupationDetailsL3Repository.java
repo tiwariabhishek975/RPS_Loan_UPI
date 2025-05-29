@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 import com.example.PNB.APIs.PNBEntity.UserOccupationDetailsL3Entity;
 @Repository
-public interface UserOccupationDetailsL3Repository extends JpaRepository<UserOccupationDetailsL3Entity, Long> {
+public interface UserOccupationDetailsL3Repository extends JpaRepository<UserOccupationDetailsL3Entity, String> {
 }
