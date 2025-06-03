@@ -114,11 +114,11 @@ public class CertificateService {
             user.setDownloadedToday(false);
         }
 
-        if (user.isDownloadedToday()) {
-            Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Certificate already downloaded for today.");
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-        }
+   //     if (user.isDownloadedToday()) {
+   //         Map<String, String> errorResponse = new HashMap<>();
+   //         errorResponse.put("error", "Certificate already downloaded for today.");
+    //        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    //    }
 
         Path path = Paths.get(user.getCertLink());
         if (!Files.exists(path)) {

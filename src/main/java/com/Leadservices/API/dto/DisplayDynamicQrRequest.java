@@ -21,6 +21,17 @@ public class DisplayDynamicQrRequest {
     @Min(value = 1, message = "Amount must be positive")
     private Long amount;
 
+	@NotNull(message = "TransactionID is required")
+	private String transactionId;
+
+	public String getTransactionId() {
+		return transactionId;
+	}
+
+	public void setTransactionId(String transactionId) {
+		this.transactionId = transactionId;
+	}
+
     // Optional invoiceNo
     private String invoiceNumber;
     
