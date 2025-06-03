@@ -13,8 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -50,132 +49,153 @@ public class ExcelImportService {
     }
 
     public List<DynamicExcelData> getFilteredData(String operator, String circle, Double searchAmount) {
-    List<DynamicExcelData> operatorData = jsonDataRepository.findByOperatorName(operator);
-    
-    return operatorData.stream()
-        .map(data -> {
-            JsonNode originalContent = data.getJsonContent();
-            if (originalContent == null || originalContent.isNull()) {
-                return null;
-            }
-            
-            JsonNode circleFiltered = filterJsonByCircle(originalContent, circle);
-            if (circleFiltered == null || circleFiltered.isEmpty()) {
-                return null;
-            }
-            
-            JsonNode finalContent = circleFiltered;
-            if (searchAmount != null) {
-                JsonNode amountFiltered = filterByAmount(circleFiltered, searchAmount);
-                if (amountFiltered == null || amountFiltered.isEmpty()) {
+        List<DynamicExcelData> operatorData = jsonDataRepository.findByOperatorName(operator);
+        Set<String> targetCircleTokens = normalizeAndSplitCircle(circle);
+        
+        return operatorData.stream()
+            .map(data -> {
+                JsonNode originalContent = data.getJsonContent();
+                if (originalContent == null || originalContent.isNull()) {
                     return null;
                 }
-                finalContent = amountFiltered;
-            }
-            
-            DynamicExcelData filteredData = new DynamicExcelData();
-            filteredData.setId(data.getId());
-            filteredData.setFileName(data.getFileName());
-            filteredData.setOperatorName(data.getOperatorName());
-            filteredData.setUploadTimestamp(data.getUploadTimestamp());
-            filteredData.setJsonContent(finalContent);
-            return filteredData;
-        })
-        .filter(Objects::nonNull)
-        .collect(Collectors.toList());
-}
-private JsonNode filterByAmount(JsonNode node, Double amount) {
-    if (node.isArray()) return filterArrayByAmount((ArrayNode) node, amount);
-    if (node.isObject()) return filterObjectByAmount((ObjectNode) node, amount);
-    return null;
-}
-private JsonNode filterObjectByAmount(ObjectNode object, Double amount) {
-    // Check if current object has matching price
-    JsonNode priceNode = object.get("price");
-    if (priceNode != null && priceNode.isNumber()) {
-        if (priceNode.asDouble() == amount) {
-            return object;
-        }
-        return null;
+                
+                JsonNode circleFiltered = filterJsonByCircle(originalContent, targetCircleTokens);
+                if (circleFiltered == null || circleFiltered.isEmpty()) {
+                    return null;
+                }
+                
+                JsonNode finalContent = circleFiltered;
+                if (searchAmount != null) {
+                    JsonNode amountFiltered = filterByAmount(circleFiltered, searchAmount);
+                    if (amountFiltered == null || amountFiltered.isEmpty()) {
+                        return null;
+                    }
+                    finalContent = amountFiltered;
+                }
+                
+                DynamicExcelData filteredData = new DynamicExcelData();
+                filteredData.setId(data.getId());
+                filteredData.setFileName(data.getFileName());
+                filteredData.setOperatorName(data.getOperatorName());
+                filteredData.setUploadTimestamp(data.getUploadTimestamp());
+                filteredData.setJsonContent(finalContent);
+                return filteredData;
+            })
+            .filter(Objects::nonNull)
+            .collect(Collectors.toList());
     }
-    
-    // Check nested fields
-    ObjectNode result = objectMapper.createObjectNode();
-    object.fields().forEachRemaining(entry -> {
-        JsonNode filtered = filterByAmount(entry.getValue(), amount);
-        if (filtered != null && !filtered.isEmpty()) {
-            result.set(entry.getKey(), filtered);
-        }
-    });
-    return result.size() > 0 ? result : null;
-}
 
-private JsonNode filterArrayByAmount(ArrayNode array, Double amount) {
-    ArrayNode result = objectMapper.createArrayNode();
-    array.forEach(element -> {
-        JsonNode filtered = filterByAmount(element, amount);
-        if (filtered != null && !filtered.isEmpty()) {
-            result.add(filtered);
+    private Set<String> normalizeAndSplitCircle(String circle) {
+        if (circle == null || circle.trim().isEmpty()) {
+            return Collections.emptySet();
         }
-    });
-    return result.size() > 0 ? result : null;
-}
-
-   private JsonNode filterJsonByCircle(JsonNode node, String targetCircle) {
-        if (node.isArray()) {
-            return filterArrayCircle((ArrayNode) node, targetCircle);
-        } else if (node.isObject()) {
-            return filterObjectCircle((ObjectNode) node, targetCircle);
+        String normalized = circle.toLowerCase()
+            .replaceAll("\\band\\b", " ")
+            .replaceAll("[^a-z0-9\\s]", "")
+            .replaceAll("\\s+", " ")
+            .trim();
+        if (normalized.isEmpty()) {
+            return Collections.emptySet();
         }
-        return node; // Keep value nodes if parent structure is valid
+        String[] tokens = normalized.split("\\s+");
+        return new HashSet<>(Arrays.asList(tokens));
     }
-private JsonNode filterArrayCircle(ArrayNode array, String targetCircle) {
+
+    private JsonNode filterJsonByCircle(JsonNode node, Set<String> targetTokens) {
+        if (targetTokens.isEmpty()) return node;
+        if (node.isArray()) return filterArrayCircle((ArrayNode) node, targetTokens);
+        if (node.isObject()) return filterObjectCircle((ObjectNode) node, targetTokens);
+        return node;
+    }
+
+    private JsonNode filterArrayCircle(ArrayNode array, Set<String> targetTokens) {
         ArrayNode result = objectMapper.createArrayNode();
         array.forEach(element -> {
-            JsonNode filtered = filterJsonByCircle(element, targetCircle);
+            JsonNode filtered = filterJsonByCircle(element, targetTokens);
             if (filtered != null && !filtered.isEmpty()) {
                 result.add(filtered);
             }
         });
         return result.size() > 0 ? result : null;
     }
-	
-	 private JsonNode filterObjectCircle(ObjectNode object, String targetCircle) {
-        // Direct circle match check
+    
+    private JsonNode filterObjectCircle(ObjectNode object, Set<String> targetTokens) {
         JsonNode circleNode = object.get("circle");
-        if (circleNode != null) {
-            return targetCircle.equalsIgnoreCase(circleNode.asText()) ? object : null;
-        }
-        
-        // Check nested elements for circle match
-        if (!hasCircleInHierarchy(object, targetCircle)) {
+        if (circleNode != null && circleNode.isTextual()) {
+            Set<String> storedTokens = normalizeAndSplitCircle(circleNode.asText());
+            if (storedTokens.containsAll(targetTokens)) {
+                return object;
+            }
             return null;
         }
         
-        // Preserve all fields while filtering nested content
-        ObjectNode result = object.deepCopy();
-        result.fields().forEachRemaining(entry -> {
-            JsonNode filteredValue = filterJsonByCircle(entry.getValue(), targetCircle);
-            result.set(entry.getKey(), filteredValue != null ? filteredValue : objectMapper.nullNode());
-        });
+        if (!hasCircleInHierarchy(object, targetTokens)) {
+            return null;
+        }
         
+        ObjectNode result = objectMapper.createObjectNode();
+        object.fields().forEachRemaining(entry -> {
+            JsonNode filteredValue = filterJsonByCircle(entry.getValue(), targetTokens);
+            if (filteredValue != null && !filteredValue.isEmpty()) {
+                result.set(entry.getKey(), filteredValue);
+            }
+        });
         return result.size() > 0 ? result : null;
     }
-	
-    private boolean hasCircleInHierarchy(JsonNode node, String targetCircle) {
+    
+    private boolean hasCircleInHierarchy(JsonNode node, Set<String> targetTokens) {
         if (node.isObject()) {
             JsonNode circleNode = node.get("circle");
-            if (circleNode != null && targetCircle.equalsIgnoreCase(circleNode.asText())) {
-                return true;
+            if (circleNode != null && circleNode.isTextual()) {
+                Set<String> storedTokens = normalizeAndSplitCircle(circleNode.asText());
+                if (storedTokens.containsAll(targetTokens)) {
+                    return true;
+                }
             }
             return StreamSupport.stream(node.spliterator(), false)
-                       .anyMatch(element -> hasCircleInHierarchy(element, targetCircle));
+                       .anyMatch(element -> hasCircleInHierarchy(element, targetTokens));
         } 
         if (node.isArray()) {
             return StreamSupport.stream(node.spliterator(), false)
-                       .anyMatch(element -> hasCircleInHierarchy(element, targetCircle));
+                       .anyMatch(element -> hasCircleInHierarchy(element, targetTokens));
         }
         return false;
+    }
+
+    private JsonNode filterByAmount(JsonNode node, Double amount) {
+        if (node.isArray()) return filterArrayByAmount((ArrayNode) node, amount);
+        if (node.isObject()) return filterObjectByAmount((ObjectNode) node, amount);
+        return null;
+    }
+    
+    private JsonNode filterObjectByAmount(ObjectNode object, Double amount) {
+        JsonNode priceNode = object.get("price");
+        if (priceNode != null && priceNode.isNumber()) {
+            if (priceNode.asDouble() == amount) {
+                return object;
+            }
+            return null;
+        }
+        
+        ObjectNode result = objectMapper.createObjectNode();
+        object.fields().forEachRemaining(entry -> {
+            JsonNode filtered = filterByAmount(entry.getValue(), amount);
+            if (filtered != null && !filtered.isEmpty()) {
+                result.set(entry.getKey(), filtered);
+            }
+        });
+        return result.size() > 0 ? result : null;
+    }
+
+    private JsonNode filterArrayByAmount(ArrayNode array, Double amount) {
+        ArrayNode result = objectMapper.createArrayNode();
+        array.forEach(element -> {
+            JsonNode filtered = filterByAmount(element, amount);
+            if (filtered != null && !filtered.isEmpty()) {
+                result.add(filtered);
+            }
+        });
+        return result.size() > 0 ? result : null;
     }
 
     private JsonNode filterJsonBySearch(JsonNode node, String searchTerm) {
