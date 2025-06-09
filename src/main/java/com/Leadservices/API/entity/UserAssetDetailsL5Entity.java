@@ -9,6 +9,8 @@ import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 @Entity
 @Table(name = "hl_leads")
 public class UserAssetDetailsL5Entity {
@@ -65,9 +67,11 @@ public class UserAssetDetailsL5Entity {
     @Column(name = "which_bank_is_the_loan_currently_with_c")
     private String whichBankIsTheLoanCurrentlyWithC;
     
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "create_date")
     private LocalDateTime createDate;
-
+    
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     @Column(name = "update_date")
     private LocalDateTime updateDate;
     
