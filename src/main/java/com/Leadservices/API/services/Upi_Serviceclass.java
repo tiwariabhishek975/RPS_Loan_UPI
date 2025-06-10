@@ -240,116 +240,102 @@ public class Upi_Serviceclass {
 
     @Transactional
     public UpiStaticQRResponse createStaticQr(UpiStaticQRRequest request) throws JsonProcessingException {
-        // 1. Validate merchant exists - using both merchantId and storeId for precise
-        // matching
-        UpiMerchantRegEntity merchant = upiMerchantRegRepository.findByMerchantIdAndStoreId(
-                request.getMerchantId(),
-                request.getStoreId())
-                .orElseThrow(() -> new RuntimeException(
-                        "Merchant not found with merchantId: " + request.getMerchantId() +
-                                " and storeId: " + request.getStoreId()));
+        System.out.println("=== Starting generateStaticQr ===");
+        System.out.println("Request object: " + request);
 
-        // 2. Verify merchant is in valid state for QR generation
-        if (!"ACTIVE".equals(merchant.getMerchentStatus())) {
-            throw new RuntimeException("Merchant is not in ACTIVE state");
-        }
+        // Step 1: Get merchant by mobile number
+        UpiMerchantRegEntity merchant = upiMerchantRegRepository.findByMobileNo(request.getMobileNo())
+                .orElseThrow(() -> new RuntimeException("Merchant not found for mobile: " + request.getMobileNo()));
 
-        // 3. Create payload
+                System.out.println("Entered hereeeeeeeeeeeeeeeee " + merchant );
+
+        // Step 2: Build payload
         Map<String, Object> payloadMap = new LinkedHashMap<>();
-        payloadMap.put("merchantId", request.getMerchantId());
-        payloadMap.put("storeId", request.getStoreId());
-        payloadMap.put("orderId", request.getOrderId());
-        payloadMap.put("amountRestrictionType", request.getAmountRestrictionType());
-        payloadMap.put("activeTill", request.getActiveTill());
+        String orderId = "ORD" + System.currentTimeMillis();
+        payloadMap.put("merchantId", merchant.getMerchantId());
+        payloadMap.put("storeId", merchant.getStoreId());
+        payloadMap.put("orderId", orderId);
+        payloadMap.put("amountRestrictionType", "NONE");
+        payloadMap.put("activeTill", LocalDateTime.now().plusDays(30).toString());
+        payloadMap.put("message", "Pay to " + merchant.getMerchantId());
 
-        if (request.getMessage() != null) {
-            payloadMap.put("message", request.getMessage());
-        }
-
-        // 4. Convert to base64 payload
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         String payloadJson = objectMapper.writeValueAsString(payloadMap);
         String base64Payload = Base64.getEncoder().encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8));
 
-        // 5. Create X-VERIFY header
+        // Step 3: Create X-VERIFY header
         String verifyString = base64Payload + "/v1/sqr" + saltKeystr;
         String sha256Hash = DigestUtils.sha256Hex(verifyString);
         String xVerifyHeader = sha256Hash + "###" + saltIndex;
 
-        // 6. Prepare request headers
+        // Step 4: Headers
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("X-VERIFY", xVerifyHeader);
-        headers.set("X-MERCHANT-ID", request.getMerchantId());
+        headers.set("X-MERCHANT-ID", merchant.getMerchantId());
 
-        // 7. Prepare request entity
-        Map<String, String> requestBody = new HashMap<>();
-        requestBody.put("request", base64Payload);
-        HttpEntity<Map<String, String>> entity = new HttpEntity<>(requestBody, headers);
+        Map<String, String> body = new HashMap<>();
+        body.put("request", base64Payload);
 
-        // 8. Make API call
+        HttpEntity<Map<String, String>> entity = new HttpEntity<>(body, headers);
+
+        // Step 5: Call PhonePe API
         try {
+            // Commented out actual API call for testing
+            
             ResponseEntity<UpiStaticQRResponse> response = restTemplate.exchange(
                     qrUrl,
                     HttpMethod.POST,
                     entity,
-                    UpiStaticQRResponse.class);
+                    UpiStaticQRResponse.class
+            );
 
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
-                throw new RuntimeException("PhonePe API returned invalid response");
+                throw new RuntimeException("Failed to generate QR from PhonePe");
             }
 
             UpiStaticQRResponse responseBody = response.getBody();
+            
+            
+            // Hardcoded response for testing
+            // String testResponse = "{ \"success\": true, \"data\": { \"staticQrCodeId\": \"EQR2407291400248170583464\", \"merchantId\": \"TESTUAT\", \"storeId\": \"teststore1\", \"terminalId\": \"ET2407291400248170583056\", \"orderId\": \"testorder\", \"message\": \"test message for user\", \"amountRestrictionType\": \"UNKNOWN\", \"sourceType\": \"INTERNAL_API\", \"state\": \"ENABLED\", \"sqrIntend\": \"upi://pay?mode=02&pa=EQR2407291400248170583464@ybl&purpose=00&mc=5311&pn=PeMerchant&orgid=500044\", \"activeTill\": [ 2025, 1, 29, 13, 56, 9 ] } }";
+            
+            // ObjectMapper mapper = new ObjectMapper();
+            // mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            // UpiStaticQRResponse responseBody = mapper.readValue(testResponse, UpiStaticQRResponse.class);
+            
+            // if (responseBody == null || responseBody.getData() == null) {
+            //     throw new RuntimeException("Failed to parse test response");
+            // }
+            
+             StaticQrData qrData = responseBody.getData();
 
-            // 9. Update and save merchant entity
-            updateMerchantWithQrData(merchant, request, responseBody);
+            // Step 6: Update merchant
+            merchant.setOrderId(orderId);
+            merchant.setQrMessage("Pay to " + merchant.getMerchantId());
+            merchant.setAmountRestrictionType("NONE");
+            merchant.setStaticQrCodeId(qrData.getStaticQrCodeId());
+            merchant.setSqrIntent(qrData.getSqrIntend());
+            merchant.setSourceType(qrData.getSourceType());
+            merchant.setState(qrData.getState());
+            merchant.setMerchentStatus("QR_ACTIVE");
+            merchant.setStatus("QR_ACTIVE");
+            merchant.setUpiType("STATIC");
+            merchant.setUpdatedAt(LocalDateTime.now());
 
+            if (merchant.getCreatedAt() == null) {
+                merchant.setCreatedAt(LocalDateTime.now());
+            }
+
+            // Commented out for testing
+            upiMerchantRegRepository.saveAndFlush(merchant);
             return responseBody;
 
-        } catch (ResourceAccessException e) {
-            logger.error("Network error calling PhonePe API", e);
-            throw new RuntimeException("Failed to connect to PhonePe API");
-        } catch (HttpClientErrorException e) {
-            logger.error("PhonePe API error: {}", e.getResponseBodyAsString());
-            throw new RuntimeException("PhonePe API request failed");
         } catch (Exception e) {
-            logger.error("Error creating static QR", e);
-            throw new RuntimeException("Failed to create static QR");
+            logger.error("Error in createStaticQr: ", e);
+            throw new RuntimeException("Failed to create static QR: " + e.getMessage());
         }
-    }
-
-    private void updateMerchantWithQrData(UpiMerchantRegEntity merchant,
-            UpiStaticQRRequest request,
-            UpiStaticQRResponse response) {
-        // Set basic fields
-        merchant.setOrderId(request.getOrderId());
-        merchant.setQrMessage(request.getMessage());
-        merchant.setAmountRestrictionType(request.getAmountRestrictionType());
-        merchant.setActiveTill(request.getActiveTill());
-
-        // Set status fields
-        merchant.setMerchentStatus("QR_ACTIVE");
-        merchant.setStatus("QR_ACTIVE");
-        merchant.setUpiType("STATIC");
-        merchant.setUpdatedAt(LocalDateTime.now());
-
-        // Set QR-specific fields from response
-        if (response.getData() != null) {
-            StaticQrData data = response.getData();
-            merchant.setStaticQrCodeId(data.getStaticQrCodeId());
-            merchant.setSqrIntent(data.getSqrIntend());
-            merchant.setSourceType(data.getSourceType());
-            merchant.setState(data.getState());
-        }
-
-        // Ensure required fields are set
-        if (merchant.getCreatedAt() == null) {
-            merchant.setCreatedAt(LocalDateTime.now());
-        }
-
-        // Explicit save - though @Transactional should handle it
-        upiMerchantRegRepository.saveAndFlush(merchant);
     }
 
     ////////////////////////////////// ENABLE & DISABLE STATIC QR API SERVICE
