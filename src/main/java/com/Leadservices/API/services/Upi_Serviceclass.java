@@ -41,6 +41,8 @@ import com.Leadservices.API.dto.DisplayStaticQRRequest;
 import com.Leadservices.API.dto.DisplayStaticQRResponse;
 import com.Leadservices.API.dto.DynamicPaymentStatusResponse;
 import com.Leadservices.API.dto.GetAllRegisteredMerchantsResponse;
+import com.Leadservices.API.dto.RegisterMerchantWithBankRequest;
+import com.Leadservices.API.dto.RegisterMerchantWithBankResponse;
 import com.Leadservices.API.dto.UpiCallbackDecodedData;
 import com.Leadservices.API.dto.UpiMerchantVerifyRegRequest;
 import com.Leadservices.API.dto.UpiMerchantVerifyRegResponse;
@@ -112,7 +114,7 @@ public class Upi_Serviceclass {
                     null,
                     request.getMobileNo(),
                     null,
-                    0,
+                    "Not Found",
                     timestamp);
         }
         UserMasterEntity user = optionalUser.get();
@@ -124,14 +126,14 @@ public class Upi_Serviceclass {
             UpiMerchantRegEntity existingMerchant = existingMerchantOpt.get();
 
             return new UpiMerchantVerifyRegResponse(
-                    "User already registered",
+                    "User already Created",
                     existingMerchant.getMerchantId(),
                     existingMerchant.getTerminalId(),
                     existingMerchant.getStoreId(),
                     user.getUserName(),
                     user.getMobileNo(),
                     user.getUserid(),
-                    1,
+                    "Already Created",
                     timestamp);
         }
 
@@ -164,7 +166,7 @@ public class Upi_Serviceclass {
 
         merchant.setActiveEndDate(LocalDate.now().plusYears(1));
         merchant.setTimestamp(LocalDateTime.now());
-        merchant.setStatus("REGISTERED");
+        merchant.setStatus("Created"); // <-- Dynamic String status
 
         merchant.setAccountType(user.getAccountType());
         merchant.setAccountNo(user.getAccountNo());
@@ -184,7 +186,7 @@ public class Upi_Serviceclass {
                 merchant.getUserName(),
                 user.getMobileNo(), // from UserMasterEntity
                 user.getUserid(),
-                1,
+                "Created",
                 LocalDateTime.now()
 
         );
@@ -211,6 +213,141 @@ public class Upi_Serviceclass {
         });
     }
 
+    
+    ////////////////////////////RegisterMerchantWithBank///////////////////////
+    
+    
+    
+    @Transactional
+    public RegisterMerchantWithBankResponse registerMerchantWithBank(RegisterMerchantWithBankRequest request) {
+        LocalDateTime now = LocalDateTime.now();
+
+        // 🟡 Step 0: Logging request
+        System.out.println("=== Starting registerMerchantWithBank ===");
+        System.out.println("Request object: " + request);
+
+        Optional<UserMasterEntity> optionalUser = userMasterRepository.findByMobileNo(request.getMobileNo());
+        if (!optionalUser.isPresent()) {
+            System.out.println("User not found for mobile number: " + request.getMobileNo());
+
+            return new RegisterMerchantWithBankResponse(
+                    "User not found",
+                    request.getMobileNo(),
+                    null, null, null,
+                    "FAILED",
+                    now
+            );
+        }
+
+        UserMasterEntity user = optionalUser.get();
+
+        Optional<UpiMerchantRegEntity> existingMerchantOpt = upiMerchantRegRepository.findByMobilenumber(user);
+        if (existingMerchantOpt.isPresent()) {
+            UpiMerchantRegEntity existingMerchant = existingMerchantOpt.get();
+
+            boolean isMatch = request.getMerchantId().equals(existingMerchant.getMerchantId()) &&
+                              request.getStoreId().equals(existingMerchant.getStoreId()) &&
+                              request.getTerminalId().equals(existingMerchant.getTerminalId());
+
+            if (isMatch) {
+                // 🟡 Log matching condition
+                System.out.println("Merchant already exists with matching details. Updating status to REGISTERED.");
+
+                existingMerchant.setStatus("REGISTERED");
+                existingMerchant.setMerchentStatus("REGISTERED");
+                existingMerchant.setUpdatedAt(now);
+                upiMerchantRegRepository.save(existingMerchant);
+
+                RegisterMerchantWithBankResponse response = new RegisterMerchantWithBankResponse(
+                        "Merchant record matched and status updated to REGISTERED",
+                        request.getMobileNo(),
+                        existingMerchant.getMerchantId(),
+                        existingMerchant.getTerminalId(),
+                        existingMerchant.getStoreId(),
+                        "REGISTERED",
+                        now
+                );
+
+                // 🟡 Log response
+                System.out.println("Response object: " + response);
+                return response;
+            }
+
+            // 🟡 Log mismatch case
+            System.out.println("Merchant already registered with different merchant/store/terminal details.");
+
+            RegisterMerchantWithBankResponse response = new RegisterMerchantWithBankResponse(
+                    "Merchant already registered with different details",
+                    request.getMobileNo(),
+                    existingMerchant.getMerchantId(),
+                    existingMerchant.getTerminalId(),
+                    existingMerchant.getStoreId(),
+                    "EXISTS",
+                    now
+            );
+
+            // 🟡 Log response
+            System.out.println("Response object: " + response);
+            return response;
+        }
+
+        // 🟡 Log new merchant creation
+        System.out.println("No existing merchant found. Creating new merchant entry...");
+
+        UpiMerchantRegEntity merchant = new UpiMerchantRegEntity();
+        merchant.setMobilenumber(user);
+        merchant.setUserid(user.getUserid());
+        merchant.setEmailId(user.getEmailId());
+        merchant.setUserName(user.getUserName());
+        merchant.setMerchantFirstName(user.getUserName());
+        merchant.setMerchantLastName("NA");
+        merchant.setKycStatus("COMPLETED");
+
+        merchant.setMerchantId(request.getMerchantId());
+        merchant.setTerminalId(request.getTerminalId());
+        merchant.setStoreId(request.getStoreId());
+
+        merchant.setRegestrationDate(LocalDate.now());
+        merchant.setMerchentStatus("REGISTERED");
+        merchant.setStatus("REGISTERED");
+        merchant.setUpiType("STATIC");
+        merchant.setAmountRestrictionType("NONE");
+
+        merchant.setAccountType(user.getAccountType());
+        merchant.setAccountNo(user.getAccountNo());
+        merchant.setIfscCode(user.getIfscCode());
+
+        merchant.setTimestamp(now);
+        merchant.setCreatedAt(now);
+        merchant.setUpdatedAt(now);
+
+        upiMerchantRegRepository.save(merchant);
+
+        RegisterMerchantWithBankResponse response = new RegisterMerchantWithBankResponse(
+                "Merchant registered successfully with bank",
+                request.getMobileNo(),
+                request.getMerchantId(),
+                request.getTerminalId(),
+                request.getStoreId(),
+                "REGISTERED",
+                now
+        );
+
+        // 🟡 Log response
+        System.out.println("Response object: " + response);
+        return response;
+    }
+
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
     ///////////////////////// GENERATE STATIC QR CODE SERVICE CLASS
     ///////////////////////// CODE/////////////////
 
@@ -247,7 +384,8 @@ public class Upi_Serviceclass {
         UpiMerchantRegEntity merchant = upiMerchantRegRepository.findByMobileNo(request.getMobileNo())
                 .orElseThrow(() -> new RuntimeException("Merchant not found for mobile: " + request.getMobileNo()));
 
-                System.out.println("Entered hereeeeeeeeeeeeeeeee " + merchant );
+                //System.out.println("Entered hereeeeeeeeeeeeeeeee " + merchant );
+                System.out.println("Merchant fetched: " + merchant);
 
         // Step 2: Build payload
         Map<String, Object> payloadMap = new LinkedHashMap<>();
@@ -311,29 +449,32 @@ public class Upi_Serviceclass {
             
              StaticQrData qrData = responseBody.getData();
 
-            // Step 6: Update merchant
-            merchant.setOrderId(orderId);
-            merchant.setQrMessage("Pay to " + merchant.getMerchantId());
-            merchant.setAmountRestrictionType("NONE");
-            merchant.setStaticQrCodeId(qrData.getStaticQrCodeId());
-            merchant.setSqrIntent(qrData.getSqrIntend());
-            merchant.setSourceType(qrData.getSourceType());
-            merchant.setState(qrData.getState());
-            merchant.setMerchentStatus("QR_ACTIVE");
-            merchant.setStatus("QR_ACTIVE");
-            merchant.setUpiType("STATIC");
-            merchant.setUpdatedAt(LocalDateTime.now());
+          // Step 6: Update merchant
+             merchant.setOrderId(orderId);
+             merchant.setQrMessage("Pay to " + merchant.getMerchantId());
+             merchant.setAmountRestrictionType("NONE");
+             merchant.setStaticQrCodeId(qrData.getStaticQrCodeId());
+             merchant.setSqrIntent(qrData.getSqrIntend());
+             merchant.setSourceType(qrData.getSourceType());
+             merchant.setState(qrData.getState());
+             merchant.setMerchentStatus("QR_ACTIVE");
 
-            if (merchant.getCreatedAt() == null) {
-                merchant.setCreatedAt(LocalDateTime.now());
-            }
+             // ✅ Set the final status to COMPLETED
+             merchant.setStatus("COMPLETED");
 
-            // Commented out for testing
-            upiMerchantRegRepository.saveAndFlush(merchant);
+             merchant.setUpiType("STATIC");
+             merchant.setUpdatedAt(LocalDateTime.now());
+
+             if (merchant.getCreatedAt() == null) {
+                 merchant.setCreatedAt(LocalDateTime.now());
+             }
+
+             upiMerchantRegRepository.saveAndFlush(merchant);
+
             return responseBody;
 
         } catch (Exception e) {
-            logger.error("Error in createStaticQr: ", e);
+        	System.out.println("Error in createStaticQr: " + e.getMessage());
             throw new RuntimeException("Failed to create static QR: " + e.getMessage());
         }
     }

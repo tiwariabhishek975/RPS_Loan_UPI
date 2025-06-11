@@ -31,6 +31,8 @@ import com.Leadservices.API.dto.DisplayStaticQRRequest;
 import com.Leadservices.API.dto.DisplayStaticQRResponse;
 import com.Leadservices.API.dto.DynamicPaymentStatusResponse;
 import com.Leadservices.API.dto.GetAllRegisteredMerchantsResponse;
+import com.Leadservices.API.dto.RegisterMerchantWithBankRequest;
+import com.Leadservices.API.dto.RegisterMerchantWithBankResponse;
 import com.Leadservices.API.dto.UpiCallbackDecodedData;
 import com.Leadservices.API.dto.UpiCallbackRequest;
 import com.Leadservices.API.dto.UpiMerchantVerifyRegRequest;
@@ -83,7 +85,15 @@ private final Upi_Serviceclass upi_Serviceclass;
 	    Page<GetAllRegisteredMerchantsResponse> merchants = upi_Serviceclass.getAllRegisteredMerchants(page, size);
 	    return ResponseEntity.ok(merchants);
 	}
+	///////////////////////////////////registerMerchantWithBank///////////////////////
 	
+	
+	@PostMapping("/registerMerchantWithBank")
+    public ResponseEntity<RegisterMerchantWithBankResponse> registerMerchantWithBank(
+            @RequestBody RegisterMerchantWithBankRequest request) {
+        RegisterMerchantWithBankResponse response = upi_Serviceclass.registerMerchantWithBank(request);
+        return ResponseEntity.ok(response);
+    }
     
     
     ////////////////////GENERATE STATIC QR API.s Controller/////////////// 
