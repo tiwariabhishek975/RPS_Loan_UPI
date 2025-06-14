@@ -15,12 +15,12 @@ public class UpiMerchantVerifyRegResponse {
     private String userName;
     private String mobileNumber;
     private Long userId;
-    private int status;
+    private String status;
     private LocalDateTime timestamp;
 	
 	
 	public UpiMerchantVerifyRegResponse(String message, String terminalId, String merchantId, String storeId,
-			String userName, String mobileNumber, Long userId, int status, LocalDateTime timestamp) {
+			String userName, String mobileNumber, Long userId, String status, LocalDateTime timestamp) {
 		super();
 		this.message = message;
 		this.terminalId = terminalId;
@@ -119,13 +119,17 @@ public class UpiMerchantVerifyRegResponse {
 
 
 
-	public int getStatus() {
+	
+
+
+
+	public String getStatus() {
 		return status;
 	}
 
 
 
-	public void setStatus(int status) {
+	public void setStatus(String status) {
 		this.status = status;
 	}
 
