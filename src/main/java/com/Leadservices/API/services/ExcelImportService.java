@@ -119,7 +119,14 @@ public class ExcelImportService {
         return result.size() > 0 ? result : null;
     }
     
+    
     private JsonNode filterObjectCircle(ObjectNode object, Set<String> targetTokens) {
+        
+        if (object.has("groupings")) {
+            return filterGroupingByCircle(object, targetTokens);
+        }
+        
+        
         JsonNode circleNode = object.get("circle");
         if (circleNode != null && circleNode.isTextual()) {
             Set<String> storedTokens = normalizeAndSplitCircle(circleNode.asText());
@@ -129,9 +136,6 @@ public class ExcelImportService {
             return null;
         }
         
-        if (!hasCircleInHierarchy(object, targetTokens)) {
-            return null;
-        }
         
         ObjectNode result = objectMapper.createObjectNode();
         object.fields().forEachRemaining(entry -> {
@@ -143,6 +147,60 @@ public class ExcelImportService {
         return result.size() > 0 ? result : null;
     }
     
+  
+    private JsonNode filterGroupingByCircle(ObjectNode grouping, Set<String> targetTokens) {
+        JsonNode groupingsNode = grouping.get("groupings");
+        if (!groupingsNode.isArray()) return grouping;
+        
+        ArrayNode groupingsArray = (ArrayNode) groupingsNode;
+        ArrayNode filteredGroupings = objectMapper.createArrayNode();
+        
+        groupingsArray.forEach(group -> {
+            if (group.isObject()) {
+                ObjectNode groupObj = (ObjectNode) group;
+                JsonNode productList = groupObj.get("productList");
+                
+                if (productList != null && productList.isArray()) {
+                    ArrayNode filteredProducts = filterProductListByCircle((ArrayNode) productList, targetTokens);
+                    if (filteredProducts != null && filteredProducts.size() > 0) {
+                        ObjectNode newGroup = groupObj.deepCopy();
+                        newGroup.set("productList", filteredProducts);
+                        filteredGroupings.add(newGroup);
+                    }
+                } else {
+                    
+                    filteredGroupings.add(group.deepCopy());
+                }
+            }
+        });
+        
+        if (filteredGroupings.size() > 0) {
+            ObjectNode result = grouping.deepCopy();
+            result.set("groupings", filteredGroupings);
+            return result;
+        }
+        
+        return null;
+    }
+    
+   
+    private ArrayNode filterProductListByCircle(ArrayNode productList, Set<String> targetTokens) {
+        ArrayNode result = objectMapper.createArrayNode();
+        productList.forEach(product -> {
+            if (product.isObject()) {
+                ObjectNode productObj = (ObjectNode) product;
+                JsonNode circleNode = productObj.get("circle");
+                if (circleNode != null && circleNode.isTextual()) {
+                    Set<String> storedTokens = normalizeAndSplitCircle(circleNode.asText());
+                    if (storedTokens.containsAll(targetTokens)) {
+                        result.add(product);
+                    }
+                }
+            }
+        });
+        return result.size() > 0 ? result : null;
+    }
+
     private boolean hasCircleInHierarchy(JsonNode node, Set<String> targetTokens) {
         if (node.isObject()) {
             JsonNode circleNode = node.get("circle");
@@ -169,6 +227,12 @@ public class ExcelImportService {
     }
     
     private JsonNode filterObjectByAmount(ObjectNode object, Double amount) {
+        
+        if (object.has("groupings")) {
+            return filterGroupingByAmount(object, amount);
+        }
+        
+        
         JsonNode priceNode = object.get("price");
         if (priceNode != null && priceNode.isNumber()) {
             if (priceNode.asDouble() == amount) {
@@ -177,6 +241,7 @@ public class ExcelImportService {
             return null;
         }
         
+       
         ObjectNode result = objectMapper.createObjectNode();
         object.fields().forEachRemaining(entry -> {
             JsonNode filtered = filterByAmount(entry.getValue(), amount);
@@ -185,6 +250,47 @@ public class ExcelImportService {
             }
         });
         return result.size() > 0 ? result : null;
+    }
+
+    private JsonNode filterGroupingByAmount(ObjectNode grouping, Double amount) {
+        JsonNode groupingsNode = grouping.get("groupings");
+        if (!groupingsNode.isArray()) return grouping;
+        
+        ArrayNode groupingsArray = (ArrayNode) groupingsNode;
+        ArrayNode filteredGroupings = objectMapper.createArrayNode();
+        
+        groupingsArray.forEach(group -> {
+            if (group.isObject()) {
+                ObjectNode groupObj = (ObjectNode) group;
+                JsonNode productList = groupObj.get("productList");
+                
+                if (productList != null && productList.isArray()) {
+                    ArrayNode filteredProducts = objectMapper.createArrayNode();
+                    
+                    productList.forEach(product -> {
+                        JsonNode productPrice = product.get("price");
+                        if (productPrice != null && productPrice.isNumber() && 
+                            productPrice.asDouble() == amount) {
+                            filteredProducts.add(product);
+                        }
+                    });
+                    
+                    if (filteredProducts.size() > 0) {
+                        ObjectNode newGroup = groupObj.deepCopy();
+                        newGroup.set("productList", filteredProducts);
+                        filteredGroupings.add(newGroup);
+                    }
+                }
+            }
+        });
+        
+        if (filteredGroupings.size() > 0) {
+            ObjectNode result = grouping.deepCopy();
+            result.set("groupings", filteredGroupings);
+            return result;
+        }
+        
+        return null;
     }
 
     private JsonNode filterArrayByAmount(ArrayNode array, Double amount) {
