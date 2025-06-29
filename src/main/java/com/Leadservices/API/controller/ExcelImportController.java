@@ -4,10 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import com.Leadservices.API.entity.DynamicExcelData;
 import com.Leadservices.API.services.ExcelImportService;
-
+import com.Leadservices.API.services.OperatorMapper;
 import java.io.IOException;
 import java.util.List;
 
@@ -35,7 +34,9 @@ public class ExcelImportController {
                 return ResponseEntity.badRequest().body("Operator name is required");
             }
             
-            DynamicExcelData savedEntity = jsonDataService.saveJsonFile(file, operator);
+            // Map operator alias to standard name
+            String mappedOperator = OperatorMapper.mapOperator(operator);
+            DynamicExcelData savedEntity = jsonDataService.saveJsonFile(file, mappedOperator);
             return ResponseEntity.ok(savedEntity);
         } catch (IOException e) {
             return ResponseEntity.badRequest().body("File processing error: " + e.getMessage());
@@ -52,11 +53,11 @@ public class ExcelImportController {
     @GetMapping("/operator/{operatorName}")
     public ResponseEntity<List<DynamicExcelData>> getJsonDataByOperator(
             @PathVariable String operatorName) {
-        List<DynamicExcelData> data = jsonDataService.getJsonDataByOperator(operatorName);
+        // Use the service method that handles operator mapping internally
+        List<DynamicExcelData> data = jsonDataService.getJsonDataByOperatorWithMapping(operatorName);
         return ResponseEntity.ok(data);
     }
 
-    // New endpoint to filter by operator and circle
     @GetMapping("/filter")
     public ResponseEntity<?> getFilteredData(
             @RequestParam String operator,
@@ -74,9 +75,9 @@ public class ExcelImportController {
             }
         }
         
+        // Pass the original operator parameter to service - let service handle mapping
         List<DynamicExcelData> data = 
             jsonDataService.getFilteredData(operator, circle, amount);
         return ResponseEntity.ok(data);
     }
-
 }

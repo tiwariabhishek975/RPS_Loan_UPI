@@ -25,6 +25,51 @@ public class ExcelImportService {
     private final DynamicExcelRepository jsonDataRepository;
     private final ObjectMapper objectMapper;
 
+    // Updated CircleMapper with case-insensitive mapping
+    private static class CircleMapper {
+        private static final Map<String, String> CIRCLE_MAPPING = new HashMap<>();
+        private static final Map<String, String> CASE_INSENSITIVE_MAPPING = new HashMap<>();
+        
+        static {
+            // Original mappings
+            CIRCLE_MAPPING.put("Gujrat", "Gujarat");
+            CIRCLE_MAPPING.put("J&K", "Jammu Kashmir");
+            CIRCLE_MAPPING.put("NorthEast", "North East");
+            CIRCLE_MAPPING.put("Tamilnadu", "Tamil Nadu");
+            CIRCLE_MAPPING.put("Uttar Pradesh (East)", "UP East");
+            CIRCLE_MAPPING.put("Uttar Pradesh (West)", "UP West");
+            CIRCLE_MAPPING.put("Uttaranchal", "Uttarakhand");
+            CIRCLE_MAPPING.put("WestBengal", "West Bengal");
+            
+            // Create case-insensitive mapping
+            for (Map.Entry<String, String> entry : CIRCLE_MAPPING.entrySet()) {
+                CASE_INSENSITIVE_MAPPING.put(entry.getKey().toLowerCase(), entry.getValue());
+            }
+        }
+
+        public static String mapCircle(String circle) {
+            if (circle == null || circle.isEmpty()) {
+                return circle;
+            }
+            
+            String trimmedCircle = circle.trim();
+            
+            // First check exact match
+            if (CIRCLE_MAPPING.containsKey(trimmedCircle)) {
+                return CIRCLE_MAPPING.get(trimmedCircle);
+            }
+            
+            // Then check case-insensitive match
+            String lowerCaseCircle = trimmedCircle.toLowerCase();
+            if (CASE_INSENSITIVE_MAPPING.containsKey(lowerCaseCircle)) {
+                return CASE_INSENSITIVE_MAPPING.get(lowerCaseCircle);
+            }
+            
+            // Return original if no mapping found
+            return trimmedCircle;
+        }
+    }
+
     @Autowired
     public ExcelImportService(DynamicExcelRepository jsonDataRepository, ObjectMapper objectMapper) {
         this.jsonDataRepository = jsonDataRepository;
@@ -48,9 +93,48 @@ public class ExcelImportService {
         return jsonDataRepository.findByOperatorName(operatorName);
     }
 
+    // New method that handles operator mapping for retrieval
+    public List<DynamicExcelData> getJsonDataByOperatorWithMapping(String operatorName) {
+        // Map the input operator to standard name
+        String mappedOperator = OperatorMapper.mapOperator(operatorName);
+        
+        // Get all possible operator names that could map to the same standard name
+        List<String> possibleOperatorNames = OperatorMapper.getAllPossibleNames(mappedOperator);
+        
+        // Search for data with any of these operator names
+        List<DynamicExcelData> result = new ArrayList<>();
+        for (String possibleName : possibleOperatorNames) {
+            result.addAll(jsonDataRepository.findByOperatorName(possibleName));
+        }
+        
+        return result;
+    }
+
     public List<DynamicExcelData> getFilteredData(String operator, String circle, Double searchAmount) {
-        List<DynamicExcelData> operatorData = jsonDataRepository.findByOperatorName(operator);
-        Set<String> targetCircleTokens = normalizeAndSplitCircle(circle);
+        // Map circle parameter using updated CircleMapper
+        String mappedCircle = circle != null ? CircleMapper.mapCircle(circle) : circle;
+        
+        // Map the operator and get all possible names that could be stored in DB
+        String mappedOperator = OperatorMapper.mapOperator(operator);
+        List<String> possibleOperatorNames = OperatorMapper.getAllPossibleNames(mappedOperator);
+        
+        logger.info("Original operator: {}, Mapped operator: {}, Possible names: {}", 
+                   operator, mappedOperator, possibleOperatorNames);
+        
+        // Get data for all possible operator names
+        List<DynamicExcelData> operatorData = new ArrayList<>();
+        for (String possibleName : possibleOperatorNames) {
+            List<DynamicExcelData> data = jsonDataRepository.findByOperatorName(possibleName);
+            logger.info("Found {} records for operator name: {}", data.size(), possibleName);
+            operatorData.addAll(data);
+        }
+        
+        if (operatorData.isEmpty()) {
+            logger.info("No data found for any operator name variants");
+            return new ArrayList<>();
+        }
+        
+        Set<String> targetCircleTokens = normalizeAndSplitCircle(mappedCircle);
         
         return operatorData.stream()
             .map(data -> {
