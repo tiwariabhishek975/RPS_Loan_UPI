@@ -1,23 +1,7 @@
 package com.Leadservices.API.entity;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
-
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-
-import com.Leadservices.API.entity.UserMasterEntity;
-import com.Leadservices.API.entity.Employee;
-import com.Leadservices.API.entity.Merchant;
-import com.Leadservices.API.entity.Partner;
-
 import javax.persistence.*;
 
 @Entity
@@ -49,149 +33,130 @@ public class Transaction {
     private Long bcAgentId;
     
     //CMS
-    
     @ManyToOne
-    @JoinColumn(name = "merchant_id")
-    private Merchant merchant;
-    
-    @ManyToOne
-    @JoinColumn(name = "partner_id")  // Add this annotation
+    @JoinColumn(name = "partner_id")
     private Partner partner;
     
     @ManyToOne
     @JoinColumn(name = "employee_id")
     private Employee employee;
     
-    //private BigDecimal amount;
     private String remarks;
     private String status;
     private String otp;
     private LocalDateTime otpExpiry;
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Getters and Setters
+    public Long getTransactionId() {
+        return transactionId;
+    }
 
-	public Long getTransactionId() {
-		return transactionId;
-	}
+    public void setTransactionId(Long transactionId) {
+        this.transactionId = transactionId;
+    }
 
-	public void setTransactionId(Long transactionId) {
-		this.transactionId = transactionId;
-	}
+    public UserMasterEntity getUserMasterEntity() {
+        return userMasterEntity;
+    }
 
-	public UserMasterEntity getUserMasterEntity() {
-		return userMasterEntity;
-	}
+    public void setUserMasterEntity(UserMasterEntity userMasterEntity) {
+        this.userMasterEntity = userMasterEntity;
+    }
 
-	public void setUserMasterEntity(UserMasterEntity userMasterEntity) {
-		this.userMasterEntity = userMasterEntity;
-	}
+    public Double getTranAmount() {
+        return tranAmount;
+    }
 
-	public Double getTranAmount() {
-		return tranAmount;
-	}
+    public void setTranAmount(Double tranAmount) {
+        this.tranAmount = tranAmount;
+    }
 
-	public void setTranAmount(Double tranAmount) {
-		this.tranAmount = tranAmount;
-	}
+    public String getTranStatus() {
+        return tranStatus;
+    }
 
-	public String getTranStatus() {
-		return tranStatus;
-	}
+    public void setTranStatus(String tranStatus) {
+        this.tranStatus = tranStatus;
+    }
 
-	public void setTranStatus(String tranStatus) {
-		this.tranStatus = tranStatus;
-	}
+    public String getTranType() {
+        return tranType;
+    }
 
-	public String getTranType() {
-		return tranType;
-	}
+    public void setTranType(String tranType) {
+        this.tranType = tranType;
+    }
 
-	public void setTranType(String tranType) {
-		this.tranType = tranType;
-	}
+    public Date getTransactionOn() {
+        return transactionOn;
+    }
 
-	public Date getTransactionOn() {
-		return transactionOn;
-	}
+    public void setTransactionOn(Date transactionOn) {
+        this.transactionOn = transactionOn;
+    }
 
-	public void setTransactionOn(Date transactionOn) {
-		this.transactionOn = transactionOn;
-	}
+    public Long getBcAgentId() {
+        return bcAgentId;
+    }
 
-	public Long getBcAgentId() {
-		return bcAgentId;
-	}
+    public void setBcAgentId(Long bcAgentId) {
+        this.bcAgentId = bcAgentId;
+    }
 
-	public void setBcAgentId(Long bcAgentId) {
-		this.bcAgentId = bcAgentId;
-	}
+    public Partner getPartner() {
+        return partner;
+    }
 
-	public Merchant getMerchant() {
-		return merchant;
-	}
+    public void setPartner(Partner partner) {
+        this.partner = partner;
+    }
 
-	public void setMerchant(Merchant merchant) {
-		this.merchant = merchant;
-	}
+    public Employee getEmployee() {
+        return employee;
+    }
 
-	public Partner getPartner() {
-		return partner;
-	}
+    public void setEmployee(Employee employee) {
+        this.employee = employee;
+    }
 
-	public void setPartner(Partner partner) {
-		this.partner = partner;
-	}
+    public String getRemarks() {
+        return remarks;
+    }
 
-	public Employee getEmployee() {
-		return employee;
-	}
+    public void setRemarks(String remarks) {
+        this.remarks = remarks;
+    }
 
-	public void setEmployee(Employee employee) {
-		this.employee = employee;
-	}
+    public String getStatus() {
+        return status;
+    }
 
-	public String getRemarks() {
-		return remarks;
-	}
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
-	public void setRemarks(String remarks) {
-		this.remarks = remarks;
-	}
+    public String getOtp() {
+        return otp;
+    }
 
-	public String getStatus() {
-		return status;
-	}
+    public void setOtp(String otp) {
+        this.otp = otp;
+    }
 
-	public void setStatus(String status) {
-		this.status = status;
-	}
+    public LocalDateTime getOtpExpiry() {
+        return otpExpiry;
+    }
 
-	public String getOtp() {
-		return otp;
-	}
+    public void setOtpExpiry(LocalDateTime otpExpiry) {
+        this.otpExpiry = otpExpiry;
+    }
 
-	public void setOtp(String otp) {
-		this.otp = otp;
-	}
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
-	public LocalDateTime getOtpExpiry() {
-		return otpExpiry;
-	}
-
-	public void setOtpExpiry(LocalDateTime otpExpiry) {
-		this.otpExpiry = otpExpiry;
-	}
-
-	public LocalDateTime getCreatedAt() {
-		return createdAt;
-	}
-
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
-	}
-
-	
-    // Getters and Setters (No changes to existing fields)
- 
-    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }
