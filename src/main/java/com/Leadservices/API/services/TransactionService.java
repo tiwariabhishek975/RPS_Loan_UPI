@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
-
+import java.util.Calendar;
 import java.util.Date;
 
 @Service
@@ -32,15 +32,19 @@ import java.util.Date;
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
-    private final MerchantRepository merchantRepository;
     private final PartnerRepository partnerRepository;
     private final EmployeeRepository employeeRepository;
-    private final WalletRepository walletRepository;
     private final NotificationService notificationService;
     
     public Page<TransactionFilterResponse> getFilteredTransactions(Date fromDate, Date toDate, String kamId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<Transaction> transactions = transactionRepository.findFilteredTransactions(fromDate, toDate, kamId, pageable);
+        
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(toDate);
+        calendar.add(Calendar.DAY_OF_MONTH, 1);
+        Date adjustedToDate = calendar.getTime();
+        
+        Page<Transaction> transactions = transactionRepository.findFilteredTransactions(fromDate, adjustedToDate, kamId, pageable);
         return transactions.map(transaction -> new TransactionFilterResponse(
                 transaction.getTransactionId(),
                 transaction.getUserMasterEntity().getUserid(),
@@ -57,25 +61,21 @@ public class TransactionService {
     // CMS METHODS
     @Transactional
     public CollectionResponse initiateCollection(CollectionRequest request) {
-        Merchant merchant = merchantRepository.findById(request.getMerchantId())
-                .orElseThrow(() -> new RuntimeException("Merchant not found"));
+        //Merchant merchant = merchantRepository.findById(request.getMerchantId())
+               // .orElseThrow(() -> new RuntimeException("Merchant not found"));
         
         Partner partner = partnerRepository.findById(request.getPartnerId())
                 .orElseThrow(() -> new RuntimeException("Partner not found"));
         
         Optional<Employee> employee = employeeRepository.findByContactNumber(request.getEmployeeMobile());
         
-        Wallet wallet = walletRepository.findByMerchantId(request.getMerchantId())
-                .orElseThrow(() -> new RuntimeException("Wallet not found"));
+       // Wallet wallet = walletRepository.findByMerchantId(request.getMerchantId())
+          //      .orElseThrow(() -> new RuntimeException("Wallet not found"));
         
         // Convert BigDecimal to Double for comparison
-        if(wallet.getBalance().doubleValue() < request.getTranAmount()) {
-            throw new InsufficientBalanceException("Insufficient wallet balance");
-        }
-        
         String otp = OTPGenerator.generateOTP();
         Transaction transaction = new Transaction();
-        transaction.setMerchant(merchant);
+        //transaction.setMerchant(merchant);
         transaction.setPartner(partner);
         transaction.setEmployee(employee.orElse(null));
         transaction.setTranAmount(request.getTranAmount());
@@ -109,14 +109,14 @@ public class TransactionService {
             throw new InvalidOTPException("OTP expired");
         }
         
-        Wallet wallet = walletRepository.findByMerchantId(transaction.getMerchant().getId())
-                .orElseThrow(() -> new RuntimeException("Wallet not found"));
+       // Wallet wallet = walletRepository.findByMerchantId(transaction.getMerchant().getId())
+              //  .orElseThrow(() -> new RuntimeException("Wallet not found"));
         
         // Convert BigDecimal to Double, perform subtraction, then convert back to BigDecimal
-        Double currentBalance = wallet.getBalance().doubleValue();
-        Double newBalance = currentBalance - transaction.getTranAmount();
-        wallet.setBalance(BigDecimal.valueOf(newBalance));
-        walletRepository.save(wallet);
+        //Double currentBalance = wallet.getBalance().doubleValue();
+        //Double newBalance = currentBalance - transaction.getTranAmount();
+        //wallet.setBalance(BigDecimal.valueOf(newBalance));
+       // walletRepository.save(wallet);
         
         transaction.setStatus("COMPLETED");
         Transaction savedTransaction = transactionRepository.save(transaction);
@@ -130,7 +130,7 @@ public class TransactionService {
         CollectionResponse response = new CollectionResponse();
         response.setTransactionId(transaction.getTransactionId());
         response.setTranAmount(transaction.getTranAmount());
-        response.setMerchant(transaction.getMerchant());
+        //response.setMerchant(transaction.getMerchant());
         response.setPartner(transaction.getPartner());
         response.setEmployee(transaction.getEmployee());
         response.setRemarks(transaction.getRemarks());

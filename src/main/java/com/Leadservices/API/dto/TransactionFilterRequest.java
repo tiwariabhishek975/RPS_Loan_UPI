@@ -1,16 +1,14 @@
 package com.Leadservices.API.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.OptBoolean;
-
 import java.util.Date;
 
 public class TransactionFilterRequest {
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", lenient = OptBoolean.TRUE)
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date fromDate;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", lenient = OptBoolean.TRUE)
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private Date toDate;
 
     private String kamId;
