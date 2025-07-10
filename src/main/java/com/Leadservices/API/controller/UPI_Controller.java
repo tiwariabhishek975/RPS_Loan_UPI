@@ -37,6 +37,8 @@ import com.Leadservices.API.dto.UpiCallbackDecodedData;
 import com.Leadservices.API.dto.UpiCallbackRequest;
 import com.Leadservices.API.dto.UpiMerchantVerifyRegRequest;
 import com.Leadservices.API.dto.UpiMerchantVerifyRegResponse;
+import com.Leadservices.API.dto.UpiReportRequest;
+import com.Leadservices.API.dto.UpiReportResponse;
 import com.Leadservices.API.dto.UpiStaticQRRequest;
 import com.Leadservices.API.dto.UpiStaticQRResponse;
 import com.Leadservices.API.dto.UpiStaticQrActionResponse;
@@ -246,6 +248,16 @@ private final Upi_Serviceclass upi_Serviceclass;
     }
     
    
+    
+    ///////////////////////////UPI Report API.s//////////////////////
+    
+    
+    
+    @PostMapping("/report/transaction-details")
+    public ResponseEntity<UpiReportResponse> getReport(@RequestBody UpiReportRequest request) {
+        UpiReportResponse response = upi_Serviceclass.generateReport(request);
+        return ResponseEntity.ok(response);
+    }
 	
 }
 

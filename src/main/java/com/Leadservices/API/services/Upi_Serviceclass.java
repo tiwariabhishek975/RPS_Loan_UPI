@@ -1,6 +1,7 @@
 package com.Leadservices.API.services;
 
 import java.nio.charset.StandardCharsets;
+
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -11,9 +12,11 @@ import java.time.LocalDate;
 
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.transaction.Transactional;
@@ -30,8 +33,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import org.apache.commons.codec.digest.DigestUtils;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import com.Leadservices.API.dto.DecodedCallbackResponse;
@@ -46,6 +47,8 @@ import com.Leadservices.API.dto.RegisterMerchantWithBankResponse;
 import com.Leadservices.API.dto.UpiCallbackDecodedData;
 import com.Leadservices.API.dto.UpiMerchantVerifyRegRequest;
 import com.Leadservices.API.dto.UpiMerchantVerifyRegResponse;
+import com.Leadservices.API.dto.UpiReportRequest;
+import com.Leadservices.API.dto.UpiReportResponse;
 import com.Leadservices.API.dto.UpiStaticQRRequest;
 import com.Leadservices.API.dto.UpiStaticQRResponse;
 import com.Leadservices.API.dto.UpiStaticQrActionResponse;
@@ -1087,6 +1090,48 @@ public class Upi_Serviceclass {
         // Implement your verification logic here
         // Compare generated hash with xVerifyHeader
         return true; // For testing, implement proper verification
+    }
+    
+    
+    //////////////////////////////////UPI Report API Service class code///////////////////
+    
+    
+    public UpiReportResponse generateReport(UpiReportRequest request) {
+        LocalDate startDate = request.getReportDate();
+        LocalDate endDate = request.getReportType().equalsIgnoreCase("DAILY")
+                ? startDate
+                : startDate.withDayOfMonth(startDate.lengthOfMonth());
+
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
+
+        Long merchantCount = upiMerchantRegRepository.countByUserIdAndRegistrationDateRange(request.getUserId(), startDate, endDate);
+        Long transactionCount = upiTransactionRepository.countTransactions(request.getUserId(), startDateTime, endDateTime);
+        Long totalAmount = upiTransactionRepository.sumTransactionAmount(request.getUserId(), startDateTime, endDateTime);
+        totalAmount = (totalAmount == null) ? 0 : totalAmount;
+
+        List<Object[]> merchantData = upiTransactionRepository.findGroupedMerchantTransactions(request.getUserId(), startDateTime, endDateTime);
+
+        List<UpiReportResponse.MerchantTransactionDetail> detailList = new ArrayList<>();
+        for (Object[] obj : merchantData) {
+            UpiReportResponse.MerchantTransactionDetail detail = new UpiReportResponse.MerchantTransactionDetail();
+            detail.setMerchantId((String) obj[0]);
+            detail.setStoreId((String) obj[1]);
+            detail.setTotalTransactions((Long) obj[2]);
+            detail.setTotalAmount((Long) obj[3]);
+            detailList.add(detail);
+        }
+
+        UpiReportResponse response = new UpiReportResponse();
+        response.setUserId(request.getUserId());
+        response.setReportType(request.getReportType());
+        response.setReportDate(request.getReportDate());
+        response.setTotalMerchantsOnboarded(merchantCount);
+        response.setTotalTransactions(transactionCount);
+        response.setTotalTransactionAmount(totalAmount);
+        response.setMerchantTransactionDetails(detailList);
+
+        return response;
     }
 
 }

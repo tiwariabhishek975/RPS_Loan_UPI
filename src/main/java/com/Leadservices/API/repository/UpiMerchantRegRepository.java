@@ -1,5 +1,6 @@
 package com.Leadservices.API.repository;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 
@@ -29,6 +30,10 @@ public interface UpiMerchantRegRepository extends JpaRepository<UpiMerchantRegEn
 	Optional<UpiMerchantRegEntity> findByMerchantIdAndStoreId(String merchantId, String storeId);
 	//Optional<UpiMerchantRegEntity> findByUserid(Integer userId);
 	Optional<UpiMerchantRegEntity> findByUseridAndMobilenumber_MobileNo(Long userId, String mobileNo);
+	
+	
+	@Query("SELECT COUNT(m) FROM UpiMerchantRegEntity m WHERE m.userid = :userId AND m.regestrationDate BETWEEN :start AND :end")
+    Long countByUserIdAndRegistrationDateRange(Long userId, LocalDate start, LocalDate end);
 	
 	
 		
